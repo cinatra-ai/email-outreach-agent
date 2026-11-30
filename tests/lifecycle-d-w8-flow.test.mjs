@@ -69,7 +69,11 @@ const hasDataEdge = (flow, from, to) => dataEdges(flow).some(([f, t]) => f === f
 
 test("(1) the setup pause is gone from the flow", () => {
   assert.equal(pauses.get("setup_gate"), undefined, "setup_gate is still a pause");
-  assert.ok(hasEdge(oas, "start", "context_setup"), "the run no longer starts straight into the setup write");
+  // The run goes from the start form to the setup write through the two steps that name the campaign
+  // (a template and an extract step, cinatra-ai/cinatra#4513), never through a pause.
+  assert.ok(hasEdge(oas, "start", "context_setup_name_wrap"), "the run no longer starts with the campaign name");
+  assert.ok(hasEdge(oas, "context_setup_name_wrap", "context_setup_name"), "the name is not extracted next");
+  assert.ok(hasEdge(oas, "context_setup_name", "context_setup"), "the setup write does not follow the name");
 });
 
 test("(1) the start form asks for the three setup fields the pause used to ask for, and the sender mailbox", () => {

@@ -535,16 +535,19 @@ function templateParts(text, found) {
 //   and-expr    := not-expr ("and" not-expr)*
 //   not-expr    := "not" not-expr | comparison
 //   comparison  := operand (("==" | "!=" | "<" | "<=" | ">" | ">=") operand)?
-//   operand     := primary ("|" filter)*            filter: tojson | length, no arguments
+//   operand     := primary ("|" filter)*            filter: tojson | length, no arguments, or exactly
+//                                                   replace('`', '\\u0060') (every backtick written as \u0060,
+//                                                   so a rendered JSON text holds no code fence)
 //   primary     := name-path | literal | "(" or-expr ")"
 //   name-path   := name ("." name)*
 //   literal     := '...' (single quotes, no backslash) | digits
 // The names an expression renders are the first names of its name-paths.
-const EXPRESSION_TOKEN = /\s*('[^'\\]*'|\d+|[A-Za-z_]\w*|==|!=|<=|>=|[<>.|()])/y;
+const BACKTICK_FILTER = "replace('`', '\\\\u0060')";
+const EXPRESSION_TOKEN = /\s*(replace\('`', '\\\\u0060'\)|'[^'\\]*'|\d+|[A-Za-z_]\w*|==|!=|<=|>=|[<>.|()])/y;
 const RESERVED = new Set(["and", "or", "not", "if", "else", "elif", "in", "is", "true", "false", "none", "True", "False", "None"]);
 const COMPARISONS = new Set(["==", "!=", "<", "<=", ">", ">="]);
-const FILTERS = new Set(["tojson", "length"]);
-const isName = (token) => token !== undefined && /^[A-Za-z_]/.test(token) && !RESERVED.has(token);
+const FILTERS = new Set(["tojson", "length", BACKTICK_FILTER]);
+const isName = (token) => token !== undefined && token !== BACKTICK_FILTER && /^[A-Za-z_]/.test(token) && !RESERVED.has(token);
 
 /** The names one expression renders, or null when the grammar does not read it whole. */
 function parseExpression(expression) {

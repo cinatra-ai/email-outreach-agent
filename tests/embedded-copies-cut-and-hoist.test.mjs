@@ -751,6 +751,7 @@ test("(3089) a template that reads only its inputs through the allowed grammar i
   accepts("{% if a != 'x' and not (a == 'y') or a.n >= 1 or a < 2 %}{% elif a.m <= 3 %}{% elif not not a %}{% endif %}");
   accepts("{{ a.b.c | tojson }}{{ xs | length | tojson }}{{ CINATRA_BASE_URL }}{{CINATRA_BASE_URL}}");
   accepts("{# pyagentspec-input-hint: {{ a }} #}{{ a | tojson }}");
+  accepts("{\"a\": {{ a | tojson | replace('`', '\\\\u0060') }}}");
   accepts("{% if a %}{% if xs %}{% else %}{% endif %}{% elif xs %}{% endif %}");
 });
 
@@ -763,6 +764,11 @@ test("(3089) every template construct outside the grammar is refused, naming it"
   }
   unsupported("{{ a | upper }}", "filter 'upper'");
   unsupported("{{ a | default('x') }}", "filter 'default'");
+  // The one replace the grammar reads is the backtick escape, after a value, exactly as written.
+  unsupported("{{ a | replace('x', 'y') }}", "expression 'a | replace('x', 'y')'");
+  unsupported("{{ a | replace }}", "filter 'replace'");
+  unsupported("{{ replace('`', '\\\\u0060') }}", "expression 'replace('`', '\\\\u0060')'");
+  unsupported("{{ a | replace('`', '\\\\u0061') }}", "expression 'a | replace('`', '\\\\u0061')'");
   for (const expression of [
     "('x'.upper)()",
     "(a)()",
