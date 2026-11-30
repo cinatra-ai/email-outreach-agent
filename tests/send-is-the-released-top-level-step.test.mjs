@@ -123,6 +123,8 @@ test("the send follows the prepared send and the person's release, and the run e
   assert.deepEqual(sendRisk, ["send"], "another step carries the send risk class");
   assert.deepEqual(oas.nodes.map(refOf), [
     "start",
+    "context_setup_name_wrap",
+    "context_setup_name",
     "context_setup",
     "recipients_flow",
     "recipient_limit_check",

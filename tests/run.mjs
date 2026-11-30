@@ -29,3 +29,4 @@ import "./list-picker-offered-lists.test.mjs";
 import "./drafts-reach-their-review.test.mjs";
 import "./send-receives-the-pinned-bodies.test.mjs";
 import "./send-is-the-released-top-level-step.test.mjs";
+import "./context-setup-builds-the-record.test.mjs";

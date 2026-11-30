@@ -91,6 +91,12 @@
       "$component_ref": "start"
     },
     {
+      "$component_ref": "context_setup_name_wrap"
+    },
+    {
+      "$component_ref": "context_setup_name"
+    },
+    {
       "$component_ref": "context_setup"
     },
     {
@@ -127,9 +133,29 @@
   "control_flow_connections": [
     {
       "component_type": "ControlFlowEdge",
-      "name": "start_to_context_setup",
+      "name": "start_to_context_setup_name_wrap",
       "from_node": {
         "$component_ref": "start"
+      },
+      "to_node": {
+        "$component_ref": "context_setup_name_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "context_setup_name_wrap_to_context_setup_name",
+      "from_node": {
+        "$component_ref": "context_setup_name_wrap"
+      },
+      "to_node": {
+        "$component_ref": "context_setup_name"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "context_setup_name_to_context_setup",
+      "from_node": {
+        "$component_ref": "context_setup_name"
       },
       "to_node": {
         "$component_ref": "context_setup"
@@ -428,6 +454,42 @@
         "$component_ref": "drafts_flow"
       },
       "destination_input": "contextSlotBindings"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_to_context_setup_name_wrap_offeringCompanyWebsite",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "offeringCompanyWebsite",
+      "destination_node": {
+        "$component_ref": "context_setup_name_wrap"
+      },
+      "destination_input": "offeringCompanyWebsite"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "context_setup_name_wrap_to_context_setup_name_text",
+      "source_node": {
+        "$component_ref": "context_setup_name_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "context_setup_name"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "context_setup_name_to_context_setup_name",
+      "source_node": {
+        "$component_ref": "context_setup_name"
+      },
+      "source_output": "name",
+      "destination_node": {
+        "$component_ref": "context_setup"
+      },
+      "destination_input": "name"
     },
     {
       "component_type": "DataFlowEdge",
@@ -905,6 +967,76 @@
         }
       ]
     },
+    "context_setup_name_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "context_setup_name_wrap",
+      "name": "Hand the website to the campaign name step",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the website from the start form (offeringCompanyWebsite) to context_setup_name as ONE JSON object of one string, every backtick written as \\u0060, so the text holds no code fence and the extractor reads it whole. The website is a value in that JSON text, never part of a template or a program. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "offeringCompanyWebsite",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"website\": {{ offeringCompanyWebsite | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "context_setup_name": {
+      "component_type": "PluginExtractNode",
+      "id": "context_setup_name",
+      "name": "Name the campaign after the website",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Answers the name of the campaign context record, \"Outreach \u2014 <company>\", as the platform's setup shaper derived it before cinatra-ai/cinatra#4513: a leading http:// or https:// (letters in either case) is removed; the text up to the first / and then up to the first : is the host; its labels are the parts between dots that are not empty; no labels gives Campaign; a first label www (lower case) is dropped; the company is the second-to-last label, or the only one, or Campaign when none is left; a first letter a to z is written in upper case. Nothing is trimmed. A program error or null leaves the output at its default."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "name",
+          "type": "string",
+          "default": "Outreach \u2014 Campaign"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "name": "def company: if (.[0:8] | ascii_downcase) == \"https://\" then .[8:] elif (.[0:7] | ascii_downcase) == \"http://\" then .[7:] else . end | ((split(\"/\") | .[0]) // \"\") | ((split(\":\") | .[0]) // \"\") | [split(\".\")[] | select(. != \"\")] | if length == 0 then \"Campaign\" else (if .[0] == \"www\" then .[1:] else . end) | (if length >= 2 then .[length - 2] else .[0] end) | if . == null then \"Campaign\" else explode as $c | if $c[0] >= 97 and $c[0] <= 122 then [$c[0] - 32] + $c[1:] | implode else . end end end; \"Outreach \u2014 \" + (if (.website | type) == \"string\" then .website | company else \"Campaign\" end)"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
     "context_setup": {
       "component_type": "ApiNode",
       "id": "context_setup",
@@ -914,11 +1046,15 @@
       "data": {
         "tool": "objects_save",
         "input": {
-          "_shape": "email_outreach_context_setup",
-          "offeringCompanyWebsite": "{{ offeringCompanyWebsite }}",
-          "callToAction": "{{ callToAction }}",
-          "senderName": "{{ senderName }}",
-          "cinatra_agent_run_id": "{{ cinatra_run_id }}"
+          "typeHint": "@cinatra-ai/campaigns:context",
+          "rawData": {
+            "cinatra_agent_run_id": "{{ cinatra_run_id }}",
+            "name": "{{ name }}",
+            "senderName": "{{ senderName }}",
+            "callToAction": "{{ callToAction }}",
+            "offeringCompanyWebsite": "{{ offeringCompanyWebsite }}",
+            "website": "{{ offeringCompanyWebsite }}"
+          }
         },
         "agent_run_id": "{{ cinatra_run_id }}",
         "result_input_passthrough": true,
@@ -972,6 +1108,11 @@
           "title": "senderName",
           "type": "string",
           "default": ""
+        },
+        {
+          "title": "name",
+          "type": "string",
+          "default": "Outreach \u2014 Campaign"
         }
       ]
     },
