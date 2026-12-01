@@ -1,17 +1,14 @@
-// Account scope — the words the step shows are the agent's own declaration.
+// Account scope — the step this flow names, and the words it does not declare.
 //
 // The list-picker binding's `params` reach the host's renderer verbatim, so
 // the question the step asks and the message a person reads when there is
-// nothing to pick yet are declared here, on that binding, and nowhere else
-// (cinatra-ai/cinatra#3358). The gate step in the service description keeps
-// naming the renderer only.
+// nothing to pick yet are declared on that binding and nowhere else
+// (cinatra-ai/cinatra#3358). The email artifacts package declares the binding
+// and ships the step's component; this package declares no binding of it, and
+// the gate step in the service description keeps naming the renderer only.
 //
-// The recipient selection package declares the same binding, and the
-// application refuses two declarations of one binding whose params differ. So
-// the params here are the ones that package declares at
-// cinatra-ai/email-recipient-selection-agent 0c0517fb (cinatra-ai/cinatra#3562):
-// the empty-state words name the CRM the lists are read from, and the refresh
-// value is the answer its flow reads as "read the lists again".
+// The binding's refresh value ("refresh") is the answer the embedded recipient
+// selection flow reads as "read the lists again" (cinatra-ai/cinatra#3562).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -22,42 +19,29 @@ import path from "node:path";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
 const oas = JSON.parse(readFileSync(path.join(root, "cinatra/oas.json"), "utf8"));
+const copies = JSON.parse(readFileSync(path.join(root, "scripts/embedded-copies.json"), "utf8"));
 
 const LIST_PICKER_ID = "@cinatra-ai/email-outreach-agent:list-picker";
-const QUESTION = "Which views or lists in your CRM should this run take its recipients from?";
-const EMPTY_STATE =
-  "There are no views or lists in Twenty CRM to pick from yet. Create one in Twenty CRM.";
 const REFRESH_VALUE = "refresh";
+// The squash of cinatra-ai/email-recipient-selection-agent#51, which reads the
+// CRM's lists before the account scope and declares the refresh branch.
+const RECIPIENT_SELECTION_COMMIT = "0c0517fbb4855f23f24f23fe0f094d9026b99a41";
 
-// The params of the same binding as cinatra-ai/email-recipient-selection-agent
-// declares it at 0c0517fb, key for key.
-const RECIPIENT_SELECTION_PARAMS = {
-  selection: "multiple",
-  minSelected: 1,
-  question: QUESTION,
-  emptyState: EMPTY_STATE,
-  refreshValue: REFRESH_VALUE,
-};
-
-const bindings = pkg.cinatra.fieldRenderers.filter((r) => r.id === LIST_PICKER_ID);
-const listPicker = bindings[0];
-const params = listPicker?.params ?? {};
-
-test("the account scope binding declares the question the step asks", () => {
-  assert.equal(bindings.length, 1, `expected exactly one "${LIST_PICKER_ID}" binding`);
-  assert.equal(params.question, QUESTION);
+test("this package declares no binding of the account scope step", () => {
+  assert.deepEqual(
+    (pkg.cinatra.fieldRenderers ?? []).filter((r) => r.id === LIST_PICKER_ID),
+    [],
+    `the manifest declares "${LIST_PICKER_ID}", which the email artifacts package declares`,
+  );
 });
 
-test("the account scope binding declares the message shown when there is nothing to pick", () => {
-  assert.equal(params.emptyState, EMPTY_STATE);
+test("the embedded recipient selection copy is taken from the commit that reads the lists", () => {
+  const group = copies.find((g) => g.copyId === "email-recipient-selection-subflow");
+  assert.ok(group, "the declared list carries no recipient selection copy");
+  assert.equal(group.commit, RECIPIENT_SELECTION_COMMIT);
 });
 
-test("the binding declares exactly the params the recipient selection package declares", () => {
-  assert.deepEqual(params, RECIPIENT_SELECTION_PARAMS);
-  assert.deepEqual(Object.keys(params), Object.keys(RECIPIENT_SELECTION_PARAMS));
-});
-
-test("the declared refresh value is the answer the embedded branch reads as a re-read", () => {
+test("the refresh value is the answer the embedded branch reads as a re-read", () => {
   const copy = oas.$referenced_components?.["email-recipient-selection-subflow"];
   const branch = copy?.$referenced_components?.["recipients-scope_branch"];
   assert.equal(branch?.component_type, "BranchingNode", "the embedded copy has no branch after the account scope");
@@ -72,34 +56,7 @@ test("the declared refresh value is the answer the embedded branch reads as a re
   );
 });
 
-test("the declared words are plain, name no route or package, and fit the params budget", () => {
-  for (const key of ["question", "emptyState"]) {
-    const value = params[key];
-    if (value === undefined) continue; // presence is the two arms above
-    assert.equal(typeof value, "string", `${key} must be a string`);
-    assert.ok(value.length > 0, `${key} must not be empty`);
-    assert.equal(value, value.trim(), `${key} must be trimmed`);
-    if (key === "question") assert.ok(!value.includes("Twenty"), `${key} names a product`);
-    assert.ok(!/(^|\s)\//.test(value), `${key} carries a slash-led route`);
-    assert.ok(!value.includes("http"), `${key} carries an address`);
-    assert.ok(!value.includes("@cinatra-ai/"), `${key} names a package`);
-  }
-  if (params.question !== undefined) {
-    assert.ok(params.question.endsWith("?"), "the question must end with a question mark");
-  }
-  assert.ok(
-    Buffer.byteLength(JSON.stringify(params), "utf8") <= 2048,
-    "the binding's params exceed the 2048-byte budget",
-  );
-});
-
-test("the binding and the gate step keep everything else as it was", () => {
-  assert.ok(listPicker, `the manifest stopped declaring the "${LIST_PICKER_ID}" renderer`);
-  assert.equal(listPicker.kind, "list-picker");
-  assert.equal(listPicker.priority, 90);
-  assert.equal(params.selection, "multiple");
-  assert.equal(params.minSelected, 1);
-
+test("the gate step names the renderer and declares no words of its own", () => {
   const gateSteps = oas.$referenced_components?.recipients_flow?.metadata?.cinatra?.gateSteps;
   assert.ok(Array.isArray(gateSteps), "recipients_flow stopped declaring its gate steps");
   const steps = gateSteps.filter((n) => n.name === "Account scope");
