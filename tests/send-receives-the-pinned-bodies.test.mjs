@@ -53,12 +53,17 @@ const readers = (flow, step, output) =>
 
 test("the drafting copy hands the review the revisions its filing step filed, and hands on the bodies of that same step", () => {
   assert.deepEqual(sources(drafts, "drafts-end", "approvedBodyArtifacts"), ["drafts-file_drafts.artifacts"]);
-  assert.deepEqual(sources(drafts, "drafts-approval_gate", "reviewTargets"), ["drafts-file_drafts.reviewTargets"]);
+  // The review is the outreach's top-level drafts_review_gate: the copy hands it the filing step's targets.
+  assert.deepEqual(sources(drafts, "drafts-end", "reviewTargets"), ["drafts-file_drafts.reviewTargets"]);
+  assert.deepEqual(sources(oas, "drafts_review_gate", "reviewTargets"), ["drafts_flow.reviewTargets"]);
   assert.ok(drafts.outputs.some((o) => o.title === "approvedBodyArtifacts"));
-  // The copy reaches its end only past the review step.
+  assert.ok(drafts.outputs.some((o) => o.title === "reviewTargets"));
+  // The copy ends after its filing step; the outreach reaches its delivery only past the review step.
   const control = drafts.control_flow_connections.map((e) => [refOf(e.from_node), refOf(e.to_node)]);
-  assert.deepEqual(control.filter(([from]) => from === "drafts-file_drafts").map(([, to]) => to), ["drafts-approval_gate"]);
-  assert.deepEqual(control.filter(([from]) => from === "drafts-approval_gate").map(([, to]) => to), ["drafts-end"]);
+  assert.deepEqual(control.filter(([from]) => from === "drafts-file_drafts").map(([, to]) => to), ["drafts-end"]);
+  const outer = oas.control_flow_connections.map((e) => [refOf(e.from_node), refOf(e.to_node)]);
+  assert.deepEqual(outer.filter(([, to]) => to === "sender_flow").map(([from]) => from), ["drafts_review_gate"]);
+  assert.deepEqual(outer.filter(([from]) => from === "drafts_review_gate").map(([, to]) => to), ["sender_flow"]);
 });
 
 test("the delivery copy takes the filed, pinned bodies from the drafting copy and nothing else", () => {
@@ -98,7 +103,9 @@ test("the send takes the bodies, the recipients and the call to action from the 
 
 test("no model step stands on the road from the filed bodies to the send, and the send's model sees only the ids", () => {
   const isModel = (node) => typeof node?.url === "string" && node.url.includes("/api/llm-bridge");
-  for (const id of ["drafts-file_drafts", "drafts-approval_gate"]) assert.ok(!isModel(drafts.$referenced_components[id]), id);
+  assert.ok(!isModel(drafts.$referenced_components["drafts-file_drafts"]), "drafts-file_drafts");
+  assert.ok(refs.drafts_review_gate, "the drafts review is not a top-level step");
+  assert.ok(!isModel(refs.drafts_review_gate), "drafts_review_gate");
   for (const id of ["sender-file_recipients", "sender-resolve_send"]) assert.ok(!isModel(delivery.$referenced_components[id]), id);
   // The send is a model step (cinatra#4860), but each body it prints is only {artifactId, representationRevisionId}:
   // the text the person approved reaches email_send from the pinned revision, filled by the host, not from the model.

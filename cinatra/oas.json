@@ -118,6 +118,12 @@
       "$component_ref": "drafts_flow"
     },
     {
+      "$component_ref": "drafts_outcome_branch"
+    },
+    {
+      "$component_ref": "drafts_review_gate"
+    },
+    {
       "$component_ref": "sender_flow"
     },
     {
@@ -176,9 +182,41 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts_flow_to_sender_flow",
+      "name": "drafts_flow_to_drafts_outcome_branch",
       "from_node": {
         "$component_ref": "drafts_flow"
+      },
+      "to_node": {
+        "$component_ref": "drafts_outcome_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "drafts_outcome_branch_drafted_to_drafts_review_gate",
+      "from_node": {
+        "$component_ref": "drafts_outcome_branch"
+      },
+      "to_node": {
+        "$component_ref": "drafts_review_gate"
+      },
+      "from_branch": "drafted"
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "drafts_outcome_branch_default_to_end",
+      "from_node": {
+        "$component_ref": "drafts_outcome_branch"
+      },
+      "to_node": {
+        "$component_ref": "end"
+      },
+      "from_branch": "default"
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "drafts_review_gate_to_sender_flow",
+      "from_node": {
+        "$component_ref": "drafts_review_gate"
       },
       "to_node": {
         "$component_ref": "sender_flow"
@@ -779,6 +817,30 @@
         "$component_ref": "end"
       },
       "destination_input": "decisionUsedWhole"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "drafts_flow_to_drafts_outcome_branch_verdict",
+      "source_node": {
+        "$component_ref": "drafts_flow"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "drafts_outcome_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "drafts_flow_to_drafts_review_gate_reviewTargets",
+      "source_node": {
+        "$component_ref": "drafts_flow"
+      },
+      "source_output": "reviewTargets",
+      "destination_node": {
+        "$component_ref": "drafts_review_gate"
+      },
+      "destination_input": "reviewTargets"
     }
   ],
   "$referenced_components": {
@@ -1047,15 +1109,7 @@
       },
       "metadata": {
         "cinatra": {
-          "packageName": "@cinatra-ai/email-drafting-agent",
-          "gateSteps": [
-            {
-              "name": "Review drafts",
-              "description": "Review and approve initial email drafts before they are sent.",
-              "hitlOwnedBy": "self",
-              "gateCount": 1
-            }
-          ]
+          "packageName": "@cinatra-ai/email-drafting-agent"
         }
       }
     },
@@ -1913,10 +1967,6 @@
       ],
       "outputs": [
         {
-          "title": "userResponse",
-          "type": "string"
-        },
-        {
           "title": "draftBundleRef",
           "type": "string",
           "json_schema": {
@@ -1963,6 +2013,15 @@
         {
           "title": "callToAction",
           "type": "string"
+        },
+        {
+          "title": "reviewTargets",
+          "type": "string",
+          "default": "[]"
+        },
+        {
+          "title": "output",
+          "type": "string"
         }
       ],
       "start_node": {
@@ -1998,9 +2057,6 @@
         },
         {
           "$component_ref": "drafts-file_drafts"
-        },
-        {
-          "$component_ref": "drafts-approval_gate"
         },
         {
           "$component_ref": "drafts-end"
@@ -2122,19 +2178,9 @@
         },
         {
           "component_type": "ControlFlowEdge",
-          "name": "drafts-file_drafts_to_approval_gate",
+          "name": "drafts-file_drafts_to_end",
           "from_node": {
             "$component_ref": "drafts-file_drafts"
-          },
-          "to_node": {
-            "$component_ref": "drafts-approval_gate"
-          }
-        },
-        {
-          "component_type": "ControlFlowEdge",
-          "name": "drafts-approval_gate_to_end",
-          "from_node": {
-            "$component_ref": "drafts-approval_gate"
           },
           "to_node": {
             "$component_ref": "drafts-end"
@@ -2324,18 +2370,6 @@
         },
         {
           "component_type": "DataFlowEdge",
-          "name": "drafts-approval_gate_to_end_userResponse",
-          "source_node": {
-            "$component_ref": "drafts-approval_gate"
-          },
-          "source_output": "userResponse",
-          "destination_node": {
-            "$component_ref": "drafts-end"
-          },
-          "destination_input": "userResponse"
-        },
-        {
-          "component_type": "DataFlowEdge",
           "name": "drafts-read_drafts_to_file_drafts_draftBundle",
           "source_node": {
             "$component_ref": "drafts-read_drafts"
@@ -2372,18 +2406,6 @@
         },
         {
           "component_type": "DataFlowEdge",
-          "name": "drafts-file_drafts_to_approval_gate_reviewTargets",
-          "source_node": {
-            "$component_ref": "drafts-file_drafts"
-          },
-          "source_output": "reviewTargets",
-          "destination_node": {
-            "$component_ref": "drafts-approval_gate"
-          },
-          "destination_input": "reviewTargets"
-        },
-        {
-          "component_type": "DataFlowEdge",
           "name": "drafts-read_drafts_to_end_recipients",
           "source_node": {
             "$component_ref": "drafts-read_drafts"
@@ -2417,6 +2439,30 @@
             "$component_ref": "drafts-end"
           },
           "destination_input": "callToAction"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-file_drafts_to_end_reviewTargets",
+          "source_node": {
+            "$component_ref": "drafts-file_drafts"
+          },
+          "source_output": "reviewTargets",
+          "destination_node": {
+            "$component_ref": "drafts-end"
+          },
+          "destination_input": "reviewTargets"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-check_inputs_predicate_to_end_output",
+          "source_node": {
+            "$component_ref": "drafts-check_inputs_predicate"
+          },
+          "source_output": "output",
+          "destination_node": {
+            "$component_ref": "drafts-end"
+          },
+          "destination_input": "output"
         }
       ],
       "$referenced_components": {
@@ -2657,11 +2703,6 @@
           "name": "End",
           "outputs": [
             {
-              "title": "userResponse",
-              "type": "string",
-              "default": ""
-            },
-            {
               "title": "draftBundleRef",
               "type": "string",
               "json_schema": {
@@ -2712,6 +2753,15 @@
               "title": "callToAction",
               "type": "string",
               "default": ""
+            },
+            {
+              "title": "reviewTargets",
+              "type": "string",
+              "default": "[]"
+            },
+            {
+              "title": "output",
+              "type": "string"
             }
           ]
         },
@@ -2794,49 +2844,6 @@
               "description": "The host files each saved draft's body as its own email body, in draft order, titled by its subject: the filed bytes are the saved body, so the send reuses each one. Each body is filed with its contact (the read step writes it from the approved recipient list), the campaign of this run and the id of this run. The reference pairs it answers are the review's target set and the bodies this flow hands on."
             }
           }
-        },
-        "drafts-approval_gate": {
-          "component_type": "InputMessageNode",
-          "id": "drafts-approval_gate",
-          "name": "Review drafts",
-          "metadata": {
-            "cinatra": {
-              "riskClass": "read_only",
-              "requiresApproval": true,
-              "surfaceGateInputs": true,
-              "a2uiSurfaceId": "email-drafting:review:input",
-              "autoSkipWhenInputsPresent": false,
-              "inputMessageSchema": {
-                "type": "object",
-                "properties": {
-                  "userResponse": {
-                    "type": "string",
-                    "title": "Drafts review note"
-                  }
-                },
-                "required": [
-                  "userResponse"
-                ]
-              },
-              "description": "The review of the drafted bodies. The marker below names the input that carries the bodies this run filed, so the host pins exactly those revisions and opens one review per body, in draft order, while the run waits here. The decision is the host's review: this flow owns the pause and draws no screen of its own.",
-              "artifactReview": {
-                "targetsInput": "reviewTargets"
-              }
-            }
-          },
-          "outputs": [
-            {
-              "title": "userResponse",
-              "type": "string"
-            }
-          ],
-          "inputs": [
-            {
-              "title": "reviewTargets",
-              "type": "string",
-              "default": "[]"
-            }
-          ]
         },
         "drafts-uuid_match": {
           "component_type": "PluginRegexNode",
@@ -4774,6 +4781,74 @@
           "description": "A fixed call of the host's run_decision_items_used on the passthrough road, with the send step's id as its one argument. The host answers, for the newest released decision of the send step in this run, each email the card drew and whether a call claimed it, from its own record of the calls; no model writes an argument or a value of the answer. The step reads and writes nothing else. The closing statement takes its counts from this answer only."
         }
       }
+    },
+    "drafts_outcome_branch": {
+      "component_type": "BranchingNode",
+      "id": "drafts_outcome_branch",
+      "name": "drafts_outcome_branch",
+      "metadata": {
+        "cinatra": {
+          "purpose": "open-the-drafts-review-only-when-the-drafting-copy-drafted",
+          "description": "The drafting copy hands on its input check verdict: present when it drafted and filed the bodies, missing when no approved recipient list reached it, no_campaign when the run has no usable campaign. Only present opens the review of the drafts; any other verdict ends the run right after the copy has shown its own plain ending, so the review never opens without the bodies to review."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "drafted"
+      ],
+      "mapping": {
+        "present": "drafted"
+      }
+    },
+    "drafts_review_gate": {
+      "component_type": "InputMessageNode",
+      "id": "drafts_review_gate",
+      "name": "Review drafts",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": true,
+          "surfaceGateInputs": true,
+          "a2uiSurfaceId": "email-drafting:review:input",
+          "autoSkipWhenInputsPresent": false,
+          "inputMessageSchema": {
+            "type": "object",
+            "properties": {
+              "userResponse": {
+                "type": "string",
+                "title": "Drafts review note"
+              }
+            },
+            "required": [
+              "userResponse"
+            ]
+          },
+          "description": "Review and approve initial email drafts before they are sent.",
+          "artifactReview": {
+            "targetsInput": "reviewTargets"
+          }
+        }
+      },
+      "outputs": [
+        {
+          "title": "userResponse",
+          "type": "string"
+        }
+      ],
+      "inputs": [
+        {
+          "title": "reviewTargets",
+          "type": "string",
+          "default": "[]"
+        }
+      ]
     }
   }
 }

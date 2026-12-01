@@ -151,10 +151,57 @@
       },
       {
         "child": "cinatra-ai/email-drafting-agent",
-        "kind": "control-edge",
-        "from": "approval_gate",
+        "kind": "omit-step",
+        "step": "approval_gate",
+        "reason": "The application opens a review with its artifacts only at a review step of the root flow, core's check that a review step with artifacts is a node of the top-level flow, so the review is not nested in the copy; the group hoist carries it unchanged to the outreach flow top level, right after the copy."
+      },
+      {
+        "child": "cinatra-ai/email-drafting-agent",
+        "kind": "omit-output",
+        "step": "end",
+        "output": "userResponse",
+        "reason": "The review note is the hoisted review step answer, not the copy answer; nothing in the outreach reads it from the copy."
+      },
+      {
+        "child": "cinatra-ai/email-drafting-agent",
+        "kind": "add-output",
+        "step": "end",
+        "from": "file_drafts",
+        "output": "reviewTargets",
+        "reason": "The copy hands on the filed bodies as the review targets, which the hoisted review takes as its input; the output declaration is the filing step's own."
+      },
+      {
+        "child": "cinatra-ai/email-drafting-agent",
+        "kind": "data-edge",
+        "from": "file_drafts",
         "to": "end",
-        "reason": "Joins the review to the end: the child's closing sentence is left out, and the outreach goes on to its delivery copy."
+        "output": "reviewTargets",
+        "input": "reviewTargets",
+        "reason": "Feeds the copy end output from the filing step."
+      },
+      {
+        "child": "cinatra-ai/email-drafting-agent",
+        "kind": "add-output",
+        "step": "end",
+        "from": "check_inputs_predicate",
+        "output": "output",
+        "reason": "The copy hands on its input check's verdict (present, missing or no_campaign), so that the outreach opens the hoisted review only when the copy drafted, and ends the run after the copy's own plain ending when it had no recipient list or no campaign; the output declaration is the check step's own."
+      },
+      {
+        "child": "cinatra-ai/email-drafting-agent",
+        "kind": "data-edge",
+        "from": "check_inputs_predicate",
+        "to": "end",
+        "output": "output",
+        "input": "output",
+        "reason": "Feeds the copy end output from the input check, which runs on every path of the copy."
+      },
+      {
+        "child": "cinatra-ai/email-drafting-agent",
+        "kind": "control-edge",
+        "from": "file_drafts",
+        "to": "end",
+        "reason": "Joins the filing step to the end: the review is hoisted out of the copy, and the outreach runs it after the copy."
       },
       {
         "child": "cinatra-ai/email-drafting-agent",
@@ -199,6 +246,23 @@
         "step": "end",
         "output": "draftBundleTitle",
         "reason": "Nothing in the outreach reads a bundle title: its delivery and its send take the saved bundle by its reference, so the drafting step neither writes a title nor hands one on."
+      }
+    ],
+    "hoist": [
+      {
+        "step": "approval_gate",
+        "as": "drafts_review_gate",
+        "declared": [
+          {
+            "child": "cinatra-ai/email-drafting-agent",
+            "kind": "copy-value",
+            "step": "approval_gate",
+            "path": "metadata.cinatra.description",
+            "value": "Review and approve initial email drafts before they are sent.",
+            "reason": "At the top level the application shows the step's description with the review step; it keeps the text the outreach showed for this review before the review was hoisted (the drafting step's gate step description)."
+          }
+        ],
+        "blob": "290f35317d1191c83ac7f44900dcf82161846566"
       }
     ]
   },
