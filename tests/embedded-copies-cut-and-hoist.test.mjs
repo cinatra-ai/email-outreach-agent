@@ -18,16 +18,17 @@
 //
 // The end-to-end arm feeds the committed delivery snapshot
 // (scripts/children/email-delivery-agent.oas.json: cinatra-ai/email-delivery-agent
-// 0505839ee69da8672c6b62d4d11ad7138809421e, cinatra/oas.json blob
-// 3a91369cba0a30973847213854dea6aa5e92ba54, also kept as
-// tests/fixtures/email-delivery-agent-0505839-oas.json) through the committed
-// delivery group of scripts/embedded-copies.json and compares the result with
-// the two fixtures the delivery pack ships at that commit
+// 1a31c7f0245b8bdde9b13dbec997e5a78a4a23c8, cinatra/oas.json blob
+// 0f9c7ef68095d8ef2f4836f372c13f83ed3eed00) through the committed delivery
+// group of scripts/embedded-copies.json and compares the result with the two
+// fixtures the delivery pack ships at that commit
 // (tests/fixtures/email-outreach-delivery-subflow.json, blob
-// 9088997b3ba33352ec16404029e5d92eef580952, and
+// 52a077408d2fc4022738306549a29c4166061f4c, and
 // tests/fixtures/email-outreach-delivery-send.json, blob
-// 2afd560692886e6d45ec3dfab4bbfa4f47269792), byte for byte, and with what the
-// committed outreach flow carries.
+// 8870ec595b1451ddd999648fd8ed6bb8941a34f6), byte for byte, and with what the
+// committed outreach flow carries. The delivery flow at 0505839 (blob
+// 3a91369cba0a30973847213854dea6aa5e92ba54) stays as
+// tests/fixtures/email-delivery-agent-0505839-oas.json for the grammar test.
 // ---------------------------------------------------------------------------
 
 import { test } from "node:test";
@@ -407,7 +408,8 @@ const DELIVERY_SHAPE = [
   shape("omit-flow-key", { key: "metadata" }),
   shape("omit-step", { step: "delivery_summary" }),
   shape("omit-step", { step: "send" }),
-  ...["sendStatus", "sentCount", "sendErrorMessage", "alreadySentCount", "inDoubtCount"].map((output) => shape("omit-output", { step: "end", output })),
+  shape("omit-step", { step: "read_items_used" }),
+  ...["sendItems", "decisionUsedWhole"].map((output) => shape("omit-output", { step: "end", output })),
   shape("omit-input", { step: "start", input: "senderEmail" }),
   ...["recipients", "emailBodies", "callToAction"].map((output) => shape("add-output", { step: "end", from: "resolve_send", output })),
   ...["recipients", "emailBodies", "callToAction"].map((output) => shape("data-edge", { from: "resolve_send", to: "end", output, input: output })),
@@ -419,32 +421,38 @@ const deliveryGroup = loadList().find((group) => group.copyId === "email-deliver
 
 test("(3089) the committed delivery snapshot and group give exactly the delivery pack's two fixtures and the committed flow", () => {
   assert.equal(deliveryGroup.repository, DELIVERY);
-  assert.equal(deliveryGroup.commit, "0505839ee69da8672c6b62d4d11ad7138809421e");
-  assert.equal(deliveryGroup.blob, "3a91369cba0a30973847213854dea6aa5e92ba54");
+  assert.equal(deliveryGroup.commit, "1a31c7f0245b8bdde9b13dbec997e5a78a4a23c8");
+  assert.equal(deliveryGroup.blob, "0f9c7ef68095d8ef2f4836f372c13f83ed3eed00");
   const source = readFileSync(path.join(ROOT, deliveryGroup.snapshot));
-  assert.equal(gitBlobSha(source), deliveryGroup.blob, "the snapshot is not the delivery flow at 0505839");
-  assert.ok(source.equals(readFileSync(path.join(ROOT, "tests", "fixtures", "email-delivery-agent-0505839-oas.json"))));
+  assert.equal(gitBlobSha(source), deliveryGroup.blob, "the snapshot is not the delivery flow at 1a31c7f");
   const deliveryChild = loadChild(deliveryGroup);
   const subflowText = fixture("email-outreach-delivery-subflow.json");
   const sendText = fixture("email-outreach-delivery-send.json");
-  assert.equal(gitBlobSha(Buffer.from(subflowText)), "9088997b3ba33352ec16404029e5d92eef580952");
-  assert.equal(gitBlobSha(Buffer.from(sendText)), "2afd560692886e6d45ec3dfab4bbfa4f47269792");
-  assert.equal(deliveryGroup.declared.length, 17);
+  assert.equal(gitBlobSha(Buffer.from(subflowText)), "52a077408d2fc4022738306549a29c4166061f4c");
+  assert.equal(gitBlobSha(Buffer.from(sendText)), "8870ec595b1451ddd999648fd8ed6bb8941a34f6");
+  assert.equal(deliveryGroup.declared.length, 15);
   assert.deepEqual(deliveryGroup.declared.map(({ reason, ...rest }) => rest), DELIVERY_SHAPE);
   assert.ok(deliveryGroup.declared.every((entry) => typeof entry.reason === "string" && entry.reason.trim() !== ""));
-  assert.deepEqual(deliveryGroup.hoist, [{ step: "send", as: "send", declared: [], blob: "2afd560692886e6d45ec3dfab4bbfa4f47269792" }]);
+  assert.deepEqual(deliveryGroup.hoist, [
+    { step: "send", as: "send", declared: [], blob: "8870ec595b1451ddd999648fd8ed6bb8941a34f6" },
+    { step: "read_items_used", as: "read_items_used", declared: [], blob: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32" },
+  ]);
 
   assert.equal(serialize(generateCopy(deliveryChild, deliveryGroup)), subflowText);
   const hoists = generateHoists(deliveryChild, deliveryGroup);
-  assert.deepEqual(hoists.map((h) => h.as), ["send"]);
+  assert.deepEqual(hoists.map((h) => h.as), ["send", "read_items_used"]);
   assert.equal(serialize(hoists[0].node), sendText);
+  // The read step is the delivery flow's own, byte for byte.
+  assert.equal(serialize(hoists[1].node), serialize(deliveryChild.$referenced_components.read_items_used));
 
   // Through the parent: the committed outreach flow carries the copy in place and the send at its top level.
   const outreach = JSON.parse(readFileSync(path.join(ROOT, "cinatra", "oas.json"), "utf8"));
   assert.equal(Object.hasOwn(outreach.$referenced_components, "send"), true);
   assert.equal(serialize(outreach.$referenced_components["email-delivery-subflow"]), subflowText);
   assert.equal(serialize(outreach.$referenced_components.send), sendText);
+  assert.equal(serialize(outreach.$referenced_components.read_items_used), serialize(hoists[1].node));
   assert.ok(outreach.nodes.some((node) => refOf(node) === "send"), "the parent does not list the send among its nodes");
+  assert.ok(outreach.nodes.some((node) => refOf(node) === "read_items_used"), "the parent does not list the read step among its nodes");
   const flow = generateFlow(outreach, [deliveryGroup], [deliveryChild]);
   assert.equal(serialize(flow.$referenced_components["email-delivery-subflow"]), subflowText);
   assert.equal(serialize(flow.$referenced_components.send), sendText);
@@ -452,7 +460,7 @@ test("(3089) the committed delivery snapshot and group give exactly the delivery
 });
 
 test("(3089) a hoist does not overwrite the outreach flow's own hand-authored step of the same kind", () => {
-  const deliveryChild = JSON.parse(fixture("email-delivery-agent-0505839-oas.json"));
+  const deliveryChild = loadChild(deliveryGroup);
   const outreach = JSON.parse(readFileSync(path.join(ROOT, "cinatra", "oas.json"), "utf8"));
   assert.equal(outreach.$referenced_components.context_setup.component_type, "ApiNode");
   const onto = { ...deliveryGroup, hoist: [{ step: "send", as: "context_setup", declared: [] }] };
@@ -757,8 +765,15 @@ test("(3089) a template that reads only its inputs through the allowed grammar i
 
 test("(3089) every template construct outside the grammar is refused, naming it", () => {
   unsupported("{% set ns = namespace() %}{% set ns.missing = a %}{{ missing }}", "tag 'set'");
-  unsupported("{% set s %}{{ a }}{% endset %}", "tag 'set'");
-  unsupported("{% for i in xs %}{{ i }}{% endfor %}", "tag 'for'");
+  unsupported("{% set s = a %}", "tag 'set'");
+  unsupported("{% set s.k %}{% endset %}", "tag 'set'");
+  unsupported("{% for i, j in xs %}{% endfor %}", "tag 'for'");
+  unsupported("{% for i in xs %}", "a for without its endfor");
+  unsupported("{% endfor %}", "an endfor without its for");
+  unsupported("{% set s %}", "a set without its endset");
+  unsupported("{% endset %}", "an endset without its set");
+  unsupported("{% for i in xs %}{% endif %}{% endfor %}", "an endif without its if");
+  unsupported("{% if a %}{% endfor %}{% endif %}", "an endfor without its for");
   for (const tag of ["macro m()", "call m()", "include 'x'", "import 'x' as y", "extends 'x'", "block b", "with", "filter upper", "raw", "break", "continue"]) {
     unsupported(`{% ${tag} %}`, `tag '${tag.split(" ")[0]}'`);
   }
@@ -778,7 +793,8 @@ test("(3089) every template construct outside the grammar is refused, naming it"
     "range(3)",
     "a|tojson(1)",
     "a[b]",
-    "a['k']",
+    "a[]",
+    "['k']",
     "a if xs else a",
     "a ~ 'x'",
     "a + 1",
@@ -786,9 +802,9 @@ test("(3089) every template construct outside the grammar is refused, naming it"
     "[a]",
     "'a\\'b'",
     "\"t\"",
-    "a is defined",
+    "a is upper",
+    "a is",
     "'x' in a",
-    "true",
     "none",
     "1.5",
     "a ? 1 : 2",
@@ -804,6 +820,25 @@ test("(3089) every template construct outside the grammar is refused, naming it"
   unsupported("{% if a %}{% else %}{% else %}{% endif %}", "an else after its else");
   unsupported("{% if %}{% endif %}", "expression ''");
   unsupported("{%- if a -%}{% endif %}", "whitespace control");
+});
+
+// The delivery flow's send and summary (cinatra#4860) read a list in a loop, test a value's kind, take a record's
+// member by its quoted key and count with a block set: the grammar reads them, and the names a loop or a set binds
+// are no names the template renders.
+test("(4860) loops, block sets, tests, quoted members and true/false are read, and bound names are no inputs", () => {
+  const read = (text) => {
+    const found = templateReading({ id: "s", data: text });
+    return { names: [...found.names].sort(), problems: found.problems };
+  };
+  assert.deepEqual(read("{% for b in bodies %}{% if b is mapping %}{{ b['id'] | tojson }}{% endif %}{% endfor %}"), { names: ["bodies"], problems: [] });
+  assert.deepEqual(read("{% if a is defined and c is not defined %}{% endif %}"), { names: ["a", "c"], problems: [] });
+  assert.deepEqual(
+    read("{% set n %}{% for i in items %}{% if i['used'] == true %}x{% endif %}{% endfor %}{% endset %}{{ n | length }}{% if f == false %}{% endif %}"),
+    { names: ["f", "items"], problems: [] },
+  );
+  // A loop's name is bound inside the loop only; a set's name from its endset on.
+  assert.deepEqual(read("{% for i in xs %}{% endfor %}{{ i }}"), { names: ["i", "xs"], problems: [] });
+  assert.deepEqual(read("{% set n %}{{ n }}{% endset %}"), { names: ["n"], problems: [] });
 });
 
 test("(3089) every step of every pinned child and of the parent uses only the allowed template constructs", () => {

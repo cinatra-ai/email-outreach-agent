@@ -9,15 +9,20 @@
 // metadata.cinatra.publishes as the boolean true): the compiler's
 // collectPublishingSteps refuses publishes: true anywhere else. It shows the
 // step's publish card (its publishRows) and lets the run reach the step only
-// after the person chose to send. The passthrough road serves the send start
-// (email_outreach_send_initial_start) only as the literal data.tool of such a
-// top-level /api/agents/passthrough step whose newest publish decision is
-// released, once.
+// after the person chose to send.
+//
+// cinatra#4860: the send is the delivery agent's model step on the model bridge
+// that names one tool, the email connector's email_send, and is given only the
+// ids of the approved emails; for each call the host fills the recipient, the
+// subject, the body and the sender from the card the person released. The
+// fixed step read_items_used then asks the host (run_decision_items_used, the
+// send step's id as its one argument) which approved emails a call claimed,
+// and the closing statement counts from that answer only.
 //
 // So the delivery copy (sender_flow) prepares the send and the group's hoist
-// carries the delivery agent's own send step, unchanged, to the outreach's top
-// level as `send` (scripts/embedded-copies.json). This suite holds the flow to
-// that shape and to the edges into the send: every input the send takes is fed
+// carries the delivery agent's own send and read steps, unchanged, to the
+// outreach's top level (scripts/embedded-copies.json). This suite holds the
+// flow to that shape and to the edges into both: every input they take is fed
 // by exactly one data edge from a step that has that output, and no edge of the
 // root flow names an input or an output its step does not have.
 // ---------------------------------------------------------------------------
@@ -35,7 +40,7 @@ const refs = oas.$referenced_components;
 const send = refs.send;
 const refOf = (node) => (node && typeof node === "object" ? node.$component_ref : undefined);
 const topLevel = oas.nodes.map(refOf);
-const SEND_TOOL = "email_outreach_send_initial_start";
+const read = refs.read_items_used;
 const ACTION_KINDS = new Set(["ApiNode", "AgentNode", "FlowNode", "ParallelFlowNode"]);
 
 /** Every component of the composite, the copies' steps included, with the flow it sits in. */
@@ -85,23 +90,34 @@ test("the send is a top-level step of the root flow and its one publishing step"
   assert.equal(refs.sender_flow.metadata.cinatra.packageName, "@cinatra-ai/email-delivery-agent");
 });
 
-test("the send is a model-free call of the send start on the passthrough road, the step the road serves it to", () => {
-  assert.equal(send.url, "{{CINATRA_BASE_URL}}/api/agents/passthrough");
+test("the send is a model step on the model bridge that names only email_send and is given only the ids", () => {
+  assert.equal(send.url, "{{CINATRA_BASE_URL}}/api/llm-bridge");
   assert.equal(send.http_method, "POST");
-  assert.equal(send.data.tool, SEND_TOOL, "the call names no literal tool");
-  assert.equal(send.data.agent_run_id, "{{ agent_run_id }}");
-  // Each argument is a template over one of the step's own inputs: no model writes one.
-  const inputs = new Set(send.inputs.map((i) => i.title));
-  for (const [key, value] of Object.entries(send.data.input)) {
-    const names = [...value.matchAll(/\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g)].map((m) => m[1]);
-    assert.ok(names.length > 0, `the argument ${key} is not a template`);
-    for (const name of names) assert.ok(inputs.has(name), `the argument ${key} renders ${name}, which is no input of the send`);
+  assert.deepEqual(send.metadata.cinatra.tools, ["email_send"]);
+  assert.equal(send.data.tool, undefined, "the send still names a passthrough tool");
+  // The prompt prints the ids of each approved email, and nothing else of the bodies, recipients or sender.
+  const user = send.data.user;
+  assert.match(user, /\{\{ b\['artifactId'\] \| tojson \}\}/);
+  assert.match(user, /\{\{ b\['representationRevisionId'\] \| tojson \}\}/);
+  const printed = user.replace(/\{#[\s\S]*?#\}/g, "");
+  for (const name of ["recipients", "callToAction", "senderEmail"]) {
+    assert.ok(!new RegExp(`\\{\\{\\s*${name}`).test(printed), `the prompt prints ${name}`);
   }
-  // No other step of the composite names the send tools: only this step can send.
+  // No other step of the composite names email_send or the retired send start: only this step can send.
   for (const node of everyNode(oas)) {
     if (node.id === "send") continue;
-    assert.ok(!JSON.stringify(node.data ?? {}).includes("email_outreach_send_"), `${node.id} names a send tool`);
+    const text = JSON.stringify({ data: node.data ?? {}, tools: node.metadata?.cinatra?.tools ?? [] });
+    assert.ok(!text.includes("email_send") && !text.includes("email_outreach_send_"), `${node.id} names a send tool`);
   }
+});
+
+test("the read step is a fixed call of run_decision_items_used with the send step's id, the delivery agent's own", () => {
+  assert.ok(read && topLevel.includes("read_items_used"), "the root flow has no top-level read step");
+  assert.equal(read.url, "{{CINATRA_BASE_URL}}/api/agents/passthrough");
+  assert.deepEqual(read.data, { tool: "run_decision_items_used", input: { stepId: "send" }, agent_run_id: "{{ agent_run_id }}" });
+  assert.equal(read.metadata.cinatra.publishes, false);
+  const snapshot = JSON.parse(readFileSync(path.join(root, "scripts/children/email-delivery-agent.oas.json"), "utf8"));
+  assert.equal(serialize(read), serialize(snapshot.$referenced_components.read_items_used));
 });
 
 test("the send is the delivery agent's own send step, carried to the top level unchanged", () => {
@@ -113,7 +129,8 @@ test("the send is the delivery agent's own send step, carried to the top level u
 test("the send follows the prepared send and the person's release, and the run ends through the closing statement", () => {
   const control = oas.control_flow_connections.map((e) => [refOf(e.from_node), refOf(e.to_node)]);
   assert.deepEqual(control.filter(([, to]) => to === "send").map(([from]) => from), ["sender_flow"], "the send is reached from another step");
-  assert.deepEqual(control.filter(([from]) => from === "send").map(([, to]) => to), ["campaign_summary"]);
+  assert.deepEqual(control.filter(([from]) => from === "send").map(([, to]) => to), ["read_items_used"]);
+  assert.deepEqual(control.filter(([from]) => from === "read_items_used").map(([, to]) => to), ["campaign_summary"]);
   assert.deepEqual(control.filter(([from]) => from === "sender_flow").map(([, to]) => to), ["send"]);
   assert.deepEqual(control.filter(([from]) => from === "drafts_flow").map(([, to]) => to), ["sender_flow"]);
   // The release on the publish card is the one approval in front of the send.
@@ -134,6 +151,7 @@ test("the send follows the prepared send and the person's release, and the run e
     "drafts_flow",
     "sender_flow",
     "send",
+    "read_items_used",
     "end",
     "campaign_summary",
   ]);
@@ -152,25 +170,26 @@ test("the publish card shows the sending mailbox, the recipients, the emails and
   );
 });
 
-const INTO_SEND = [
-  ["sender_flow.recipients", "recipients"],
-  ["sender_flow.emailBodies", "emailBodies"],
-  ["sender_flow.callToAction", "callToAction"],
-  ["context_setup.campaignId", "campaignId"],
-  ["drafts_flow.draftBundleRef", "approvedDraftBundleRef"],
-  ["recipients_flow.confirmedRecipientsRef", "confirmedRecipientsRef"],
-  ["start.cinatra_run_id", "agent_run_id"],
-  ["start.senderEmail", "senderEmail"],
-];
+const INTO = {
+  send: [
+    ["sender_flow.recipients", "recipients"],
+    ["sender_flow.emailBodies", "emailBodies"],
+    ["sender_flow.callToAction", "callToAction"],
+    ["start.senderEmail", "senderEmail"],
+  ],
+  read_items_used: [["start.cinatra_run_id", "agent_run_id"]],
+};
 
-test("every input of the send is fed by exactly one data edge, from the step that holds its value", () => {
-  const titles = send.inputs.map((i) => i.title);
-  assert.deepEqual([...titles].sort(), INTO_SEND.map(([, input]) => input).sort(), "the send takes other inputs than this suite feeds");
-  for (const [from, input] of INTO_SEND) {
-    const fed = edgesInto("send", input);
-    assert.equal(fed.length, 1, `send.${input} is fed by ${fed.length} data edges`);
-    assert.equal(`${refOf(fed[0].source_node)}.${fed[0].source_output}`, from, `send.${input} is not fed from ${from}`);
-    assert.equal(fed[0].name, `${from.split(".")[0]}_to_send_${input}`);
+test("every input of the send and of the read step is fed by exactly one data edge, from the step that holds its value", () => {
+  for (const [step, feeds] of Object.entries(INTO)) {
+    const titles = refs[step].inputs.map((i) => i.title);
+    assert.deepEqual([...titles].sort(), feeds.map(([, input]) => input).sort(), `${step} takes other inputs than this suite feeds`);
+    for (const [from, input] of feeds) {
+      const fed = edgesInto(step, input);
+      assert.equal(fed.length, 1, `${step}.${input} is fed by ${fed.length} data edges`);
+      assert.equal(`${refOf(fed[0].source_node)}.${fed[0].source_output}`, from, `${step}.${input} is not fed from ${from}`);
+      assert.equal(fed[0].name, `${from.split(".")[0]}_to_${step}_${input}`);
+    }
   }
 });
 
@@ -203,26 +222,35 @@ test("no data edge of the root flow names an input or an output its step does no
   assert.deepEqual(problems, []);
 });
 
-test("the closing statement and the end read the send's answer, and nothing reads a retired result", () => {
+test("the closing statement and the end read the host's answer, and nothing reads a retired result", () => {
   for (const [to, inputs] of [
-    ["campaign_summary", ["status", "sentCount", "errorMessage", "alreadySentCount", "inDoubtCount"]],
-    ["end", ["status", "sentCount", "operationId", "errorMessage", "alreadySentCount", "inDoubtCount"]],
+    ["campaign_summary", [["items", "items"], ["decisionUsedWhole", "decisionUsedWhole"]]],
+    ["end", [["sendItems", "items"], ["decisionUsedWhole", "decisionUsedWhole"]]],
   ]) {
-    for (const input of inputs) {
+    for (const [input, output] of inputs) {
       const fed = edgesInto(to, input);
       assert.equal(fed.length, 1, `${to}.${input} is not fed once`);
-      assert.equal(`${refOf(fed[0].source_node)}.${fed[0].source_output}`, `send.${input}`);
+      assert.equal(`${refOf(fed[0].source_node)}.${fed[0].source_output}`, `read_items_used.${output}`);
     }
   }
-  assert.ok(!JSON.stringify(oas.data_flow_connections).includes("sendResult"), "an edge still names the retired sendResult");
+  const retired = ["sendResult", "status", "sentCount", "operationId", "errorMessage", "alreadySentCount", "inDoubtCount"];
+  for (const edge of oas.data_flow_connections) {
+    assert.ok(!retired.includes(edge.source_output) && !retired.includes(edge.destination_input), `${edge.name} names a retired result`);
+  }
+  assert.deepEqual(refs.end.outputs.map((o) => o.title), ["campaignId", "recipientCount", "sendItems", "decisionUsedWhole"]);
 });
 
-test("the closing statement says what the send did, in plain words, for each of its answers", () => {
+test("the closing statement counts from the host's answer in the delivery agent's words, and claims no delivery", () => {
   const message = refs.campaign_summary.message;
-  assert.match(message, /status == 'completed'/);
-  assert.match(message, /status == 'failed'/);
-  assert.match(message, /did not report a result/);
-  assert.match(message, /\{\{ errorMessage \}\}/);
-  assert.match(message, /check with your mail provider/);
-  assert.ok(!/sendResult/.test(message), "the closing statement still reads the retired sendResult");
+  const snapshot = JSON.parse(readFileSync(path.join(root, "scripts/children/email-delivery-agent.oas.json"), "utf8"));
+  // The delivery agent's statement, its two counting blocks first (outside the branch, where the runtime reads them) and its
+  // sentences in the branch of a campaign that reached drafting.
+  const delivery = snapshot.$referenced_components.delivery_summary.message.replace(/^\{#[\s\S]*?#\}/, "");
+  const cut = delivery.lastIndexOf("{% endset %}") + "{% endset %}".length;
+  const [blocks, sentences] = [delivery.slice(0, cut), delivery.slice(cut)];
+  assert.ok(message.replace(/^\{#[\s\S]*?#\}/, "").startsWith(blocks), "the closing statement does not count as the delivery agent does");
+  assert.ok(message.includes(`in drafting. ${sentences}{% endif %}`), "the closing statement does not carry the delivery agent's sentences");
+  assert.match(message, /no recipients came out of the contact source/);
+  assert.match(message, /not confirmed as delivered/);
+  assert.ok(!/\b(sent successfully|were delivered|was delivered)\b/.test(message), "the closing statement claims a delivery");
 });

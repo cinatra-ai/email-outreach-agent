@@ -26,5 +26,6 @@ Run an outbound email campaign from scratch in one guided flow. The agent walks 
 - Generate one personalized first-touch draft per recipient for review
 - Review every email body before it can be sent; only reviewed bodies are sent
 - Release the send on a card showing the sender, recipients, emails and call to action
+- Send each email as approved, and report which went to the mail connector
 - Configure the trigger that controls when the approved campaign should run
 - Fail-safe: no email leaves without explicit human approval at every consequential gate

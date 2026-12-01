@@ -191,16 +191,6 @@ function refReadBy(flowNodeId, stepId, input, recipientsEnd) {
   return recipientsEnd[into[0].source_output];
 }
 
-/** The value of the recipients sub-flow that a top-level step of the outreach reads as `input`. */
-function refReadByTopLevel(stepId, input, recipientsEnd) {
-  const into = oas.data_flow_connections.filter(
-    (e) => refOf(e.destination_node) === stepId && e.destination_input === input,
-  );
-  assert.equal(into.length, 1, `${stepId}.${input} is not fed one value`);
-  assert.equal(refOf(into[0].source_node), "recipients_flow", `${stepId}.${input} is not fed by the recipients sub-flow`);
-  return recipientsEnd[into[0].source_output];
-}
-
 function readList(store, ref) {
   const obj = store.get(ref);
   assert.ok(obj, `no object at ${ref}`);
@@ -223,8 +213,10 @@ test("a recipient removed on the review is neither filed nor sent", () => {
     const ref = refReadBy("sender_flow", step, "confirmedRecipientsRef", end);
     assert.deepEqual(readList(store, ref), ["c-1", "c-3"], `${step} reads a recipient the operator removed`);
   }
-  const ref = refReadByTopLevel("send", "confirmedRecipientsRef", end);
-  assert.deepEqual(readList(store, ref), ["c-1", "c-3"], "the send reads a recipient the operator removed");
+  // The send (cinatra#4860) takes its recipients only from the copy, whose read step resolved them from the kept list.
+  const fed = oas.data_flow_connections.filter((e) => refOf(e.destination_node) === "send" && e.destination_input === "recipients");
+  assert.deepEqual(fed.map((e) => [refOf(e.source_node), e.source_output]), [["sender_flow", "recipients"]]);
+  assert.ok(!oas.data_flow_connections.some((e) => refOf(e.destination_node) === "send" && e.destination_input === "confirmedRecipientsRef"));
 });
 
 test("the campaign counts the recipients the review kept", () => {

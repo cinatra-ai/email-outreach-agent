@@ -10,11 +10,11 @@
 //   - `recipients-generate / confirmedRecipients` — the per-row shape the
 //     node's own system prompt spells out (Step 4 / the objects_save call in
 //     Step 5).
-// The send used to be a bridge step whose `sendResult` object the campaign
-// summary dereferenced. Since cinatra#3089 it is a model-free passthrough call
-// (the top-level `send`) whose answer is six flat outputs, so no model shapes
-// what the summary reads; the last test pins that every value the ending reads
-// is one of those declared outputs.
+// The send is a bridge step again since cinatra#4860: the model calls
+// email_send once per approved email, and the host fills each call from the
+// card the person released. Nothing reads the model's answer: the ending reads
+// the host's own record of the calls, through the fixed read step
+// `read_items_used` (no model); the last test pins that.
 //
 // Zero-dependency; runs on plain node:test via tests/run.mjs.
 // ---------------------------------------------------------------------------
@@ -93,20 +93,19 @@ test("recipients-generate / confirmedRecipients declares its item members", () =
   );
 });
 
-test("the send is no bridge step, and every value the ending reads is a declared output of the send", () => {
+test("no value the ending reads comes from the model: the summary and the end read only the host's read step", () => {
   const send = oas.$referenced_components.send;
-  assert.ok(!nodes.has("send") && !nodes.has("sender-send"), "a model bridge step sends");
-  assert.match(send.url, /\/api\/agents\/passthrough$/);
-  const declared = new Map(send.outputs.map((o) => [o.title, o.type]));
-  for (const edge of oas.data_flow_connections) {
-    if (edge.source_node.$component_ref !== "send") continue;
-    assert.ok(declared.has(edge.source_output), `${edge.name} reads ${edge.source_output}, which the send does not declare`);
-    assert.ok(["string", "integer"].includes(declared.get(edge.source_output)), `${edge.source_output} is not a flat value`);
-  }
+  const read = oas.$referenced_components.read_items_used;
+  assert.ok(nodes.has("send"), "the send is not the model step that calls email_send");
+  assert.ok(!nodes.has("read_items_used"), "a model answers which emails were used");
+  assert.match(read.url, /\/api\/agents\/passthrough$/);
+  assert.equal(read.data.tool, "run_decision_items_used");
+  assert.ok(!oas.data_flow_connections.some((e) => e.source_node.$component_ref === "send"), "something reads the model's answer");
+  const declared = new Set(read.outputs.map((o) => o.title));
   for (const consumer of ["campaign_summary", "end"]) {
-    assert.ok(
-      oas.data_flow_connections.some((e) => e.source_node.$component_ref === "send" && e.destination_node.$component_ref === consumer),
-      `${consumer} reads nothing of the send's answer`,
-    );
+    const from = oas.data_flow_connections.filter((e) => e.destination_node.$component_ref === consumer && e.source_node.$component_ref === "read_items_used");
+    assert.deepEqual(from.map((e) => e.source_output).sort(), ["decisionUsedWhole", "items"], `${consumer} does not read the host's answer`);
+    for (const e of from) assert.ok(declared.has(e.source_output), `${e.name} reads ${e.source_output}, which the read step does not declare`);
   }
+  assert.equal(send.outputs.map((o) => o.title).join(), "answer");
 });

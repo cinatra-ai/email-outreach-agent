@@ -534,19 +534,24 @@ function templateParts(text, found) {
 //   or-expr     := and-expr ("or" and-expr)*
 //   and-expr    := not-expr ("and" not-expr)*
 //   not-expr    := "not" not-expr | comparison
-//   comparison  := operand (("==" | "!=" | "<" | "<=" | ">" | ">=") operand)?
+//   comparison  := operand (("==" | "!=" | "<" | "<=" | ">" | ">=") operand | "is" ["not"] test)?
+//                                                   test: defined | mapping
 //   operand     := primary ("|" filter)*            filter: tojson | length, no arguments, or exactly
 //                                                   replace('`', '\\u0060') (every backtick written as \u0060,
 //                                                   so a rendered JSON text holds no code fence)
 //   primary     := name-path | literal | "(" or-expr ")"
-//   name-path   := name ("." name)*
-//   literal     := '...' (single quotes, no backslash) | digits
-// The names an expression renders are the first names of its name-paths.
+//   name-path   := name ("." name | "[" literal "]")*
+//   literal     := '...' (single quotes, no backslash) | digits | true | false
+// The names an expression renders are the first names of its name-paths. Two
+// tags bind a name, which is then no name the template renders: a loop
+// {% for name in or-expr %} ... {% endfor %} binds it inside the loop, and a
+// block {% set name %} ... {% endset %} binds it from its endset on.
 const BACKTICK_FILTER = "replace('`', '\\\\u0060')";
-const EXPRESSION_TOKEN = /\s*(replace\('`', '\\\\u0060'\)|'[^'\\]*'|\d+|[A-Za-z_]\w*|==|!=|<=|>=|[<>.|()])/y;
+const EXPRESSION_TOKEN = /\s*(replace\('`', '\\\\u0060'\)|'[^'\\]*'|\d+|[A-Za-z_]\w*|==|!=|<=|>=|[<>.|()[\]])/y;
 const RESERVED = new Set(["and", "or", "not", "if", "else", "elif", "in", "is", "true", "false", "none", "True", "False", "None"]);
 const COMPARISONS = new Set(["==", "!=", "<", "<=", ">", ">="]);
 const FILTERS = new Set(["tojson", "length", BACKTICK_FILTER]);
+const TESTS = new Set(["defined", "mapping"]);
 const isName = (token) => token !== undefined && token !== BACKTICK_FILTER && /^[A-Za-z_]/.test(token) && !RESERVED.has(token);
 
 /** The names one expression renders, or null when the grammar does not read it whole. */
@@ -575,6 +580,12 @@ function parseExpression(expression) {
   };
   const comparison = () => {
     if (!operand()) return false;
+    if (tokens[at] === "is") {
+      at += tokens[at + 1] === "not" ? 2 : 1;
+      if (!TESTS.has(tokens[at])) return false;
+      at += 1;
+      return true;
+    }
     if (!COMPARISONS.has(tokens[at])) return true;
     at += 1;
     return operand();
@@ -598,33 +609,41 @@ function parseExpression(expression) {
       at += 1;
       return true;
     }
-    if (token !== undefined && /^('|\d)/.test(token)) {
+    if (token !== undefined && (/^('|\d)/.test(token) || token === "true" || token === "false")) {
       at += 1;
       return true;
     }
     if (!isName(token)) return false;
     names.add(token);
     at += 1;
-    while (tokens[at] === ".") {
-      if (!isName(tokens[at + 1])) return false;
-      at += 2;
+    for (;;) {
+      if (tokens[at] === "." && isName(tokens[at + 1])) at += 2;
+      else if (tokens[at] === "[" && /^('|\d)/.test(tokens[at + 1] ?? "") && tokens[at + 2] === "]") at += 3;
+      else if (tokens[at] === "." || tokens[at] === "[") return false;
+      else return true;
     }
-    return true;
   };
   const whole = orExpr() && at === tokens.length;
   return { names: whole ? names : null, filter };
 }
 
-/** Adds what one expression renders to `found`, or the reason the grammar refuses it. */
-function readExpression(expression, found) {
+/** Adds what one expression renders to `found` (but the names `bound` binds), or the reason the grammar refuses it. */
+function readExpression(expression, found, bound = []) {
   const { names, filter } = parseExpression(expression);
-  if (names) for (const name of names) found.names.add(name);
-  else found.problems.push(filter ? `filter '${filter}'` : `expression '${expression.trim()}'`);
+  if (names) {
+    for (const name of names) if (!bound.includes(name)) found.names.add(name);
+  } else found.problems.push(filter ? `filter '${filter}'` : `expression '${expression.trim()}'`);
 }
 
-/** The names one template text reads: comments' bare placeholders, outputs, and nested if, elif, else and endif tags. */
+/**
+ * The names one template text reads: comments' bare placeholders, outputs, nested if, elif, else and endif tags,
+ * for and endfor loops, and set and endset blocks. Each open construct is one entry: { tag: "if" | "else" | "for" |
+ * "set", name } (a for's or a set's bound name).
+ */
 function readTemplate(text, found) {
   const open = [];
+  const assigned = [];
+  const bound = () => [...assigned, ...open.filter((entry) => entry.tag === "for").map((entry) => entry.name)];
   for (const { mark, body, raw } of templateParts(text, found)) {
     if (mark === "{#") {
       for (const hint of raw.matchAll(PLACEHOLDER)) if (!ENV_VAR.test(hint[1])) found.names.add(hint[1]);
@@ -635,25 +654,41 @@ function readTemplate(text, found) {
       continue;
     }
     if (mark === "{{") {
-      if (!ENV_VAR.test(body.trim())) readExpression(body, found);
+      if (!ENV_VAR.test(body.trim())) readExpression(body, found, bound());
       continue;
     }
     const [, tag, rest] = /^\s*(\w*)([\s\S]*)$/.exec(body);
-    const last = open.length - 1;
+    const top = open[open.length - 1];
+    const loop = tag === "for" ? /^\s+([A-Za-z_]\w*)\s+in\s([\s\S]*)$/.exec(rest) : null;
+    const block = tag === "set" ? /^\s+([A-Za-z_]\w*)\s*$/.exec(rest) : null;
+    const inIf = top !== undefined && (top.tag === "if" || top.tag === "else");
     if (tag === "if") {
-      readExpression(rest, found);
-      open.push("if");
+      readExpression(rest, found, bound());
+      open.push({ tag: "if" });
+    } else if (loop && isName(loop[1])) {
+      readExpression(loop[2], found, bound());
+      open.push({ tag: "for", name: loop[1] });
+    } else if (block && isName(block[1])) {
+      open.push({ tag: "set", name: block[1] });
     } else if (tag === "elif" || (tag === "else" && rest.trim() === "")) {
-      if (last < 0) found.problems.push(`an ${tag} without its if`);
-      else if (open[last] === "else") found.problems.push(`an ${tag} after its else`);
-      else if (tag === "else") open[last] = "else";
-      if (tag === "elif") readExpression(rest, found);
+      if (!inIf) found.problems.push(`an ${tag} without its if`);
+      else if (top.tag === "else") found.problems.push(`an ${tag} after its else`);
+      else if (tag === "else") top.tag = "else";
+      if (tag === "elif") readExpression(rest, found, bound());
     } else if (tag === "endif" && rest.trim() === "") {
-      if (last < 0) found.problems.push("an endif without its if");
+      if (!inIf) found.problems.push("an endif without its if");
       else open.pop();
+    } else if (tag === "endfor" && rest.trim() === "") {
+      if (top?.tag !== "for") found.problems.push("an endfor without its for");
+      else open.pop();
+    } else if (tag === "endset" && rest.trim() === "") {
+      if (top?.tag !== "set") found.problems.push("an endset without its set");
+      else assigned.push(open.pop().name);
     } else found.problems.push(`tag '${tag}'`);
   }
-  if (open.length > 0) found.problems.push("an if without its endif");
+  if (open.some((entry) => entry.tag === "for")) found.problems.push("a for without its endfor");
+  if (open.some((entry) => entry.tag === "set")) found.problems.push("a set without its endset");
+  if (open.some((entry) => entry.tag === "if" || entry.tag === "else")) found.problems.push("an if without its endif");
 }
 
 /**

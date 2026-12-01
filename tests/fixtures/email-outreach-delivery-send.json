@@ -2,53 +2,26 @@
   "component_type": "ApiNode",
   "id": "send",
   "name": "Send campaign emails",
-  "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+  "url": "{{CINATRA_BASE_URL}}/api/llm-bridge",
   "http_method": "POST",
   "data": {
-    "tool": "email_outreach_send_initial_start",
-    "input": {
-      "campaignId": "{# pyagentspec-input-hint (do not remove): {{ emailBodies }} {{ recipients }} {{ callToAction }} #}{{ campaignId }}",
-      "senderEmail": "{{ senderEmail }}",
-      "approvedDraftBundleRef": "{{ approvedDraftBundleRef }}",
-      "confirmedRecipientsRef": "{{ confirmedRecipientsRef }}"
-    },
-    "agent_run_id": "{{ agent_run_id }}"
+    "agent_id": "email-delivery-agent",
+    "system": "You send the emails a person approved, one tool call for each. Return a single JSON object {\"answer\": \"<one short neutral line>\"}, nothing else.\n\nThe application asked the person before this step runs: it held the run in front of you on its own publish card, and you run only after the person chose to send there. Ask nothing of your own and never wait for a person.\n\n## What you are given\n\nThe user message lists the approved emails, one per line, each as a JSON object with exactly two members: `artifactId` and `representationRevisionId`. That list is all you are given.\n\n## Tool discipline\n\nYou may call exactly one tool: `email_send`. Call nothing else.\n\n## What you do\n\n1. For EACH line of the list, in the order given, call `email_send` exactly once with only the two members of that line, copied exactly: `{ \"artifactId\": <artifactId>, \"representationRevisionId\": <representationRevisionId> }`.\n2. Never pass a recipient, a subject, a body or any other argument. The application fills the recipient, the subject and the text from what the person approved, and it refuses a call that carries any of them.\n3. Never call `email_send` twice for one line, and never for an id that is not on the list.\n4. When a call is refused or fails, do not retry it: go on with the next line.\n5. When every line was tried once, return {\"answer\": \"Each approved email was tried once.\"}. Report no count and no result of your own: the step after you reads from the application which emails were handed to the mail connector.",
+    "user": "{# pyagentspec-input-hint: {{ senderEmail }} {{ recipients }} {{ emailBodies }} {{ callToAction }} #}{% if senderEmail is defined and recipients is defined and callToAction is defined %}{% endif %}Send each approved email once.\n\nApproved emails:\n{% for b in emailBodies %}{% if b is mapping %}{\"artifactId\": {{ b['artifactId'] | tojson }}, \"representationRevisionId\": {{ b['representationRevisionId'] | tojson }}}\n{% endif %}{% endfor %}",
+    "cinatra_llm": {
+      "preferredProvider": "openai",
+      "preferredModel": "gpt-5.5"
+    }
   },
   "inputs": [
-    {
-      "title": "campaignId",
-      "type": "string",
-      "default": "",
-      "json_schema": {
-        "format": "uuid"
-      }
-    },
-    {
-      "title": "approvedDraftBundleRef",
-      "type": "string",
-      "default": "",
-      "json_schema": {
-        "format": "uuid"
-      }
-    },
-    {
-      "title": "confirmedRecipientsRef",
-      "type": "string",
-      "default": ""
-    },
     {
       "title": "senderEmail",
       "type": "string"
     },
     {
-      "title": "agent_run_id",
-      "type": "string",
-      "default": ""
-    },
-    {
       "title": "recipients",
       "type": "array",
-      "description": "The recipients the send mails, as the read step resolved them from the approved draft bundle and the confirmed recipient list: one line per mailed draft with its name, email, company and the subject of its email. These are the addresses the send start addresses; when the workspace's development-mode recipient override is on, the email pipeline mails the override address instead, which the card's Recipients row does not show",
+      "description": "The recipients the send mails, as the read step resolved them from the approved draft bundle and the confirmed recipient list: one line per mailed draft with the artifact id of its approved body, its name, email, company and the subject of its email, in the order of the Emails list. The host fills the address and the subject of each email_send call from the line that carries the call's artifact id. When the workspace's development-mode recipient override is on, the email pipeline mails the override address instead, which the card's Recipients row does not show",
       "json_schema": {
         "type": "array",
         "maxItems": 50,
@@ -56,6 +29,9 @@
         "items": {
           "type": "object",
           "properties": {
+            "artifactId": {
+              "type": "string"
+            },
             "name": {
               "type": "string"
             },
@@ -75,7 +51,7 @@
     {
       "title": "emailBodies",
       "type": "array",
-      "description": "The approved email bodies the send mails, as the read step joined them to the approved drafts: per mailed draft one artifact revision, the contact of its draft, and the address and the subject the card's Recipients row shows for that draft. The publish card's Emails row shows this list, and it is the one input of this step that has these five members and no other: the send start reads it from the publish decision a person released, in this order, and refuses the whole send before any mail when a message's contact, address or subject differs from its entry; the address is compared byte for byte after its outer white space is removed, so another case is another address",
+      "description": "The approved email bodies the send mails, as the read step joined them to the approved drafts: per mailed draft one artifact revision, the contact of its draft, and the address and the subject the card's Recipients row shows for that draft. The publish card's Emails row shows this list. The model is given only the two ids of each entry, and calls email_send once per entry with them; the host fills the text of the call from that revision and refuses a call for an item the card did not show",
       "json_schema": {
         "type": "array",
         "maxItems": 50,
@@ -118,40 +94,9 @@
   ],
   "outputs": [
     {
-      "title": "status",
+      "title": "answer",
       "type": "string",
-      "default": "",
-      "description": "The status the send start answered: completed, or failed when the send stopped; the empty string when the answer carried none."
-    },
-    {
-      "title": "sentCount",
-      "type": "integer",
-      "default": 0,
-      "description": "The number of messages the send start reports as sent."
-    },
-    {
-      "title": "operationId",
-      "type": "string",
-      "default": "",
-      "description": "The operation identifier the send start answered."
-    },
-    {
-      "title": "errorMessage",
-      "type": "string",
-      "default": "",
-      "description": "What stopped a failed send, as the send start answered it; the empty string for a completed send."
-    },
-    {
-      "title": "alreadySentCount",
-      "type": "integer",
-      "default": 0,
-      "description": "The number of messages an earlier call of the send start had already sent, which this call skipped; 0 when the answer carries none."
-    },
-    {
-      "title": "inDoubtCount",
-      "type": "integer",
-      "default": 0,
-      "description": "The number of messages whose send was started and never confirmed: the send start does not mail them again, and a person checks with the mail provider whether they went out; 0 when the answer carries none."
+      "description": "One short neutral line from the model once it tried every approved email. Nothing reads it as a result: the step after the send reads from the host which emails were handed to the mail connector."
     }
   ],
   "metadata": {
@@ -197,16 +142,13 @@
           "input": "callToAction"
         }
       ],
+      "tools": [
+        "email_send"
+      ],
       "packageName": "@cinatra-ai/email-delivery-agent",
       "renderer": "@cinatra-ai/email-delivery-agent:output",
       "a2uiSurfaceId": "email-delivery:step-1:output",
-      "description": "The flow's one publishing step and a model-free call of email_outreach_send_initial_start on the deterministic passthrough road (/api/agents/passthrough). Sending an email is an external write, so the application stops the run in front of this step and shows its publish card with the four rows declared here (From, Recipients, Emails, Call to action); the run reaches the step only after the person chose to send. Every argument of the call is a template over one of this step's inputs, and every input comes by a data edge from the start node or from the read step in front of this step: the campaign, the sender and the two references from the start node. The step's other inputs, the recipients, the emails and the call to action, come from the read step and are not arguments: the application surfaces every input of the step in the publish decision, and the send start reads from it the one list of approved emails (emailBodies, the list the Emails row shows) with the campaign. No model writes an argument or a list, so the send start mails the approved body revisions the person saw, from the mailbox the card showed, to the addresses and with the subjects the card showed (each approved body names the address and the subject of its draft), and refuses the whole send before any mail when one of them does not fit its draft or a message would go to another address or with another subject. The passthrough road serves the send start only to a listed publishing step of the run's flow whose publish decision is released, once; a host whose road does not serve it answers the call with an error, the run ends and nothing is sent. The step returns the send start's answer: its status (completed or failed), the number of messages sent by this call, the operation id and, for a failed send, the reason, and the number of messages an earlier call had already sent (skipped now) and the number in doubt (started and never confirmed, not sent again; a person checks with the mail provider). requiresApproval is false because the publish card is the one approval in front of the send.",
-      "confirmations": [
-        {
-          "tool": "email_outreach_send_initial_start",
-          "decision": "publish"
-        }
-      ]
+      "description": "The flow's one publishing step: a model step on the model bridge (/api/llm-bridge) that calls the email connector's email_send once for each approved email. Sending an email is an external write, so the application stops the run in front of this step and shows its publish card with the four rows declared here (From, Recipients, Emails, Call to action); the run reaches the step only after the person chose to send, and a decline ends the run before this step, so nothing is sent. The step's inputs all come by data edges from the start node (the sender) and from the read step (the recipients, the emails, the call to action), and the application copies every input into the publish decision. The model is given only the artifact id and the revision id of each approved email (the user text renders those two members of each entry of emailBodies and nothing else), and it passes only those two to email_send. The host fills each call's address and subject from the Recipients line that carries the call's artifact id and its text from that revision, all from the released decision; it refuses a call that carries a recipient, a subject or a body, a call for an item the card did not show, and a second call for one item. The step declares its one tool in metadata.cinatra.tools: the model is offered email_send and no other tool, and the application uses the person's released decision only for a step that declares the tool it calls. The step's answer is one neutral line; the step after it reads from the host which items were handed to the mail connector."
     }
   }
 }
