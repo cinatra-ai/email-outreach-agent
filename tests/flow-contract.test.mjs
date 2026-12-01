@@ -229,11 +229,12 @@ test("the recipients review renderer is advertised as a HITL screen, and no scre
 // ---------------------------------------------------------------------------
 // 4. Account scope — the step takes one or more of the connected CRM's views
 //    or lists, at least one of them, and offers no road out to another agent
-//    (cinatra#3562, the half this repository owns: the DECLARATION).
+//    (cinatra#3562). The step's binding, with its multi-select params, is
+//    declared by the email artifacts package, which ships its component; this
+//    package names the binding in its flow and declares none of its own.
 // ---------------------------------------------------------------------------
 
 const LIST_PICKER_ID = "@cinatra-ai/email-outreach-agent:list-picker";
-const listPicker = pkg.cinatra.fieldRenderers.find((r) => r.id === LIST_PICKER_ID);
 const recipientsGenerate =
   refs["email-recipient-selection-subflow"].$referenced_components["recipients-generate"];
 const generatePrompt = recipientsGenerate.data.system;
@@ -242,16 +243,15 @@ const generatePrompt = recipientsGenerate.data.system;
 const namesExactly = (text, name) => new RegExp(`${name}(?![A-Za-z0-9_])`).test(text);
 
 test("the account scope step declares no road out to a list-building run", () => {
-  assert.ok(listPicker, `the manifest stopped declaring the "${LIST_PICKER_ID}" renderer`);
+  assert.equal(
+    pkg.cinatra.fieldRenderers.some((r) => r.id === LIST_PICKER_ID),
+    false,
+    `the manifest declares "${LIST_PICKER_ID}", which the email artifacts package declares`,
+  );
   assert.ok(
     !pkgRaw.includes("listBuilderPackage"),
     "the manifest still declares listBuilderPackage — the road out of the step is still there",
   );
-});
-
-test("the account scope binding declares a multi-select with a floor of one", () => {
-  assert.equal(listPicker.params.selection, "multiple");
-  assert.equal(listPicker.params.minSelected, 1);
 });
 
 test("the generate step resolves every ticked list, not only the first", () => {
