@@ -14,7 +14,9 @@
 // filing step to the review step and to the drafting copy's end, from the
 // drafting copy to the delivery copy, through its read step to its end, and from
 // there to the send. No other edge feeds any of these inputs, and no model step
-// stands on the road.
+// stands on the road; the send itself is a model step (cinatra#4860) that is
+// given only each body's ids, and the host fills each email_send call's body
+// from the revision the card pinned.
 //
 // WHAT THIS DOES NOT PROVE. Nothing in this repository can show what the
 // application's review approves, or what its send does with a body that changed
@@ -88,15 +90,23 @@ test("the send takes the bodies, the recipients and the call to action from the 
   const send = refs.send;
   const emails = send.metadata.cinatra.publishRows.find((row) => row.label === "Emails");
   assert.deepEqual(emails, { kind: "artifacts", label: "Emails", input: "emailBodies" });
-  // The send start reads the list from the released decision: the list is an
-  // input of the step, not an argument a model could write.
-  assert.ok(!Object.keys(send.data.input).includes("emailBodies"));
+  // cinatra#4860: the model is given only each body's ids, never its text; for each call the host fills the body
+  // from the revision the card pinned (the email connector's email_send declares it).
   assert.ok(send.inputs.some((i) => i.title === "emailBodies"));
+  assert.ok(!/\{\{\s*emailBodies\s*\}\}/.test(send.data.user.replace(/\{#[\s\S]*?#\}/g, "")), "the prompt prints the bodies");
 });
 
-test("no model step stands on the road from the filed bodies to the send, so nothing rewrites a body", () => {
+test("no model step stands on the road from the filed bodies to the send, and the send's model sees only the ids", () => {
   const isModel = (node) => typeof node?.url === "string" && node.url.includes("/api/llm-bridge");
   for (const id of ["drafts-file_drafts", "drafts-approval_gate"]) assert.ok(!isModel(drafts.$referenced_components[id]), id);
   for (const id of ["sender-file_recipients", "sender-resolve_send"]) assert.ok(!isModel(delivery.$referenced_components[id]), id);
-  assert.ok(!isModel(refs.send));
+  // The send is a model step (cinatra#4860), but each body it prints is only {artifactId, representationRevisionId}:
+  // the text the person approved reaches email_send from the pinned revision, filled by the host, not from the model.
+  assert.ok(isModel(refs.send));
+  const printed = [...refs.send.data.user.replace(/\{#[\s\S]*?#\}/g, "").matchAll(/\{\{([^}]*)\}\}/g)].map((m) => m[1].trim());
+  assert.deepEqual(printed.filter((e) => !/^[A-Z_]+$/.test(e) && !e.startsWith("b[")), [], "the prompt prints more than the ids");
+  assert.deepEqual([...new Set(printed.filter((e) => e.startsWith("b[")))].sort(), [
+    "b['artifactId'] | tojson",
+    "b['representationRevisionId'] | tojson",
+  ]);
 });

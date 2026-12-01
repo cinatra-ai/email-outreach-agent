@@ -207,9 +207,9 @@
     "prefix": "sender-",
     "package": "@cinatra-ai/email-delivery-agent",
     "repository": "cinatra-ai/email-delivery-agent",
-    "commit": "0505839ee69da8672c6b62d4d11ad7138809421e",
+    "commit": "1a31c7f0245b8bdde9b13dbec997e5a78a4a23c8",
     "snapshot": "scripts/children/email-delivery-agent.oas.json",
-    "blob": "3a91369cba0a30973847213854dea6aa5e92ba54",
+    "blob": "0f9c7ef68095d8ef2f4836f372c13f83ed3eed00",
     "declared": [
       {
         "child": "cinatra-ai/email-delivery-agent",
@@ -237,38 +237,23 @@
       },
       {
         "child": "cinatra-ai/email-delivery-agent",
-        "kind": "omit-output",
-        "step": "end",
-        "output": "sendStatus",
-        "reason": "The send's answer is the hoisted send's, not the copy's; the copy ends once the send is prepared, and the outreach reads the answer from the send."
+        "kind": "omit-step",
+        "step": "read_items_used",
+        "reason": "The read step asks the host which emails of the send step's released decision were used; it follows the send, so the group's hoist carries it unchanged to the outreach flow's top level after the hoisted send."
       },
       {
         "child": "cinatra-ai/email-delivery-agent",
         "kind": "omit-output",
         "step": "end",
-        "output": "sentCount",
-        "reason": "The send's answer is the hoisted send's, not the copy's; the copy ends once the send is prepared, and the outreach reads the answer from the send."
+        "output": "sendItems",
+        "reason": "The send's record is the hoisted read step's answer, not the copy's; the copy ends once the send is prepared, and the outreach reads the record from the hoisted read step."
       },
       {
         "child": "cinatra-ai/email-delivery-agent",
         "kind": "omit-output",
         "step": "end",
-        "output": "sendErrorMessage",
-        "reason": "The send's answer is the hoisted send's, not the copy's; the copy ends once the send is prepared, and the outreach reads the answer from the send."
-      },
-      {
-        "child": "cinatra-ai/email-delivery-agent",
-        "kind": "omit-output",
-        "step": "end",
-        "output": "alreadySentCount",
-        "reason": "The send's answer is the hoisted send's, not the copy's; the copy ends once the send is prepared, and the outreach reads the answer from the send."
-      },
-      {
-        "child": "cinatra-ai/email-delivery-agent",
-        "kind": "omit-output",
-        "step": "end",
-        "output": "inDoubtCount",
-        "reason": "The send's answer is the hoisted send's, not the copy's; the copy ends once the send is prepared, and the outreach reads the answer from the send."
+        "output": "decisionUsedWhole",
+        "reason": "The send's record is the hoisted read step's answer, not the copy's; the copy ends once the send is prepared, and the outreach reads the record from the hoisted read step."
       },
       {
         "child": "cinatra-ai/email-delivery-agent",
@@ -341,7 +326,13 @@
         "step": "send",
         "as": "send",
         "declared": [],
-        "blob": "2afd560692886e6d45ec3dfab4bbfa4f47269792"
+        "blob": "8870ec595b1451ddd999648fd8ed6bb8941a34f6"
+      },
+      {
+        "step": "read_items_used",
+        "as": "read_items_used",
+        "declared": [],
+        "blob": "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32"
       }
     ]
   }

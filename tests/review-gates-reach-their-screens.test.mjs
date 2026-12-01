@@ -218,12 +218,12 @@ test("the send confirmation is no gate of the outreach: the publish card stands 
   assert.equal(oas.$referenced_components.send.metadata.cinatra.publishes, true);
 });
 
-test("the campaign, the mailbox and every row the publish card shows reach the send's inputs", () => {
+test("the mailbox and every row the publish card shows reach the send's inputs", () => {
   const send = oas.$referenced_components.send;
   const titles = send.inputs.map((i) => i.title);
   const fed = (input) =>
     oas.data_flow_connections.filter((e) => e.destination_node.$component_ref === "send" && e.destination_input === input);
-  for (const input of ["campaignId", "senderEmail", ...send.metadata.cinatra.publishRows.map((row) => row.input)]) {
+  for (const input of ["senderEmail", ...send.metadata.cinatra.publishRows.map((row) => row.input)]) {
     assert.ok(titles.includes(input), `the send declares no input ${input}`);
     assert.equal(fed(input).length, 1, `the send's ${input} is not fed by exactly one data edge`);
   }

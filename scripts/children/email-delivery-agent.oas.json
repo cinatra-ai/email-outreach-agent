@@ -3,7 +3,7 @@
   "component_type": "Flow",
   "id": "email-delivery-flow",
   "name": "Email Delivery Agent",
-  "description": "Owner-controlled email delivery. Sending an email is an external write, so the application holds the send step until a person decides on its publish card: the card shows the rows the send step declares (the sending mailbox, the recipients, the emails and the call to action), and the run reaches the send only after the person chose to send. The flow draws no confirmation of its own, and none of its steps is a model step. A filing step files one recipient record per confirmed recipient, a read step resolves the approved draft bundle and the confirmed recipient list (the two references the send start reads) into the recipients and the email bodies the send mails, which are the values the card shows, and the send itself is a model-free call of email_outreach_send_initial_start on the passthrough road, whose arguments are the flow's values: the sender and the two references from the start, and the approved bodies the card showed from the read step. The run ends with one plain sentence on the send start's answer.",
+  "description": "Owner-controlled email delivery. Sending an email is an external write, so the application holds the send step until a person decides on its publish card: the card shows the rows the send step declares (the sending mailbox, the recipients, the emails and the call to action), and the run reaches the send only after the person chose to send; a decline ends the run before the send. The flow draws no confirmation of its own. A filing step files one recipient record per confirmed recipient, and a read step resolves the approved draft bundle and the confirmed recipient list into the recipients and the email bodies the send mails, which are the values the card shows. The send is the flow's one model step: its model is given only the two ids of each approved email and calls the email connector's email_send once for each, and the host fills each call's address, subject and text from the released decision. A fixed passthrough step then reads from the host which approved emails were handed to the mail connector, and the run ends with plain sentences on those counts; handed over is not delivered.",
   "metadata": {
     "cinatra": {
       "type": "flow",
@@ -83,34 +83,15 @@
   ],
   "outputs": [
     {
-      "title": "sendStatus",
-      "type": "string",
-      "default": "",
-      "description": "The status the send start answered: completed, or failed; the empty string when no send ran."
+      "title": "sendItems",
+      "type": "array",
+      "description": "Each approved email of the released send, in the card's order, with used true when the send claimed it for sending (handed it to the mail connector) and the time of that claim. A claim is made before the call runs and stays when the call then fails: used true is not a delivery receipt."
     },
     {
-      "title": "sentCount",
-      "type": "integer",
-      "default": 0,
-      "description": "The number of campaign emails the send start reports as sent."
-    },
-    {
-      "title": "sendErrorMessage",
-      "type": "string",
-      "default": "",
-      "description": "What stopped a failed send; the empty string otherwise."
-    },
-    {
-      "title": "alreadySentCount",
-      "type": "integer",
-      "default": 0,
-      "description": "The number of messages an earlier call of the send start had already sent, which this call skipped; 0 when the answer carries none."
-    },
-    {
-      "title": "inDoubtCount",
-      "type": "integer",
-      "default": 0,
-      "description": "The number of messages whose send was started and never confirmed: the send start does not mail them again, and a person checks with the mail provider whether they went out; 0 when the answer carries none."
+      "title": "decisionUsedWhole",
+      "type": "boolean",
+      "default": false,
+      "description": "True when one call used the released send as a whole instead of item by item."
     }
   ],
   "start_node": {
@@ -128,6 +109,9 @@
     },
     {
       "$component_ref": "send"
+    },
+    {
+      "$component_ref": "read_items_used"
     },
     {
       "$component_ref": "delivery_summary"
@@ -169,9 +153,19 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "send_to_delivery_summary",
+      "name": "send_to_read_items_used",
       "from_node": {
         "$component_ref": "send"
+      },
+      "to_node": {
+        "$component_ref": "read_items_used"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "read_items_used_to_delivery_summary",
+      "from_node": {
+        "$component_ref": "read_items_used"
       },
       "to_node": {
         "$component_ref": "delivery_summary"
@@ -191,42 +185,6 @@
   "data_flow_connections": [
     {
       "component_type": "DataFlowEdge",
-      "name": "start_campaignId_to_send",
-      "source_node": {
-        "$component_ref": "start"
-      },
-      "source_output": "campaignId",
-      "destination_node": {
-        "$component_ref": "send"
-      },
-      "destination_input": "campaignId"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "start_approvedDraftBundleRef_to_send",
-      "source_node": {
-        "$component_ref": "start"
-      },
-      "source_output": "approvedDraftBundleRef",
-      "destination_node": {
-        "$component_ref": "send"
-      },
-      "destination_input": "approvedDraftBundleRef"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "start_confirmedRecipientsRef_to_send",
-      "source_node": {
-        "$component_ref": "start"
-      },
-      "source_output": "confirmedRecipientsRef",
-      "destination_node": {
-        "$component_ref": "send"
-      },
-      "destination_input": "confirmedRecipientsRef"
-    },
-    {
-      "component_type": "DataFlowEdge",
       "name": "start_senderEmail_to_send",
       "source_node": {
         "$component_ref": "start"
@@ -236,18 +194,6 @@
         "$component_ref": "send"
       },
       "destination_input": "senderEmail"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "start_agent_run_id_to_send",
-      "source_node": {
-        "$component_ref": "start"
-      },
-      "source_output": "agent_run_id",
-      "destination_node": {
-        "$component_ref": "send"
-      },
-      "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
@@ -383,123 +329,63 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "send_status_to_delivery_summary",
+      "name": "start_agent_run_id_to_read_items_used",
       "source_node": {
-        "$component_ref": "send"
+        "$component_ref": "start"
       },
-      "source_output": "status",
+      "source_output": "agent_run_id",
+      "destination_node": {
+        "$component_ref": "read_items_used"
+      },
+      "destination_input": "agent_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "read_items_used_items_to_delivery_summary",
+      "source_node": {
+        "$component_ref": "read_items_used"
+      },
+      "source_output": "items",
       "destination_node": {
         "$component_ref": "delivery_summary"
       },
-      "destination_input": "status"
+      "destination_input": "items"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "send_sentCount_to_delivery_summary",
+      "name": "read_items_used_decisionUsedWhole_to_delivery_summary",
       "source_node": {
-        "$component_ref": "send"
+        "$component_ref": "read_items_used"
       },
-      "source_output": "sentCount",
+      "source_output": "decisionUsedWhole",
       "destination_node": {
         "$component_ref": "delivery_summary"
       },
-      "destination_input": "sentCount"
+      "destination_input": "decisionUsedWhole"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "send_errorMessage_to_delivery_summary",
+      "name": "read_items_used_items_to_end_sendItems",
       "source_node": {
-        "$component_ref": "send"
+        "$component_ref": "read_items_used"
       },
-      "source_output": "errorMessage",
-      "destination_node": {
-        "$component_ref": "delivery_summary"
-      },
-      "destination_input": "errorMessage"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "send_alreadySentCount_to_delivery_summary",
-      "source_node": {
-        "$component_ref": "send"
-      },
-      "source_output": "alreadySentCount",
-      "destination_node": {
-        "$component_ref": "delivery_summary"
-      },
-      "destination_input": "alreadySentCount"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "send_inDoubtCount_to_delivery_summary",
-      "source_node": {
-        "$component_ref": "send"
-      },
-      "source_output": "inDoubtCount",
-      "destination_node": {
-        "$component_ref": "delivery_summary"
-      },
-      "destination_input": "inDoubtCount"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "send_status_to_end_sendStatus",
-      "source_node": {
-        "$component_ref": "send"
-      },
-      "source_output": "status",
+      "source_output": "items",
       "destination_node": {
         "$component_ref": "end"
       },
-      "destination_input": "sendStatus"
+      "destination_input": "sendItems"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "send_sentCount_to_end",
+      "name": "read_items_used_decisionUsedWhole_to_end",
       "source_node": {
-        "$component_ref": "send"
+        "$component_ref": "read_items_used"
       },
-      "source_output": "sentCount",
+      "source_output": "decisionUsedWhole",
       "destination_node": {
         "$component_ref": "end"
       },
-      "destination_input": "sentCount"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "send_errorMessage_to_end_sendErrorMessage",
-      "source_node": {
-        "$component_ref": "send"
-      },
-      "source_output": "errorMessage",
-      "destination_node": {
-        "$component_ref": "end"
-      },
-      "destination_input": "sendErrorMessage"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "send_alreadySentCount_to_end",
-      "source_node": {
-        "$component_ref": "send"
-      },
-      "source_output": "alreadySentCount",
-      "destination_node": {
-        "$component_ref": "end"
-      },
-      "destination_input": "alreadySentCount"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "send_inDoubtCount_to_end",
-      "source_node": {
-        "$component_ref": "send"
-      },
-      "source_output": "inDoubtCount",
-      "destination_node": {
-        "$component_ref": "end"
-      },
-      "destination_input": "inDoubtCount"
+      "destination_input": "decisionUsedWhole"
     }
   ],
   "$referenced_components": {
@@ -728,7 +614,7 @@
         {
           "title": "recipients",
           "type": "array",
-          "description": "One line per draft the send mails: the name, the address the send start addresses it to, the company and the subject of the draft. When the workspace's development-mode recipient override is on, the email pipeline mails the override address instead; this list does not show it.",
+          "description": "One line per draft the send mails, in draft order: the artifact id of its approved body (the same as the entry of the Emails list at the same position), the name, the address the send addresses it to, the company and the subject of the draft. When the workspace's development-mode recipient override is on, the email pipeline mails the override address instead; this list does not show it.",
           "json_schema": {
             "type": "array",
             "maxItems": 50,
@@ -736,6 +622,9 @@
             "items": {
               "type": "object",
               "properties": {
+                "artifactId": {
+                  "type": "string"
+                },
                 "name": {
                   "type": "string"
                 },
@@ -755,7 +644,7 @@
         {
           "title": "emailBodies",
           "type": "array",
-          "description": "The approved body of each draft the send mails, in draft order: its artifact revision, compared with the body of its draft, the contact of that draft, and the address and the subject of that draft as the Recipients list shows them. The publish card's Emails row shows it. It is the one list of exactly these five members that the send step surfaces: the send start reads it from the publish decision a person released, in this order, and compares each message's contact, address and subject with its entry exactly (the address with its outer white space removed, then byte for byte, the case included) and refuses the whole send on a difference.",
+          "description": "The approved body of each draft the send mails, in draft order: its artifact revision, compared with the body of its draft, the contact of that draft, and the address and the subject of that draft as the Recipients list shows them. The publish card's Emails row shows it, and the Recipients list has one line for each entry, at the same position and with the same artifact id. The send step calls email_send once per entry with the entry's two ids only; the host takes the address and the subject from the Recipients line that carries the entry's artifact id and the text from the entry's revision, all from the publish decision a person released.",
           "json_schema": {
             "type": "array",
             "maxItems": 50,
@@ -802,7 +691,7 @@
           "requiresApproval": false,
           "packageName": "@cinatra-ai/email-delivery-agent",
           "publishes": false,
-          "description": "The agent reads the approved draft bundle and the confirmed recipient list, the same two references the send step passes to the send start, and resolves them into what the send mails: the recipients (the address of each draft as the send chooses it) and the approved bodies (the body revision the run hands in for each mailed draft, joined to that draft by its contact or, when the bodies name no contact, by its position in the bundle, compared with the body of that draft, with the draft's contact and the address and subject of that draft, the same ones the Recipients line of that draft shows). The send step takes the recipients and the bodies from this step only, so the publish card, and the decision a person releases there, hold what the send mails. It also hands on the call to action the card's Call to action row shows, and only one that the text of every mailed body carries, so the card never shows a call to action the send does not mail. A body that cannot be joined to exactly one draft or is not the body of its draft, a mailed draft without a body, a contact or a subject (SUBJECT_MISSING), one contact or one artifact named twice, more than 50 bodies, drafts or confirmed recipients (TOO_MANY_BODIES, TOO_MANY_DRAFTS, TOO_MANY_RECIPIENTS, counted before anything is read), a bundle with nothing to mail, a run without a call to action (CALL_TO_ACTION_MISSING) or a mailed body without it (CALL_TO_ACTION_NOT_IN_EMAIL) ends the run before the card. This step reads the body of each mailed draft and no other body, and writes nothing."
+          "description": "The agent reads the approved draft bundle and the confirmed recipient list, the two references of the run, and resolves them into what the send mails: the recipients (the address of each draft as the send chooses it) and the approved bodies (the body revision the run hands in for each mailed draft, joined to that draft by its contact or, when the bodies name no contact, by its position in the bundle, compared with the body of that draft, with the draft's contact and the address and subject of that draft, the same ones the Recipients line of that draft shows). The send step takes the recipients and the bodies from this step only, so the publish card, and the decision a person releases there, hold what the send mails. It also hands on the call to action the card's Call to action row shows, and only one that the text of every mailed body carries, so the card never shows a call to action the send does not mail. A body that cannot be joined to exactly one draft or is not the body of its draft, a mailed draft without a body, a contact or a subject (SUBJECT_MISSING), one contact or one artifact named twice, more than 50 bodies, drafts or confirmed recipients (TOO_MANY_BODIES, TOO_MANY_DRAFTS, TOO_MANY_RECIPIENTS, counted before anything is read), a bundle with nothing to mail, a run without a call to action (CALL_TO_ACTION_MISSING) or a mailed body without it (CALL_TO_ACTION_NOT_IN_EMAIL) ends the run before the card. This step reads the body of each mailed draft and no other body, and writes nothing."
         }
       }
     },
@@ -810,53 +699,26 @@
       "component_type": "ApiNode",
       "id": "send",
       "name": "Send campaign emails",
-      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "url": "{{CINATRA_BASE_URL}}/api/llm-bridge",
       "http_method": "POST",
       "data": {
-        "tool": "email_outreach_send_initial_start",
-        "input": {
-          "campaignId": "{# pyagentspec-input-hint (do not remove): {{ emailBodies }} {{ recipients }} {{ callToAction }} #}{{ campaignId }}",
-          "senderEmail": "{{ senderEmail }}",
-          "approvedDraftBundleRef": "{{ approvedDraftBundleRef }}",
-          "confirmedRecipientsRef": "{{ confirmedRecipientsRef }}"
-        },
-        "agent_run_id": "{{ agent_run_id }}"
+        "agent_id": "email-delivery-agent",
+        "system": "You send the emails a person approved, one tool call for each. Return a single JSON object {\"answer\": \"<one short neutral line>\"}, nothing else.\n\nThe application asked the person before this step runs: it held the run in front of you on its own publish card, and you run only after the person chose to send there. Ask nothing of your own and never wait for a person.\n\n## What you are given\n\nThe user message lists the approved emails, one per line, each as a JSON object with exactly two members: `artifactId` and `representationRevisionId`. That list is all you are given.\n\n## Tool discipline\n\nYou may call exactly one tool: `email_send`. Call nothing else.\n\n## What you do\n\n1. For EACH line of the list, in the order given, call `email_send` exactly once with only the two members of that line, copied exactly: `{ \"artifactId\": <artifactId>, \"representationRevisionId\": <representationRevisionId> }`.\n2. Never pass a recipient, a subject, a body or any other argument. The application fills the recipient, the subject and the text from what the person approved, and it refuses a call that carries any of them.\n3. Never call `email_send` twice for one line, and never for an id that is not on the list.\n4. When a call is refused or fails, do not retry it: go on with the next line.\n5. When every line was tried once, return {\"answer\": \"Each approved email was tried once.\"}. Report no count and no result of your own: the step after you reads from the application which emails were handed to the mail connector.",
+        "user": "{# pyagentspec-input-hint: {{ senderEmail }} {{ recipients }} {{ emailBodies }} {{ callToAction }} #}{% if senderEmail is defined and recipients is defined and callToAction is defined %}{% endif %}Send each approved email once.\n\nApproved emails:\n{% for b in emailBodies %}{% if b is mapping %}{\"artifactId\": {{ b['artifactId'] | tojson }}, \"representationRevisionId\": {{ b['representationRevisionId'] | tojson }}}\n{% endif %}{% endfor %}",
+        "cinatra_llm": {
+          "preferredProvider": "openai",
+          "preferredModel": "gpt-5.5"
+        }
       },
       "inputs": [
-        {
-          "title": "campaignId",
-          "type": "string",
-          "default": "",
-          "json_schema": {
-            "format": "uuid"
-          }
-        },
-        {
-          "title": "approvedDraftBundleRef",
-          "type": "string",
-          "default": "",
-          "json_schema": {
-            "format": "uuid"
-          }
-        },
-        {
-          "title": "confirmedRecipientsRef",
-          "type": "string",
-          "default": ""
-        },
         {
           "title": "senderEmail",
           "type": "string"
         },
         {
-          "title": "agent_run_id",
-          "type": "string",
-          "default": ""
-        },
-        {
           "title": "recipients",
           "type": "array",
-          "description": "The recipients the send mails, as the read step resolved them from the approved draft bundle and the confirmed recipient list: one line per mailed draft with its name, email, company and the subject of its email. These are the addresses the send start addresses; when the workspace's development-mode recipient override is on, the email pipeline mails the override address instead, which the card's Recipients row does not show",
+          "description": "The recipients the send mails, as the read step resolved them from the approved draft bundle and the confirmed recipient list: one line per mailed draft with the artifact id of its approved body, its name, email, company and the subject of its email, in the order of the Emails list. The host fills the address and the subject of each email_send call from the line that carries the call's artifact id. When the workspace's development-mode recipient override is on, the email pipeline mails the override address instead, which the card's Recipients row does not show",
           "json_schema": {
             "type": "array",
             "maxItems": 50,
@@ -864,6 +726,9 @@
             "items": {
               "type": "object",
               "properties": {
+                "artifactId": {
+                  "type": "string"
+                },
                 "name": {
                   "type": "string"
                 },
@@ -883,7 +748,7 @@
         {
           "title": "emailBodies",
           "type": "array",
-          "description": "The approved email bodies the send mails, as the read step joined them to the approved drafts: per mailed draft one artifact revision, the contact of its draft, and the address and the subject the card's Recipients row shows for that draft. The publish card's Emails row shows this list, and it is the one input of this step that has these five members and no other: the send start reads it from the publish decision a person released, in this order, and refuses the whole send before any mail when a message's contact, address or subject differs from its entry; the address is compared byte for byte after its outer white space is removed, so another case is another address",
+          "description": "The approved email bodies the send mails, as the read step joined them to the approved drafts: per mailed draft one artifact revision, the contact of its draft, and the address and the subject the card's Recipients row shows for that draft. The publish card's Emails row shows this list. The model is given only the two ids of each entry, and calls email_send once per entry with them; the host fills the text of the call from that revision and refuses a call for an item the card did not show",
           "json_schema": {
             "type": "array",
             "maxItems": 50,
@@ -926,40 +791,9 @@
       ],
       "outputs": [
         {
-          "title": "status",
+          "title": "answer",
           "type": "string",
-          "default": "",
-          "description": "The status the send start answered: completed, or failed when the send stopped; the empty string when the answer carried none."
-        },
-        {
-          "title": "sentCount",
-          "type": "integer",
-          "default": 0,
-          "description": "The number of messages the send start reports as sent."
-        },
-        {
-          "title": "operationId",
-          "type": "string",
-          "default": "",
-          "description": "The operation identifier the send start answered."
-        },
-        {
-          "title": "errorMessage",
-          "type": "string",
-          "default": "",
-          "description": "What stopped a failed send, as the send start answered it; the empty string for a completed send."
-        },
-        {
-          "title": "alreadySentCount",
-          "type": "integer",
-          "default": 0,
-          "description": "The number of messages an earlier call of the send start had already sent, which this call skipped; 0 when the answer carries none."
-        },
-        {
-          "title": "inDoubtCount",
-          "type": "integer",
-          "default": 0,
-          "description": "The number of messages whose send was started and never confirmed: the send start does not mail them again, and a person checks with the mail provider whether they went out; 0 when the answer carries none."
+          "description": "One short neutral line from the model once it tried every approved email. Nothing reads it as a result: the step after the send reads from the host which emails were handed to the mail connector."
         }
       ],
       "metadata": {
@@ -1005,16 +839,82 @@
               "input": "callToAction"
             }
           ],
+          "tools": [
+            "email_send"
+          ],
           "packageName": "@cinatra-ai/email-delivery-agent",
           "renderer": "@cinatra-ai/email-delivery-agent:output",
           "a2uiSurfaceId": "email-delivery:step-1:output",
-          "description": "The flow's one publishing step and a model-free call of email_outreach_send_initial_start on the deterministic passthrough road (/api/agents/passthrough). Sending an email is an external write, so the application stops the run in front of this step and shows its publish card with the four rows declared here (From, Recipients, Emails, Call to action); the run reaches the step only after the person chose to send. Every argument of the call is a template over one of this step's inputs, and every input comes by a data edge from the start node or from the read step in front of this step: the campaign, the sender and the two references from the start node. The step's other inputs, the recipients, the emails and the call to action, come from the read step and are not arguments: the application surfaces every input of the step in the publish decision, and the send start reads from it the one list of approved emails (emailBodies, the list the Emails row shows) with the campaign. No model writes an argument or a list, so the send start mails the approved body revisions the person saw, from the mailbox the card showed, to the addresses and with the subjects the card showed (each approved body names the address and the subject of its draft), and refuses the whole send before any mail when one of them does not fit its draft or a message would go to another address or with another subject. The passthrough road serves the send start only to a listed publishing step of the run's flow whose publish decision is released, once; a host whose road does not serve it answers the call with an error, the run ends and nothing is sent. The step returns the send start's answer: its status (completed or failed), the number of messages sent by this call, the operation id and, for a failed send, the reason, and the number of messages an earlier call had already sent (skipped now) and the number in doubt (started and never confirmed, not sent again; a person checks with the mail provider). requiresApproval is false because the publish card is the one approval in front of the send.",
-          "confirmations": [
-            {
-              "tool": "email_outreach_send_initial_start",
-              "decision": "publish"
+          "description": "The flow's one publishing step: a model step on the model bridge (/api/llm-bridge) that calls the email connector's email_send once for each approved email. Sending an email is an external write, so the application stops the run in front of this step and shows its publish card with the four rows declared here (From, Recipients, Emails, Call to action); the run reaches the step only after the person chose to send, and a decline ends the run before this step, so nothing is sent. The step's inputs all come by data edges from the start node (the sender) and from the read step (the recipients, the emails, the call to action), and the application copies every input into the publish decision. The model is given only the artifact id and the revision id of each approved email (the user text renders those two members of each entry of emailBodies and nothing else), and it passes only those two to email_send. The host fills each call's address and subject from the Recipients line that carries the call's artifact id and its text from that revision, all from the released decision; it refuses a call that carries a recipient, a subject or a body, a call for an item the card did not show, and a second call for one item. The step declares its one tool in metadata.cinatra.tools: the model is offered email_send and no other tool, and the application uses the person's released decision only for a step that declares the tool it calls. The step's answer is one neutral line; the step after it reads from the host which items were handed to the mail connector."
+        }
+      }
+    },
+    "read_items_used": {
+      "component_type": "ApiNode",
+      "id": "read_items_used",
+      "name": "Read which approved emails were handed over",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "run_decision_items_used",
+        "input": {
+          "stepId": "send"
+        },
+        "agent_run_id": "{{ agent_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "agent_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "decisionUsedWhole",
+          "type": "boolean",
+          "description": "True when one call used the released decision of the send as a whole instead of item by item."
+        },
+        {
+          "title": "items",
+          "type": "array",
+          "description": "Each email the publish card showed in its Emails row, in the card's order, with used true when a call of the send step claimed it for sending (handed it to the mail connector) and the time of that claim. A claim is made before the call runs and stays when the call then fails, so used true is not a delivery receipt.",
+          "json_schema": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "artifactId": {
+                  "type": "string"
+                },
+                "representationRevisionId": {
+                  "type": "string"
+                },
+                "used": {
+                  "type": "boolean"
+                },
+                "usedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "artifactId",
+                "representationRevisionId",
+                "used"
+              ]
             }
-          ]
+          }
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/email-delivery-agent",
+          "publishes": false,
+          "description": "A fixed call of the host's run_decision_items_used on the passthrough road, with the send step's id as its one argument. The host answers, for the newest released decision of the send step in this run, each email the card drew and whether a call claimed it, from its own record of the calls; no model writes an argument or a value of the answer. The step reads and writes nothing else. The closing statement takes its counts from this answer only."
         }
       }
     },
@@ -1024,32 +924,16 @@
       "name": "Delivery result",
       "inputs": [
         {
-          "title": "status",
-          "type": "string",
-          "default": ""
+          "title": "decisionUsedWhole",
+          "type": "boolean",
+          "default": false
         },
         {
-          "title": "sentCount",
-          "type": "integer",
-          "default": 0
-        },
-        {
-          "title": "errorMessage",
-          "type": "string",
-          "default": ""
-        },
-        {
-          "title": "alreadySentCount",
-          "type": "integer",
-          "default": 0
-        },
-        {
-          "title": "inDoubtCount",
-          "type": "integer",
-          "default": 0
+          "title": "items",
+          "type": "array"
         }
       ],
-      "message": "{# pyagentspec-input-hint (do not remove): {{ status }} {{ sentCount }} {{ errorMessage }} {{ alreadySentCount }} {{ inDoubtCount }} #}{% if status == 'completed' %}{% if sentCount == 1 %}1 campaign email was sent.{% elif sentCount %}{{ sentCount }} campaign emails were sent.{% else %}The send finished, but no campaign email went out.{% endif %}{% else %}{% if status == 'failed' %}{% if errorMessage %}The send stopped: {{ errorMessage }}{% else %}The send stopped, and it gave no reason.{% endif %}{% elif sentCount or inDoubtCount %}The send did not report a result.{% else %}No campaign email was sent in this run.{% endif %}{% if status == 'failed' or sentCount or inDoubtCount %}\n\n{% if sentCount == 1 %}1 email went out in this run, and repeating the send will not send it again.{% elif sentCount %}{{ sentCount }} emails went out in this run, and repeating the send will not send them again.{% elif inDoubtCount %}No email is confirmed as sent in this run.{% else %}No email was sent in this run.{% endif %}{% endif %}{% endif %}{% if alreadySentCount == 1 %} 1 email had already been sent before this send, and was skipped.{% elif alreadySentCount %} {{ alreadySentCount }} emails had already been sent before this send, and were skipped.{% endif %}{% if inDoubtCount == 1 %} 1 email may or may not have gone out: check with your mail provider before sending again. This send does not send it again.{% elif inDoubtCount %} {{ inDoubtCount }} emails may or may not have gone out: check with your mail provider before sending again. This send does not send them again.{% endif %}",
+      "message": "{# pyagentspec-input-hint (do not remove): {{ decisionUsedWhole }} {{ items }} #}{% set handed %}{% for i in items %}{% if i is mapping and i['used'] == true %}x{% endif %}{% endfor %}{% endset %}{% set unsent %}{% for i in items %}{% if not (i is mapping and i['used'] == true) %}x{% endif %}{% endfor %}{% endset %}{% if handed | length == 1 %}1 approved email was handed to the mail connector.{% elif handed | length %}{{ handed | length }} approved emails were handed to the mail connector.{% else %}No approved email was handed to the mail connector.{% endif %}{% if unsent | length == 1 %} 1 approved email was not sent.{% elif unsent | length %} {{ unsent | length }} approved emails were not sent.{% endif %}{% if decisionUsedWhole == true %} One call used the whole approved send at once, so these counts may not show every email it handed over.{% endif %}{% if handed | length %}\n\nAn email handed to the mail connector is not confirmed as delivered: when its send failed after the handover, it is still counted as handed over.{% endif %}",
       "metadata": {
         "cinatra": {
           "purpose": "plain-language-delivery-ending"
@@ -1062,29 +946,15 @@
       "name": "End",
       "outputs": [
         {
-          "title": "sendStatus",
-          "type": "string",
-          "default": ""
+          "title": "sendItems",
+          "type": "array",
+          "description": "Each approved email of the released send, in the card's order, with used true when the send claimed it for sending (handed it to the mail connector) and the time of that claim. A claim is made before the call runs and stays when the call then fails: used true is not a delivery receipt."
         },
         {
-          "title": "sentCount",
-          "type": "integer",
-          "default": 0
-        },
-        {
-          "title": "sendErrorMessage",
-          "type": "string",
-          "default": ""
-        },
-        {
-          "title": "alreadySentCount",
-          "type": "integer",
-          "default": 0
-        },
-        {
-          "title": "inDoubtCount",
-          "type": "integer",
-          "default": 0
+          "title": "decisionUsedWhole",
+          "type": "boolean",
+          "default": false,
+          "description": "True when one call used the released send as a whole instead of item by item."
         }
       ]
     }

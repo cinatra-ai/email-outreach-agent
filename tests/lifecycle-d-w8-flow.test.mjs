@@ -241,19 +241,21 @@ test("(4) the send is a top-level step of the flow, after the prepared send and 
   assert.equal(deliveryFlow.$referenced_components["sender-resolve_send"].metadata.cinatra.riskClass, "read_only");
   assert.equal(deliveryFlow.$referenced_components["sender-send"], undefined, "the send is still nested in the copy");
   assert.ok(hasEdge(oas, "sender_flow", "send"), "the send does not follow the prepared send");
-  assert.ok(hasEdge(oas, "send", "campaign_summary"));
+  // cinatra#4860: after the send, the fixed read step asks the host which approved emails were used.
+  assert.ok(hasEdge(oas, "send", "read_items_used"));
+  assert.ok(hasEdge(oas, "read_items_used", "campaign_summary"));
   assert.deepEqual(edges(oas).filter(([, to]) => to === "send").map(([from]) => from), ["sender_flow"]);
   assert.equal(send.metadata.cinatra.requiresApproval, false, "a second approval stands beside the publish card");
 });
 
-test("(4) the campaign id and the sender mailbox are carried to the send step", () => {
+// cinatra#4860: the send is the model step that calls email_send once per approved email; the host fills each call
+// from the card the person released (the From row included), so the step takes the sender only for its card.
+test("(4) the sender mailbox is carried to the send step, whose card shows it; the campaign id is not", () => {
   const titles = send.inputs.map((i) => i.title);
-  assert.ok(titles.includes("campaignId"), "the send step is not given the campaign id");
   assert.ok(titles.includes("senderEmail"), "the send step is not given the sender mailbox");
-  assert.ok(hasDataEdge(oas, "context_setup.campaignId", "send.campaignId"), "the campaign id never reaches the send");
+  assert.ok(!titles.includes("campaignId"), "the send step still takes the campaign id of the retired send start");
   assert.ok(hasDataEdge(oas, "start.senderEmail", "send.senderEmail"), "the sender mailbox never reaches the send");
-  assert.equal(send.data.input.senderEmail, "{{ senderEmail }}");
-  assert.match(send.data.input.campaignId, /\{\{ campaignId \}\}$/, "the send step does not pass the campaign id on");
+  assert.deepEqual(send.metadata.cinatra.publishRows[0], { label: "From", input: "senderEmail" });
 });
 
 // ---------------------------------------------------------------------------
@@ -282,11 +284,14 @@ test("(6) the run ends stating the campaign's results", () => {
   const summary = refs.campaign_summary;
   assert.ok(summary, "the run has no closing statement");
   assert.equal(summary.component_type, "OutputMessageNode");
-  assert.ok(hasEdge(oas, "send", "campaign_summary"), "the closing statement does not follow the send");
+  assert.ok(hasEdge(oas, "read_items_used", "campaign_summary"), "the closing statement does not follow the read of the send");
   assert.ok(hasEdge(oas, "campaign_summary", "end"), "the closing statement does not reach the end");
-  assert.ok(!hasEdge(oas, "send", "end") && !hasEdge(oas, "sender_flow", "end"), "the run can still end without stating its results");
+  assert.ok(
+    !hasEdge(oas, "send", "end") && !hasEdge(oas, "read_items_used", "end") && !hasEdge(oas, "sender_flow", "end"),
+    "the run can still end without stating its results",
+  );
   const outputs = refs.end.outputs.map((o) => o.title);
-  for (const title of ["campaignId", "recipientCount", "status", "sentCount", "errorMessage", "alreadySentCount", "inDoubtCount"]) {
+  for (const title of ["campaignId", "recipientCount", "sendItems", "decisionUsedWhole"]) {
     assert.ok(outputs.includes(title), `the end node does not carry ${title}`);
   }
 });

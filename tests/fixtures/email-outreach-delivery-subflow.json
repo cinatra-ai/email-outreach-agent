@@ -70,7 +70,7 @@
     {
       "title": "recipients",
       "type": "array",
-      "description": "One line per draft the send mails: the name, the address the send start addresses it to, the company and the subject of the draft. When the workspace's development-mode recipient override is on, the email pipeline mails the override address instead; this list does not show it.",
+      "description": "One line per draft the send mails, in draft order: the artifact id of its approved body (the same as the entry of the Emails list at the same position), the name, the address the send addresses it to, the company and the subject of the draft. When the workspace's development-mode recipient override is on, the email pipeline mails the override address instead; this list does not show it.",
       "json_schema": {
         "type": "array",
         "maxItems": 50,
@@ -78,6 +78,9 @@
         "items": {
           "type": "object",
           "properties": {
+            "artifactId": {
+              "type": "string"
+            },
             "name": {
               "type": "string"
             },
@@ -97,7 +100,7 @@
     {
       "title": "emailBodies",
       "type": "array",
-      "description": "The approved body of each draft the send mails, in draft order: its artifact revision, compared with the body of its draft, the contact of that draft, and the address and the subject of that draft as the Recipients list shows them. The publish card's Emails row shows it. It is the one list of exactly these five members that the send step surfaces: the send start reads it from the publish decision a person released, in this order, and compares each message's contact, address and subject with its entry exactly (the address with its outer white space removed, then byte for byte, the case included) and refuses the whole send on a difference.",
+      "description": "The approved body of each draft the send mails, in draft order: its artifact revision, compared with the body of its draft, the contact of that draft, and the address and the subject of that draft as the Recipients list shows them. The publish card's Emails row shows it, and the Recipients list has one line for each entry, at the same position and with the same artifact id. The send step calls email_send once per entry with the entry's two ids only; the host takes the address and the subject from the Recipients line that carries the entry's artifact id and the text from the entry's revision, all from the publish decision a person released.",
       "json_schema": {
         "type": "array",
         "maxItems": 50,
@@ -535,7 +538,7 @@
         {
           "title": "recipients",
           "type": "array",
-          "description": "One line per draft the send mails: the name, the address the send start addresses it to, the company and the subject of the draft. When the workspace's development-mode recipient override is on, the email pipeline mails the override address instead; this list does not show it.",
+          "description": "One line per draft the send mails, in draft order: the artifact id of its approved body (the same as the entry of the Emails list at the same position), the name, the address the send addresses it to, the company and the subject of the draft. When the workspace's development-mode recipient override is on, the email pipeline mails the override address instead; this list does not show it.",
           "json_schema": {
             "type": "array",
             "maxItems": 50,
@@ -543,6 +546,9 @@
             "items": {
               "type": "object",
               "properties": {
+                "artifactId": {
+                  "type": "string"
+                },
                 "name": {
                   "type": "string"
                 },
@@ -562,7 +568,7 @@
         {
           "title": "emailBodies",
           "type": "array",
-          "description": "The approved body of each draft the send mails, in draft order: its artifact revision, compared with the body of its draft, the contact of that draft, and the address and the subject of that draft as the Recipients list shows them. The publish card's Emails row shows it. It is the one list of exactly these five members that the send step surfaces: the send start reads it from the publish decision a person released, in this order, and compares each message's contact, address and subject with its entry exactly (the address with its outer white space removed, then byte for byte, the case included) and refuses the whole send on a difference.",
+          "description": "The approved body of each draft the send mails, in draft order: its artifact revision, compared with the body of its draft, the contact of that draft, and the address and the subject of that draft as the Recipients list shows them. The publish card's Emails row shows it, and the Recipients list has one line for each entry, at the same position and with the same artifact id. The send step calls email_send once per entry with the entry's two ids only; the host takes the address and the subject from the Recipients line that carries the entry's artifact id and the text from the entry's revision, all from the publish decision a person released.",
           "json_schema": {
             "type": "array",
             "maxItems": 50,
@@ -609,7 +615,7 @@
           "requiresApproval": false,
           "packageName": "@cinatra-ai/email-delivery-agent",
           "publishes": false,
-          "description": "The agent reads the approved draft bundle and the confirmed recipient list, the same two references the send step passes to the send start, and resolves them into what the send mails: the recipients (the address of each draft as the send chooses it) and the approved bodies (the body revision the run hands in for each mailed draft, joined to that draft by its contact or, when the bodies name no contact, by its position in the bundle, compared with the body of that draft, with the draft's contact and the address and subject of that draft, the same ones the Recipients line of that draft shows). The send step takes the recipients and the bodies from this step only, so the publish card, and the decision a person releases there, hold what the send mails. It also hands on the call to action the card's Call to action row shows, and only one that the text of every mailed body carries, so the card never shows a call to action the send does not mail. A body that cannot be joined to exactly one draft or is not the body of its draft, a mailed draft without a body, a contact or a subject (SUBJECT_MISSING), one contact or one artifact named twice, more than 50 bodies, drafts or confirmed recipients (TOO_MANY_BODIES, TOO_MANY_DRAFTS, TOO_MANY_RECIPIENTS, counted before anything is read), a bundle with nothing to mail, a run without a call to action (CALL_TO_ACTION_MISSING) or a mailed body without it (CALL_TO_ACTION_NOT_IN_EMAIL) ends the run before the card. This step reads the body of each mailed draft and no other body, and writes nothing."
+          "description": "The agent reads the approved draft bundle and the confirmed recipient list, the two references of the run, and resolves them into what the send mails: the recipients (the address of each draft as the send chooses it) and the approved bodies (the body revision the run hands in for each mailed draft, joined to that draft by its contact or, when the bodies name no contact, by its position in the bundle, compared with the body of that draft, with the draft's contact and the address and subject of that draft, the same ones the Recipients line of that draft shows). The send step takes the recipients and the bodies from this step only, so the publish card, and the decision a person releases there, hold what the send mails. It also hands on the call to action the card's Call to action row shows, and only one that the text of every mailed body carries, so the card never shows a call to action the send does not mail. A body that cannot be joined to exactly one draft or is not the body of its draft, a mailed draft without a body, a contact or a subject (SUBJECT_MISSING), one contact or one artifact named twice, more than 50 bodies, drafts or confirmed recipients (TOO_MANY_BODIES, TOO_MANY_DRAFTS, TOO_MANY_RECIPIENTS, counted before anything is read), a bundle with nothing to mail, a run without a call to action (CALL_TO_ACTION_MISSING) or a mailed body without it (CALL_TO_ACTION_NOT_IN_EMAIL) ends the run before the card. This step reads the body of each mailed draft and no other body, and writes nothing."
         }
       }
     },
@@ -621,7 +627,7 @@
         {
           "title": "recipients",
           "type": "array",
-          "description": "One line per draft the send mails: the name, the address the send start addresses it to, the company and the subject of the draft. When the workspace's development-mode recipient override is on, the email pipeline mails the override address instead; this list does not show it.",
+          "description": "One line per draft the send mails, in draft order: the artifact id of its approved body (the same as the entry of the Emails list at the same position), the name, the address the send addresses it to, the company and the subject of the draft. When the workspace's development-mode recipient override is on, the email pipeline mails the override address instead; this list does not show it.",
           "json_schema": {
             "type": "array",
             "maxItems": 50,
@@ -629,6 +635,9 @@
             "items": {
               "type": "object",
               "properties": {
+                "artifactId": {
+                  "type": "string"
+                },
                 "name": {
                   "type": "string"
                 },
@@ -648,7 +657,7 @@
         {
           "title": "emailBodies",
           "type": "array",
-          "description": "The approved body of each draft the send mails, in draft order: its artifact revision, compared with the body of its draft, the contact of that draft, and the address and the subject of that draft as the Recipients list shows them. The publish card's Emails row shows it. It is the one list of exactly these five members that the send step surfaces: the send start reads it from the publish decision a person released, in this order, and compares each message's contact, address and subject with its entry exactly (the address with its outer white space removed, then byte for byte, the case included) and refuses the whole send on a difference.",
+          "description": "The approved body of each draft the send mails, in draft order: its artifact revision, compared with the body of its draft, the contact of that draft, and the address and the subject of that draft as the Recipients list shows them. The publish card's Emails row shows it, and the Recipients list has one line for each entry, at the same position and with the same artifact id. The send step calls email_send once per entry with the entry's two ids only; the host takes the address and the subject from the Recipients line that carries the entry's artifact id and the text from the entry's revision, all from the publish decision a person released.",
           "json_schema": {
             "type": "array",
             "maxItems": 50,
