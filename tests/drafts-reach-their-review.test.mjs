@@ -8,12 +8,16 @@
 // step reads that bundle by its reference and binds each draft to one recipient
 // of the approved list; its filing step files each drafted body as its own
 // email body (the body text, the subject as its title, the draft's contact and
-// the campaign on its data) and hands the review the filed bodies as its review
-// targets. The review declares those targets as its artifact-review marker, so
-// the application pins exactly those revisions and opens one review per body,
-// in draft order, on its own review card, while the run waits at the review.
+// the campaign on its data) and the copy hands the filed bodies out through its
+// end. The review is a top-level step of the outreach (drafts_review_gate,
+// hoisted from the drafting pack's own review: the application opens a review
+// with its artifacts only at a review step of the root flow, per core's
+// check that a review step with artifacts is a node of the top-level flow). It takes the filed bodies from the copy and declares them as
+// its artifact-review marker, so the application pins exactly those revisions
+// and opens one review per body, in draft order, on its own review card, while
+// the run waits at the review.
 //
-// This suite holds the copy to that road: the read step and the filing step
+// This suite holds the flow to that road: the read step and the filing step
 // stand between the draft step and the review on every path, each is handed
 // what it reads, and the review is handed the filed bodies and nothing a
 // caller could supply instead.
@@ -35,10 +39,13 @@ const START = "drafts-start";
 const DRAFT = "drafts-draft";
 const READ = "drafts-read_drafts";
 const FILE = "drafts-file_drafts";
-const GATE = "drafts-approval_gate";
 const END = "drafts-end";
+const COPY = "drafts_flow";
+const BRANCH = "drafts_outcome_branch";
+const GATE = "drafts_review_gate";
 const refOf = (node) => (node && typeof node === "object" ? node.$component_ref : undefined);
 const controlEdges = () => FLOW.control_flow_connections.map((e) => [refOf(e.from_node), refOf(e.to_node)]);
+const outerEdges = () => oas.control_flow_connections.map((e) => [refOf(e.from_node), refOf(e.to_node), e.from_branch ?? null]);
 const into = (id) =>
   FLOW.data_flow_connections
     .filter((e) => refOf(e.destination_node) === id)
@@ -59,20 +66,50 @@ function reach(blocked) {
 }
 
 test("the draft step, the read step, the filing step and the review follow one another", () => {
+  // Inside the copy: the draft, the read, the filing and the copy's end.
   for (const [from, to] of [
     [DRAFT, READ],
     [READ, FILE],
-    [FILE, GATE],
-    [GATE, END],
+    [FILE, END],
   ]) {
     assert.ok(controlEdges().some(([f, t]) => f === from && t === to), `${to} does not follow ${from}`);
   }
+  // In the outreach: the copy, its outcome, and the review on the drafted outcome only.
+  assert.deepEqual(outerEdges().filter(([f]) => f === COPY), [[COPY, BRANCH, null]]);
+  assert.deepEqual(outerEdges().filter(([, t]) => t === GATE), [[BRANCH, GATE, "drafted"]]);
 });
 
 test("no path from the start reaches the review without passing the read step and the filing step", () => {
-  assert.ok(reach(null).has(GATE));
-  assert.ok(!reach(READ).has(GATE), "a path reaches the review without the read step");
-  assert.ok(!reach(FILE).has(GATE), "a path reaches the review without the filing step");
+  // The review is reached only through the copy's drafted outcome: the branch
+  // sends the verdict "present" there and every other verdict to the run's end.
+  const branch = oas.$referenced_components[BRANCH];
+  assert.deepEqual(branch.mapping, { present: "drafted" });
+  const intoGate = outerEdges().filter(([, t]) => t === GATE);
+  assert.ok(intoGate.length > 0 && intoGate.every(([f, , b]) => f === BRANCH && b === "drafted"), "the review is reached other than on the drafted outcome");
+  // Inside the copy, "present" is the one verdict that leads to the draft step
+  // (the skip branch), and every path from the draft step to the copy's end
+  // passes the read step and the filing step.
+  assert.equal(refs["drafts-check_inputs"].mapping.present, "skip");
+  const skip = FLOW.control_flow_connections.find((e) => refOf(e.from_node) === "drafts-check_inputs" && e.from_branch === "skip");
+  assert.equal(refOf(skip.to_node), DRAFT);
+  const fromDraft = (blocked) => {
+    const seen = new Set();
+    const queue = [DRAFT];
+    while (queue.length > 0) {
+      const id = queue.shift();
+      if (seen.has(id) || id === blocked) continue;
+      seen.add(id);
+      for (const [from, to] of controlEdges()) if (from === id) queue.push(to);
+    }
+    return seen;
+  };
+  assert.ok(fromDraft(null).has(END));
+  assert.ok(!fromDraft(READ).has(END), "a drafted path reaches the copy's end without the read step");
+  assert.ok(!fromDraft(FILE).has(END), "a drafted path reaches the copy's end without the filing step");
+  // The copy's end is otherwise reached only by its two plain stops, whose verdicts end the run.
+  const intoEnd = controlEdges().filter(([, t]) => t === END).map(([f]) => f).sort();
+  assert.deepEqual(intoEnd, [FILE, "drafts-campaign_missing", "drafts-inputs_missing"].sort());
+  assert.ok(!reach(READ).has(FILE), "the filing step runs without the read step");
 });
 
 test("the read step reads the saved bundle by its reference, against the approved recipient list", () => {
@@ -113,28 +150,36 @@ test("the filing step files each drafted body as its own email body, with its co
 });
 
 test("the review is handed the filed bodies as its review targets, and the application draws it", () => {
-  const gate = refs[GATE];
+  const gate = oas.$referenced_components[GATE];
+  assert.ok(oas.nodes.some((n) => refOf(n) === GATE), "the review is not a top-level step");
   const meta = gate.metadata.cinatra;
   assert.deepEqual(meta.artifactReview, { targetsInput: "reviewTargets" });
   assert.equal(meta.surfaceGateInputs, true);
   assert.equal(meta.requiresApproval, true);
   assert.equal(meta.renderer, undefined, "the review names a screen of its own");
   assert.deepEqual(gate.inputs.map((i) => i.title), ["reviewTargets"]);
-  assert.deepEqual(into(GATE), [`${FILE}.reviewTargets -> reviewTargets`]);
+  const intoGate = oas.data_flow_connections
+    .filter((e) => refOf(e.destination_node) === GATE)
+    .map((e) => `${refOf(e.source_node)}.${e.source_output} -> ${e.destination_input}`);
+  assert.deepEqual(intoGate, [`${COPY}.reviewTargets -> reviewTargets`]);
+  // The copy hands out exactly what its filing step filed.
+  assert.deepEqual(
+    into(END).filter((edge) => edge.endsWith("-> reviewTargets")),
+    [`${FILE}.reviewTargets -> reviewTargets`],
+  );
   // The targets are filed by a step of the copy: no input of the copy or of the
   // outreach carries that name, so nothing a caller hands in stands in for them.
   assert.ok(!FLOW.inputs.some((i) => i.title === "reviewTargets"));
   assert.ok(!oas.inputs.some((i) => i.title === "reviewTargets"));
 });
 
-test("the outreach's drafting step is one gateStep with one pause, and names the drafting package", () => {
-  const node = oas.$referenced_components.drafts_flow;
+test("the outreach's drafting step names the drafting package and holds no pause of its own; the review is the outreach's", () => {
+  const node = oas.$referenced_components[COPY];
   assert.equal(refOf(node.subflow), "email-drafting-subflow");
   assert.equal(node.metadata.cinatra.packageName, "@cinatra-ai/email-drafting-agent");
-  const steps = node.metadata.cinatra.gateSteps;
-  assert.equal(steps.length, 1);
-  assert.equal(steps[0].gateCount, 1);
-  // The review gate is the copy's only InputMessageNode.
+  assert.equal(node.metadata.cinatra.gateSteps, undefined, "the copy still declares a nested review");
+  // The copy carries no InputMessageNode: its review is the hoisted top-level step.
   const gates = Object.values(refs).filter((n) => n.component_type === "InputMessageNode").map((n) => n.id);
-  assert.deepEqual(gates, [GATE]);
+  assert.deepEqual(gates, []);
+  assert.equal(oas.$referenced_components[GATE].component_type, "InputMessageNode");
 });

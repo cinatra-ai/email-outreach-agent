@@ -151,7 +151,10 @@ const DRAWN = [
   ["recipients-review_gate", "@cinatra-ai/email-recipient-selection-agent:campaign-recipients-review"],
   ["ctx-offeringContext-context_select_gate", "@cinatra-ai/context-selection-agent:context-selector"],
 ];
-const REVIEWED = "drafts-approval_gate";
+// The drafts review is a top-level step: the generator hoists the drafting
+// pack's review out of the copy, because the application opens a review with
+// its artifacts only at a review step of the root flow (core's check that a review step with artifacts is a node of the top-level flow).
+const REVIEWED = "drafts_review_gate";
 
 test("(2) the run pauses exactly five times", () => {
   // Four pauses are steps of the flow; the fifth is the stop the application
@@ -214,8 +217,17 @@ test("(3) the drafts review is fed the bodies it reviews, as filed email bodies"
   const gate = pauses.get(REVIEWED);
   assert.equal(gate.metadata.cinatra.surfaceGateInputs, true);
   assert.ok(gate.inputs.some((i) => i.title === "reviewTargets"));
-  assert.ok(hasDataEdge(draftsFlow, "drafts-file_drafts.reviewTargets", "drafts-approval_gate.reviewTargets"));
-  assert.ok(hasEdge(draftsFlow, "drafts-file_drafts", "drafts-approval_gate"), "the review does not follow the filing");
+  assert.ok(oas.nodes.some((n) => n.$component_ref === REVIEWED), "the drafts review is not a top-level step");
+  // The copy hands the filed bodies out through its end; the top-level review takes them from the copy.
+  assert.ok(hasDataEdge(draftsFlow, "drafts-file_drafts.reviewTargets", "drafts-end.reviewTargets"));
+  assert.ok(hasDataEdge(oas, "drafts_flow.reviewTargets", `${REVIEWED}.reviewTargets`));
+  assert.ok(hasEdge(draftsFlow, "drafts-file_drafts", "drafts-end"), "the copy does not end after the filing");
+  assert.ok(hasEdge(oas, "drafts_flow", "drafts_outcome_branch"), "the copy's outcome is not read after the copy");
+  assert.deepEqual(
+    edges(oas).filter(([, to]) => to === REVIEWED),
+    [["drafts_outcome_branch", REVIEWED, "drafted"]],
+    "the review does not follow the copy's drafted outcome",
+  );
 });
 
 test("(3) the recipients review applies the three decisions, and the drafts review requires an answer", () => {

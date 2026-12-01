@@ -132,7 +132,9 @@ test("the send follows the prepared send and the person's release, and the run e
   assert.deepEqual(control.filter(([from]) => from === "send").map(([, to]) => to), ["read_items_used"]);
   assert.deepEqual(control.filter(([from]) => from === "read_items_used").map(([, to]) => to), ["campaign_summary"]);
   assert.deepEqual(control.filter(([from]) => from === "sender_flow").map(([, to]) => to), ["send"]);
-  assert.deepEqual(control.filter(([from]) => from === "drafts_flow").map(([, to]) => to), ["sender_flow"]);
+  // The prepared send follows the drafts review, which follows the drafting copy's drafted outcome.
+  assert.deepEqual(control.filter(([from]) => from === "drafts_flow").map(([, to]) => to), ["drafts_outcome_branch"]);
+  assert.deepEqual(control.filter(([, to]) => to === "sender_flow").map(([from]) => from), ["drafts_review_gate"]);
   // The release on the publish card is the one approval in front of the send.
   assert.equal(send.metadata.cinatra.requiresApproval, false);
   assert.equal(send.metadata.cinatra.riskClass, "email_send");
@@ -149,6 +151,8 @@ test("the send follows the prepared send and the person's release, and the run e
     "too_many_recipients",
     "context_offeringContext",
     "drafts_flow",
+    "drafts_outcome_branch",
+    "drafts_review_gate",
     "sender_flow",
     "send",
     "read_items_used",

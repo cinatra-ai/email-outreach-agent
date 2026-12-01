@@ -115,22 +115,27 @@ test("both review gate steps survive the retirement: the recipients review on it
   assert.equal(recipients.gateCount, 1);
   assert.equal(recipients.hitlOwnedBy, "self");
 
-  // The drafts review is one gateStep spanning one pause (what the application
-  // asks of a FlowNode that wraps a child's artifact-review gate); it names no
+  // The drafts review is no gateStep of the drafting copy any more: the
+  // application opens a review with its artifacts only at a review step of the
+  // root flow (core's check that a review step with artifacts is a node of the top-level flow), so the generator hoists the
+  // drafting pack's review out of the copy to the top level. It names no
   // screen, because the application draws the review card for the filed bodies.
-  const drafts = gateStep("drafts_flow", "Review drafts");
-  assert.equal(refs.drafts_flow.metadata.cinatra.gateSteps.length, 1);
-  assert.equal(drafts.renderer, undefined);
-  assert.equal(drafts.gateCount, 1);
-  assert.equal(drafts.hitlOwnedBy, "self");
-  const gate = refs["email-drafting-subflow"].$referenced_components["drafts-approval_gate"];
+  assert.equal(refs.drafts_flow.metadata.cinatra.gateSteps, undefined, "the drafting copy still declares a nested review");
+  const gate = refs.drafts_review_gate;
+  assert.equal(gate.component_type, "InputMessageNode");
+  assert.ok(oas.nodes.some((n) => n.$component_ref === "drafts_review_gate"), "the drafts review is not a top-level step");
+  assert.equal(gate.name, "Review drafts");
+  assert.equal(gate.metadata.cinatra.renderer, undefined);
+  assert.equal(gate.metadata.cinatra.inputRenderers, undefined);
   assert.deepEqual(gate.metadata.cinatra.artifactReview, { targetsInput: "reviewTargets" });
 });
 
 test("every human hold the flow used to park at is still present", () => {
   // The moments a run stops and waits for the operator. `recipients-review_gate`
-  // and `drafts-approval_gate` are the two the reviewer agent used to RENDER;
-  // they are this flow's own nodes and must outlive the dependency.
+  // and the drafts review are the two the reviewer agent used to RENDER; they
+  // are this flow's own nodes and must outlive the dependency. The drafts review
+  // was `drafts-approval_gate` inside the drafting copy; it is now the top-level
+  // `drafts_review_gate`, hoisted from the drafting pack's own step.
   //
   // The setup hold is no longer one of them: W8 (cinatra#3096 item 1) folded it
   // into the start form, so the same three fields are asked BEFORE the run
@@ -143,10 +148,11 @@ test("every human hold the flow used to park at is still present", () => {
   for (const id of [
     "recipients-scope_gate",
     "recipients-review_gate",
-    "drafts-approval_gate",
+    "drafts_review_gate",
   ]) {
     assert.ok(inputMessageNodes.get(id), `the "${id}" hold is gone`);
   }
+  assert.equal(inputMessageNodes.get("drafts-approval_gate"), undefined, "the drafts review is held twice");
   assert.equal(inputMessageNodes.get("sender-approval_gate"), undefined, "a second confirmation stands beside the publish card");
   assert.equal(refs.send.metadata.cinatra.publishes, true, "the publish stop in front of the send is gone");
   assert.ok(oas.nodes.some((n) => n.$component_ref === "send"), "the send is not a top-level step");
@@ -165,7 +171,7 @@ test("the setup hold survives as the start form the run opens with", () => {
 test("the holds that require an explicit approval still require it", () => {
   for (const id of [
     "recipients-review_gate",
-    "drafts-approval_gate",
+    "drafts_review_gate",
   ]) {
     assert.equal(
       inputMessageNodes.get(id).metadata.cinatra.requiresApproval,

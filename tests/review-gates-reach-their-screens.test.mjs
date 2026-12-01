@@ -150,7 +150,9 @@ const RECIPIENTS = {
   child: "cinatra-ai/email-recipient-selection-agent",
   step: "review_gate",
 };
-const DRAFTS = { id: "drafts-approval_gate", child: "cinatra-ai/email-drafting-agent", step: "approval_gate" };
+// The drafts review is the drafting pack's own review step, hoisted out of the
+// copy to the outreach's top level under this id (scripts/embedded-copies.json).
+const DRAFTS = { id: "drafts_review_gate", child: "cinatra-ai/email-drafting-agent", step: "approval_gate" };
 
 // The run's own start values, which the host also spreads into every screen.
 const RUN_INPUTS = {
@@ -240,4 +242,13 @@ test("the drafts review asks the loader to surface its inputs", () => {
   const gate = pauses.get(DRAFTS.id);
   assert.ok(gate, `${DRAFTS.id} is not a pause of the outreach`);
   assert.equal(gate.metadata.cinatra.surfaceGateInputs, true, `${DRAFTS.id} does not set surfaceGateInputs: true`);
+  assert.ok(oas.nodes.some((n) => n.$component_ref === DRAFTS.id), `${DRAFTS.id} is not a top-level step`);
+  // Neither the copy's declared list nor the hoist's own list takes the flag off it.
+  assert.deepEqual(flagOmissions(DRAFTS.child, DRAFTS.step), []);
+  const hoist = declaredList.flatMap((group) => group.hoist ?? []).find((item) => item.as === DRAFTS.id);
+  assert.equal(hoist.step, DRAFTS.step);
+  assert.deepEqual(
+    hoist.declared.filter((d) => typeof d.path === "string" && d.path.split(".").includes("surfaceGateInputs")),
+    [],
+  );
 });
