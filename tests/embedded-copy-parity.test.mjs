@@ -699,7 +699,7 @@ test("(3562) the three outcomes of the embedded drafting decision run to their o
 // generates both from the snapshot; here the committed flow is read).
 test("(7) the delivery copy, the hoisted send and the hoisted read step are exactly what the delivery pack expects at the pinned commit", () => {
   const index = groupFor("email-delivery-subflow");
-  assert.equal(list[index].commit, "1a31c7f0245b8bdde9b13dbec997e5a78a4a23c8");
+  assert.equal(list[index].commit, "81e2c2ffa101bed5cd0a06fdade9348f0cc0cc38");
   const copy = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-delivery-subflow.json"), "utf8");
   const send = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-delivery-send.json"), "utf8");
   assert.equal(serialize(flow.$referenced_components["email-delivery-subflow"]), copy);

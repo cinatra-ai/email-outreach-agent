@@ -271,9 +271,9 @@
     "prefix": "sender-",
     "package": "@cinatra-ai/email-delivery-agent",
     "repository": "cinatra-ai/email-delivery-agent",
-    "commit": "1a31c7f0245b8bdde9b13dbec997e5a78a4a23c8",
+    "commit": "81e2c2ffa101bed5cd0a06fdade9348f0cc0cc38",
     "snapshot": "scripts/children/email-delivery-agent.oas.json",
-    "blob": "0f9c7ef68095d8ef2f4836f372c13f83ed3eed00",
+    "blob": "7b6ac0573af67826a66a715f45cf72576a379832",
     "declared": [
       {
         "child": "cinatra-ai/email-delivery-agent",

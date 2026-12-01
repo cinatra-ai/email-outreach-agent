@@ -18,12 +18,12 @@
 //
 // The end-to-end arm feeds the committed delivery snapshot
 // (scripts/children/email-delivery-agent.oas.json: cinatra-ai/email-delivery-agent
-// 1a31c7f0245b8bdde9b13dbec997e5a78a4a23c8, cinatra/oas.json blob
-// 0f9c7ef68095d8ef2f4836f372c13f83ed3eed00) through the committed delivery
+// 81e2c2ffa101bed5cd0a06fdade9348f0cc0cc38, cinatra/oas.json blob
+// 7b6ac0573af67826a66a715f45cf72576a379832) through the committed delivery
 // group of scripts/embedded-copies.json and compares the result with the two
 // fixtures the delivery pack ships at that commit
 // (tests/fixtures/email-outreach-delivery-subflow.json, blob
-// 52a077408d2fc4022738306549a29c4166061f4c, and
+// 50c5781ef06b95e5e09157a7197b206d3068c333, and
 // tests/fixtures/email-outreach-delivery-send.json, blob
 // 8870ec595b1451ddd999648fd8ed6bb8941a34f6), byte for byte, and with what the
 // committed outreach flow carries. The delivery flow at 0505839 (blob
@@ -421,14 +421,14 @@ const deliveryGroup = loadList().find((group) => group.copyId === "email-deliver
 
 test("(3089) the committed delivery snapshot and group give exactly the delivery pack's two fixtures and the committed flow", () => {
   assert.equal(deliveryGroup.repository, DELIVERY);
-  assert.equal(deliveryGroup.commit, "1a31c7f0245b8bdde9b13dbec997e5a78a4a23c8");
-  assert.equal(deliveryGroup.blob, "0f9c7ef68095d8ef2f4836f372c13f83ed3eed00");
+  assert.equal(deliveryGroup.commit, "81e2c2ffa101bed5cd0a06fdade9348f0cc0cc38");
+  assert.equal(deliveryGroup.blob, "7b6ac0573af67826a66a715f45cf72576a379832");
   const source = readFileSync(path.join(ROOT, deliveryGroup.snapshot));
-  assert.equal(gitBlobSha(source), deliveryGroup.blob, "the snapshot is not the delivery flow at 1a31c7f");
+  assert.equal(gitBlobSha(source), deliveryGroup.blob, "the snapshot is not the delivery flow at 81e2c2f");
   const deliveryChild = loadChild(deliveryGroup);
   const subflowText = fixture("email-outreach-delivery-subflow.json");
   const sendText = fixture("email-outreach-delivery-send.json");
-  assert.equal(gitBlobSha(Buffer.from(subflowText)), "52a077408d2fc4022738306549a29c4166061f4c");
+  assert.equal(gitBlobSha(Buffer.from(subflowText)), "50c5781ef06b95e5e09157a7197b206d3068c333");
   assert.equal(gitBlobSha(Buffer.from(sendText)), "8870ec595b1451ddd999648fd8ed6bb8941a34f6");
   assert.equal(deliveryGroup.declared.length, 15);
   assert.deepEqual(deliveryGroup.declared.map(({ reason, ...rest }) => rest), DELIVERY_SHAPE);

@@ -140,7 +140,7 @@ test("moving the review changed no other copy and no other hoisted step", () => 
   const before = {
     "email-recipient-selection-subflow": "19de8608a18f30a89b66b84fad3f903ef38d849a",
     "context-offeringContext-subflow": "4ccb7f2b6b5d4e9111208023fd683fa29f774414",
-    "email-delivery-subflow": "52a077408d2fc4022738306549a29c4166061f4c",
+    "email-delivery-subflow": "50c5781ef06b95e5e09157a7197b206d3068c333",
     send: "8870ec595b1451ddd999648fd8ed6bb8941a34f6",
     read_items_used: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32",
   };
