@@ -522,18 +522,6 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_file_drafts_campaignId",
-      "source_node": {
-        "$component_ref": "drafts-start"
-      },
-      "source_output": "campaignId",
-      "destination_node": {
-        "$component_ref": "drafts-file_drafts"
-      },
-      "destination_input": "campaignId"
-    },
-    {
-      "component_type": "DataFlowEdge",
       "name": "drafts-file_drafts_to_approval_gate_reviewTargets",
       "source_node": {
         "$component_ref": "drafts-file_drafts"
@@ -892,13 +880,6 @@
           "content": "{# pyagentspec-input-hint (do not remove): {{ draftBundle }} #}{{ draftBundle.draftedEmails | tojson }}",
           "memberContentField": "body",
           "memberTitleField": "subject",
-          "memberDataFields": [
-            "contactId"
-          ],
-          "memberData": {
-            "campaignId": "{{ campaignId }}"
-          },
-          "memberRunIdField": "runId",
           "node_id": "drafts-file_drafts"
         },
         "agent_run_id": "{{ agent_run_id }}"
@@ -908,14 +889,6 @@
           "title": "draftBundle",
           "type": "object",
           "default": {}
-        },
-        {
-          "title": "campaignId",
-          "type": "string",
-          "json_schema": {
-            "format": "uuid"
-          },
-          "default": ""
         },
         {
           "title": "agent_run_id",
@@ -953,7 +926,7 @@
           "riskClass": "write",
           "requiresApproval": false,
           "publishes": false,
-          "description": "The host files each saved draft's body as its own email body, in draft order, titled by its subject: the filed bytes are the saved body, so the send reuses each one. Each body is filed with its contact (the read step writes it from the approved recipient list), the campaign of this run and the id of this run. The reference pairs it answers are the review's target set and the bodies this flow hands on."
+          "description": "The host files each saved draft's body as its own email body, in draft order, titled by its subject: the filed bytes are the saved body, so the send reuses each one. The reference pairs it answers are the review's target set and the bodies this flow hands on."
         }
       }
     },

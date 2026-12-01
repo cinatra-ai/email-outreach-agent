@@ -7,8 +7,7 @@
 // Its draft step saves the drafted emails as one draft bundle object. Its read
 // step reads that bundle by its reference and binds each draft to one recipient
 // of the approved list; its filing step files each drafted body as its own
-// email body (the body text, the subject as its title, the draft's contact and
-// the campaign on its data) and the copy hands the filed bodies out through its
+// email body (the body text and the subject as its title: the list form) and the copy hands the filed bodies out through its
 // end. The review is a top-level step of the outreach (drafts_review_gate,
 // hoisted from the drafting pack's own review: the application opens a review
 // with its artifacts only at a review step of the root flow, per core's
@@ -127,7 +126,7 @@ test("the read step reads the saved bundle by its reference, against the approve
   assert.equal(step.metadata.cinatra.riskClass, "read_only");
 });
 
-test("the filing step files each drafted body as its own email body, with its contact, its campaign and its run", () => {
+test("the filing step files each drafted body as its own email body, in the list form core reads", () => {
   const step = refs[FILE];
   assert.equal(step.data.tool, "artifact_materialize");
   const input = step.data.input;
@@ -136,13 +135,16 @@ test("the filing step files each drafted body as its own email body, with its co
   assert.match(input.content, /\{\{ draftBundle\.draftedEmails \| tojson \}\}$/);
   assert.equal(input.memberContentField, "body");
   assert.equal(input.memberTitleField, "subject");
-  assert.deepEqual(input.memberDataFields, ["contactId"]);
-  assert.deepEqual(input.memberData, { campaignId: "{{ campaignId }}" });
+  // The list form takes the list source and the two member fields and nothing else: the product core refuses a
+  // filing step that carries a member data field list, a member data object or a member run id field, so none is here,
+  // and the step takes no campaign id, so no edge hands it one.
+  assert.deepEqual(Object.keys(input).sort(), ["content", "declaredMime", "extension", "memberContentField", "memberTitleField", "node_id", "objectTypeId"]);
+  for (const key of ["memberDataFields", "memberData", "memberRunIdField"]) assert.ok(!(key in input), `the filing step still carries ${key}`);
   assert.equal(input.node_id, FILE, "the filing step's idempotency identity is not its own id");
+  assert.deepEqual(step.inputs.map((i) => i.title), ["draftBundle", "agent_run_id"]);
   assert.deepEqual(into(FILE), [
     `${READ}.draftBundle -> draftBundle`,
     `${START}.agent_run_id -> agent_run_id`,
-    `${START}.campaignId -> campaignId`,
   ].sort());
   // The outreach's manifest declares the body it files: the application
   // authorizes the filing against the run package's cinatra.produces.

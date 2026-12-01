@@ -120,9 +120,9 @@
     "prefix": "drafts-",
     "package": "@cinatra-ai/email-drafting-agent",
     "repository": "cinatra-ai/email-drafting-agent",
-    "commit": "c33072d749a3a088903795410771521d471e841c",
+    "commit": "aaaa659ec83b4b1ed9e9636734bc1136fd835280",
     "snapshot": "scripts/children/email-drafting-agent.oas.json",
-    "blob": "9d314d356f38f6150f2682078d85590b96489e59",
+    "blob": "59876e1cc127d9ac479395a49642e130b074d53b",
     "declared": [
       {
         "child": "cinatra-ai/email-drafting-agent",

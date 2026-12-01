@@ -435,9 +435,9 @@ test("(7) the recipient fetch prompt names no recipient limit that the copy omit
 });
 
 // The drafting pack ships the copy it expects the outreach to carry, taken whole
-// (cinatra-ai/email-drafting-agent c33072d749a3a088903795410771521d471e841c,
+// (cinatra-ai/email-drafting-agent aaaa659ec83b4b1ed9e9636734bc1136fd835280,
 // tests/fixtures/email-outreach-drafting-subflow.json, blob
-// e251f85f37b5c7d6306f32eea8fcb792e7a25bba, copied here under the same name).
+// 234567c9f31aa899d9bc2e3fad7d5b5a92a8ce6d, copied here under the same name).
 // The outreach carries that copy but for one change: its review is hoisted to
 // the outreach's top level as drafts_review_gate, because the application opens
 // a review with its artifacts only at a review step of the root flow
@@ -446,9 +446,9 @@ test("(7) the recipient fetch prompt names no recipient limit that the copy omit
 // instead of the review's note (userResponse), and the filing step joins the end.
 test("(7) the drafting copy is exactly the copy the drafting pack expects at the pinned commit, but for its hoisted review", () => {
   const index = groupFor("email-drafting-subflow");
-  assert.equal(list[index].commit, "c33072d749a3a088903795410771521d471e841c");
+  assert.equal(list[index].commit, "aaaa659ec83b4b1ed9e9636734bc1136fd835280");
   const expectedText = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-drafting-subflow.json"));
-  assert.equal(gitBlobSha(expectedText), "e251f85f37b5c7d6306f32eea8fcb792e7a25bba");
+  assert.equal(gitBlobSha(expectedText), "234567c9f31aa899d9bc2e3fad7d5b5a92a8ce6d");
   const expected = JSON.parse(expectedText.toString("utf8"));
   const committed = flow.$referenced_components["email-drafting-subflow"];
   assert.equal(serialize(generateCopy(children[index], list[index])), serialize(committed));
@@ -511,14 +511,14 @@ test("(7) the drafting copy is exactly the copy the drafting pack expects at the
   assert.deepEqual(rest(committed), rest(expected));
 });
 
-// The snapshot's source revision: the drafting pack's main at its pull request 64 (the campaign id is tested by a
-// regex step, `campaign_match`, and the decision is a plain three-way choice).
-test("(3562) the drafting snapshot is the drafting pack's flow file at c33072d, and nothing older", () => {
+// The snapshot's source revision: the drafting pack's main at its pull request 65 (the campaign id is tested by a
+// regex step, `campaign_match`, and the decision is a plain three-way choice; the filing step is the list form).
+test("(3562) the drafting snapshot is the drafting pack's flow file at aaaa659, and nothing older", () => {
   const group = list[groupFor("email-drafting-subflow")];
   assert.equal(group.repository, "cinatra-ai/email-drafting-agent");
-  assert.equal(group.commit, "c33072d749a3a088903795410771521d471e841c");
-  assert.equal(group.blob, "9d314d356f38f6150f2682078d85590b96489e59");
-  assert.equal(gitBlobSha(loadChildBuffer(group)), "9d314d356f38f6150f2682078d85590b96489e59");
+  assert.equal(group.commit, "aaaa659ec83b4b1ed9e9636734bc1136fd835280");
+  assert.equal(group.blob, "59876e1cc127d9ac479395a49642e130b074d53b");
+  assert.equal(gitBlobSha(loadChildBuffer(group)), "59876e1cc127d9ac479395a49642e130b074d53b");
   const child = loadChild(group);
   assert.equal(child.$referenced_components.campaign_match?.component_type, "PluginRegexNode");
   assert.equal(child.$referenced_components.check_inputs_predicate.inputs.some((i) => i.title === "campaignId"), false);
