@@ -79,12 +79,13 @@ test("(8) the copies' tools are their agents' own, not shipped or declared by th
   const calls = toolCalls(oas);
   // The platform resolves a step of an embedded child flow against that child's
   // own installed package, so no copy of the delivery agent's tools is here.
-  // The drafting copy's read step calls saved_drafts, which the drafting agent declares embeddable: a copy of its
-  // module here would be a second, unpinned behaviour that the platform never runs for the embedded step.
-  for (const tool of [TOOL, "send_contents", "saved_drafts"]) {
+  for (const tool of [TOOL, "send_contents"]) {
     assert.ok(calls.some((c) => c.name === tool), `the flow calls no ${tool} tool`);
     assert.ok(!declared.some((t) => t.name === tool), `${tool} is declared by this package`);
   }
+  // The drafting copy reads its saved drafts with generic flow steps (cinatra-ai/cinatra#5107): it calls no tool of the
+  // drafting agent, and no copy of the drafting agent's former module is here.
+  assert.ok(!calls.some((c) => c.name === "saved_drafts"), "the flow still calls the drafting agent's former tool");
   assert.ok(
     !existsSync(path.join(root, "cinatra/tools/recipient-records.mjs")),
     "the copy of the delivery agent's module is still in the package",
