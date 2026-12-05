@@ -435,9 +435,9 @@ test("(7) the recipient fetch prompt names no recipient limit that the copy omit
 });
 
 // The drafting pack ships the copy it expects the outreach to carry, taken whole
-// (cinatra-ai/email-drafting-agent aaaa659ec83b4b1ed9e9636734bc1136fd835280,
+// (cinatra-ai/email-drafting-agent 29e4210c75342dad039370e732df34777c5b09e9,
 // tests/fixtures/email-outreach-drafting-subflow.json, blob
-// 234567c9f31aa899d9bc2e3fad7d5b5a92a8ce6d, copied here under the same name).
+// 5cf314ec14b63de6dc38e6f5f05711cc33154662, copied here under the same name).
 // The outreach carries that copy but for one change: its review is hoisted to
 // the outreach's top level as drafts_review_gate, because the application opens
 // a review with its artifacts only at a review step of the root flow
@@ -446,9 +446,9 @@ test("(7) the recipient fetch prompt names no recipient limit that the copy omit
 // instead of the review's note (userResponse), and the filing step joins the end.
 test("(7) the drafting copy is exactly the copy the drafting pack expects at the pinned commit, but for its hoisted review", () => {
   const index = groupFor("email-drafting-subflow");
-  assert.equal(list[index].commit, "aaaa659ec83b4b1ed9e9636734bc1136fd835280");
+  assert.equal(list[index].commit, "29e4210c75342dad039370e732df34777c5b09e9");
   const expectedText = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-drafting-subflow.json"));
-  assert.equal(gitBlobSha(expectedText), "234567c9f31aa899d9bc2e3fad7d5b5a92a8ce6d");
+  assert.equal(gitBlobSha(expectedText), "5cf314ec14b63de6dc38e6f5f05711cc33154662");
   const expected = JSON.parse(expectedText.toString("utf8"));
   const committed = flow.$referenced_components["email-drafting-subflow"];
   assert.equal(serialize(generateCopy(children[index], list[index])), serialize(committed));
@@ -482,7 +482,10 @@ test("(7) the drafting copy is exactly the copy the drafting pack expects at the
   // The edges: the pack's own, less every edge of the review, plus the three that join the copy's end.
   const touchesGate = (e) =>
     [e.from_node, e.to_node, e.source_node, e.destination_node].some((n) => n?.$component_ref === "drafts-approval_gate");
-  assert.deepEqual(committed.control_flow_connections, [
+  // The drafting pack's fixture lists the read's edges in another order than its flow (the generator copies the flow's
+  // order); the order of edges carries no meaning, so the edges are compared by name.
+  const byName = (edges) => [...edges].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  assert.deepEqual(byName(committed.control_flow_connections), byName([
     ...expected.control_flow_connections.filter((e) => !touchesGate(e)),
     {
       component_type: "ControlFlowEdge",
@@ -490,7 +493,7 @@ test("(7) the drafting copy is exactly the copy the drafting pack expects at the
       from_node: { $component_ref: "drafts-file_drafts" },
       to_node: { $component_ref: "drafts-end" },
     },
-  ]);
+  ]));
   const dataEdge = (from, output) => ({
     component_type: "DataFlowEdge",
     name: `drafts-${from}_to_end_${output}`,
@@ -499,11 +502,11 @@ test("(7) the drafting copy is exactly the copy the drafting pack expects at the
     destination_node: { $component_ref: "drafts-end" },
     destination_input: output,
   });
-  assert.deepEqual(committed.data_flow_connections, [
+  assert.deepEqual(byName(committed.data_flow_connections), byName([
     ...expected.data_flow_connections.filter((e) => !touchesGate(e)),
     dataEdge("file_drafts", "reviewTargets"),
     dataEdge("check_inputs_predicate", "output"),
-  ]);
+  ]));
   const rest = (copy) => {
     const { $referenced_components, nodes, outputs, control_flow_connections, data_flow_connections, ...others } = copy;
     return others;
@@ -511,17 +514,20 @@ test("(7) the drafting copy is exactly the copy the drafting pack expects at the
   assert.deepEqual(rest(committed), rest(expected));
 });
 
-// The snapshot's source revision: the drafting pack's main at its pull request 65 (the campaign id is tested by a
-// regex step, `campaign_match`, and the decision is a plain three-way choice; the filing step is the list form).
-test("(3562) the drafting snapshot is the drafting pack's flow file at aaaa659, and nothing older", () => {
+// The snapshot's source revision: the drafting pack's main at its pull request 67 (the campaign id is tested by a
+// regex step, `campaign_match`, and the decision is a plain three-way choice; the filing step is the list form; the
+// saved drafts are read and bound by generic flow steps, cinatra-ai/cinatra#5107, and the pack declares no tool).
+test("(3562) the drafting snapshot is the drafting pack's flow file at 29e4210, and nothing older", () => {
   const group = list[groupFor("email-drafting-subflow")];
   assert.equal(group.repository, "cinatra-ai/email-drafting-agent");
-  assert.equal(group.commit, "aaaa659ec83b4b1ed9e9636734bc1136fd835280");
-  assert.equal(group.blob, "59876e1cc127d9ac479395a49642e130b074d53b");
-  assert.equal(gitBlobSha(loadChildBuffer(group)), "59876e1cc127d9ac479395a49642e130b074d53b");
+  assert.equal(group.commit, "29e4210c75342dad039370e732df34777c5b09e9");
+  assert.equal(group.blob, "14372a0061f03b8248998cf64122ba3a1640ae06");
+  assert.equal(gitBlobSha(loadChildBuffer(group)), "14372a0061f03b8248998cf64122ba3a1640ae06");
   const child = loadChild(group);
   assert.equal(child.$referenced_components.campaign_match?.component_type, "PluginRegexNode");
   assert.equal(child.$referenced_components.check_inputs_predicate.inputs.some((i) => i.title === "campaignId"), false);
+  assert.equal(child.$referenced_components.read_drafts?.component_type, "PluginExtractNode");
+  assert.ok(!JSON.stringify(child).includes("extension_tool"), "the drafting snapshot still calls a declared tool");
 });
 
 // --check names a copy that drifts from the pinned source: a hand edit of the copy in the flow, and a snapshot
@@ -566,7 +572,8 @@ test("(3562) every tool step of a copy is the pinned child's own tool step, apar
       seen.push(`${group.prefix}${own[0][0]}:${own[0][1].data.input.name}`);
     }
   }
-  assert.deepEqual(seen.sort(), ["drafts-read_drafts:saved_drafts", "sender-file_recipients:recipient_records", "sender-resolve_send:send_contents"]);
+  // The drafting copy calls no declared tool: its read is generic flow steps (cinatra-ai/cinatra#5107).
+  assert.deepEqual(seen.sort(), ["sender-file_recipients:recipient_records", "sender-resolve_send:send_contents"]);
 });
 
 const DRAFTS = flow.$referenced_components["email-drafting-subflow"].$referenced_components;
@@ -670,8 +677,14 @@ test("(3562) the three outcomes of the embedded drafting decision run to their o
   }
   // The copy's own continuation: drafting runs on through its filing to the end, and the two stops go to the end at once.
   const next = (from) => copy.control_flow_connections.filter((e) => e.from_node.$component_ref === from).map((e) => e.to_node.$component_ref);
-  assert.deepEqual(next("drafts-draft"), ["drafts-read_drafts"]);
-  assert.deepEqual(next("drafts-read_drafts"), ["drafts-file_drafts"]);
+  // The drafts read is a stretch of generic steps (cinatra-ai/cinatra#5107): the filing follows its binding's ok branch,
+  // and each of its refusals fails the run through run_refuse, a closing message behind it.
+  assert.deepEqual(next("drafts-draft"), ["drafts-read_drafts_refs_wrap"]);
+  assert.deepEqual(next("drafts-read_drafts"), ["drafts-read_drafts_branch"]);
+  assert.deepEqual(
+    copy.control_flow_connections.filter((e) => e.from_node.$component_ref === "drafts-read_drafts_branch").map((e) => [e.from_branch, e.to_node.$component_ref]).sort(),
+    [["default", "drafts-read_drafts_refuse"], ["ok", "drafts-file_drafts"]],
+  );
   assert.deepEqual(next("drafts-file_drafts"), ["drafts-end"]);
   assert.deepEqual(next("drafts-inputs_missing"), ["drafts-end"]);
   assert.deepEqual(next("drafts-campaign_missing"), ["drafts-end"]);

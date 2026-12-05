@@ -37,6 +37,11 @@ const refs = FLOW.$referenced_components;
 const START = "drafts-start";
 const DRAFT = "drafts-draft";
 const READ = "drafts-read_drafts";
+// The drafts read is a stretch of generic steps (cinatra-ai/cinatra#5107): its first step, the binding's branch, and
+// the closing messages behind its three run_refuse steps.
+const READ_FIRST = "drafts-read_drafts_refs_wrap";
+const READ_BRANCH = "drafts-read_drafts_branch";
+const REFUSED = ["drafts-read_drafts_refs_refused", "drafts-check_bundle_refused", "drafts-read_drafts_refused"];
 const FILE = "drafts-file_drafts";
 const END = "drafts-end";
 const COPY = "drafts_flow";
@@ -67,8 +72,9 @@ function reach(blocked) {
 test("the draft step, the read step, the filing step and the review follow one another", () => {
   // Inside the copy: the draft, the read, the filing and the copy's end.
   for (const [from, to] of [
-    [DRAFT, READ],
-    [READ, FILE],
+    [DRAFT, READ_FIRST],
+    [READ, READ_BRANCH],
+    [READ_BRANCH, FILE],
     [FILE, END],
   ]) {
     assert.ok(controlEdges().some(([f, t]) => f === from && t === to), `${to} does not follow ${from}`);
@@ -91,12 +97,13 @@ test("no path from the start reaches the review without passing the read step an
   assert.equal(refs["drafts-check_inputs"].mapping.present, "skip");
   const skip = FLOW.control_flow_connections.find((e) => refOf(e.from_node) === "drafts-check_inputs" && e.from_branch === "skip");
   assert.equal(refOf(skip.to_node), DRAFT);
+  // A refused read fails the run in its run_refuse step; the closing message behind it is not a drafted path.
   const fromDraft = (blocked) => {
     const seen = new Set();
     const queue = [DRAFT];
     while (queue.length > 0) {
       const id = queue.shift();
-      if (seen.has(id) || id === blocked) continue;
+      if (seen.has(id) || id === blocked || REFUSED.includes(id)) continue;
       seen.add(id);
       for (const [from, to] of controlEdges()) if (from === id) queue.push(to);
     }
@@ -107,23 +114,26 @@ test("no path from the start reaches the review without passing the read step an
   assert.ok(!fromDraft(FILE).has(END), "a drafted path reaches the copy's end without the filing step");
   // The copy's end is otherwise reached only by its two plain stops, whose verdicts end the run.
   const intoEnd = controlEdges().filter(([, t]) => t === END).map(([f]) => f).sort();
-  assert.deepEqual(intoEnd, [FILE, "drafts-campaign_missing", "drafts-inputs_missing"].sort());
+  assert.deepEqual(intoEnd, [FILE, "drafts-campaign_missing", "drafts-inputs_missing", ...REFUSED].sort());
   assert.ok(!reach(READ).has(FILE), "the filing step runs without the read step");
 });
 
 test("the read step reads the saved bundle by its reference, against the approved recipient list", () => {
-  const step = refs[READ];
-  assert.equal(step.url, "{{CINATRA_BASE_URL}}/api/agents/passthrough");
-  assert.equal(step.data.tool, "extension_tool");
-  assert.equal(step.data.input.name, "saved_drafts");
-  assert.deepEqual(step.data.input.input, { draftBundleRef: "{{ draftBundleRef }}", confirmedRecipientsRef: "{{ confirmedRecipientsRef }}" });
-  assert.deepEqual(into(READ), [
-    `${DRAFT}.draftBundleRef -> draftBundleRef`,
-    `${START}.agent_run_id -> agent_run_id`,
-    `${START}.confirmedRecipientsRef -> confirmedRecipientsRef`,
-  ].sort());
-  assert.equal(step.metadata.cinatra.requiresApproval, false);
-  assert.equal(step.metadata.cinatra.riskClass, "read_only");
+  // Generic steps, no declared tool: both objects are read through the host's objects_read, the bundle by the reference
+  // the draft step answered, the list by the run's approved list reference, and the binding is a jq extract step.
+  for (const id of ["drafts-read_bundle", "drafts-read_list"]) {
+    assert.equal(refs[id].url, "{{CINATRA_BASE_URL}}/api/agents/passthrough");
+    assert.equal(refs[id].data.tool, "objects_read");
+  }
+  assert.deepEqual(into("drafts-read_drafts_refs_wrap"), [`${DRAFT}.draftBundleRef -> draftBundleRef`]);
+  assert.deepEqual(into("drafts-read_bundle"), [`${START}.agent_run_id -> agent_run_id`, "drafts-read_drafts_refs.bundleRef -> bundleRef"].sort());
+  assert.ok(into("drafts-check_bundle_wrap").includes(`${START}.confirmedRecipientsRef -> confirmedRecipientsRef`));
+  assert.deepEqual(into("drafts-read_list"), [`${START}.agent_run_id -> agent_run_id`, "drafts-check_bundle.listRef -> listRef"].sort());
+  assert.equal(refs[READ].component_type, "PluginExtractNode");
+  assert.deepEqual(into(READ), ["drafts-read_drafts_wrap.output -> text"]);
+  assert.ok(!JSON.stringify(FLOW).includes("extension_tool"), "the drafting copy calls a declared tool");
+  assert.equal(refs[READ].metadata.cinatra.requiresApproval, false);
+  assert.equal(refs[READ].metadata.cinatra.riskClass, "read_only");
 });
 
 test("the filing step files each drafted body as its own email body, in the list form core reads", () => {
