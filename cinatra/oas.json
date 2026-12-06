@@ -2053,7 +2053,55 @@
           "$component_ref": "drafts-draft"
         },
         {
+          "$component_ref": "drafts-read_drafts_refs_wrap"
+        },
+        {
+          "$component_ref": "drafts-read_drafts_refs"
+        },
+        {
+          "$component_ref": "drafts-read_drafts_refs_branch"
+        },
+        {
+          "$component_ref": "drafts-read_drafts_refs_refuse"
+        },
+        {
+          "$component_ref": "drafts-read_drafts_refs_refused"
+        },
+        {
+          "$component_ref": "drafts-read_bundle"
+        },
+        {
+          "$component_ref": "drafts-check_bundle_wrap"
+        },
+        {
+          "$component_ref": "drafts-check_bundle"
+        },
+        {
+          "$component_ref": "drafts-check_bundle_branch"
+        },
+        {
+          "$component_ref": "drafts-check_bundle_refuse"
+        },
+        {
+          "$component_ref": "drafts-check_bundle_refused"
+        },
+        {
+          "$component_ref": "drafts-read_list"
+        },
+        {
+          "$component_ref": "drafts-read_drafts_wrap"
+        },
+        {
           "$component_ref": "drafts-read_drafts"
+        },
+        {
+          "$component_ref": "drafts-read_drafts_branch"
+        },
+        {
+          "$component_ref": "drafts-read_drafts_refuse"
+        },
+        {
+          "$component_ref": "drafts-read_drafts_refused"
         },
         {
           "$component_ref": "drafts-file_drafts"
@@ -2158,9 +2206,163 @@
         },
         {
           "component_type": "ControlFlowEdge",
-          "name": "drafts-draft_to_read_drafts",
+          "name": "drafts-draft_to_read_drafts_refs_wrap",
           "from_node": {
             "$component_ref": "drafts-draft"
+          },
+          "to_node": {
+            "$component_ref": "drafts-read_drafts_refs_wrap"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-read_drafts_refs_wrap_to_read_drafts_refs",
+          "from_node": {
+            "$component_ref": "drafts-read_drafts_refs_wrap"
+          },
+          "to_node": {
+            "$component_ref": "drafts-read_drafts_refs"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-read_drafts_refs_to_read_drafts_refs_branch",
+          "from_node": {
+            "$component_ref": "drafts-read_drafts_refs"
+          },
+          "to_node": {
+            "$component_ref": "drafts-read_drafts_refs_branch"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-read_drafts_refs_branch_ok_to_read_bundle",
+          "from_node": {
+            "$component_ref": "drafts-read_drafts_refs_branch"
+          },
+          "from_branch": "ok",
+          "to_node": {
+            "$component_ref": "drafts-read_bundle"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-read_drafts_refs_branch_default_to_read_drafts_refs_refuse",
+          "from_node": {
+            "$component_ref": "drafts-read_drafts_refs_branch"
+          },
+          "from_branch": "default",
+          "to_node": {
+            "$component_ref": "drafts-read_drafts_refs_refuse"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-read_drafts_refs_refuse_to_read_drafts_refs_refused",
+          "from_node": {
+            "$component_ref": "drafts-read_drafts_refs_refuse"
+          },
+          "to_node": {
+            "$component_ref": "drafts-read_drafts_refs_refused"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-read_drafts_refs_refused_to_end",
+          "from_node": {
+            "$component_ref": "drafts-read_drafts_refs_refused"
+          },
+          "to_node": {
+            "$component_ref": "drafts-end"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-read_bundle_to_check_bundle_wrap",
+          "from_node": {
+            "$component_ref": "drafts-read_bundle"
+          },
+          "to_node": {
+            "$component_ref": "drafts-check_bundle_wrap"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-check_bundle_wrap_to_check_bundle",
+          "from_node": {
+            "$component_ref": "drafts-check_bundle_wrap"
+          },
+          "to_node": {
+            "$component_ref": "drafts-check_bundle"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-check_bundle_to_check_bundle_branch",
+          "from_node": {
+            "$component_ref": "drafts-check_bundle"
+          },
+          "to_node": {
+            "$component_ref": "drafts-check_bundle_branch"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-check_bundle_branch_ok_to_read_list",
+          "from_node": {
+            "$component_ref": "drafts-check_bundle_branch"
+          },
+          "from_branch": "ok",
+          "to_node": {
+            "$component_ref": "drafts-read_list"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-check_bundle_branch_default_to_check_bundle_refuse",
+          "from_node": {
+            "$component_ref": "drafts-check_bundle_branch"
+          },
+          "from_branch": "default",
+          "to_node": {
+            "$component_ref": "drafts-check_bundle_refuse"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-check_bundle_refuse_to_check_bundle_refused",
+          "from_node": {
+            "$component_ref": "drafts-check_bundle_refuse"
+          },
+          "to_node": {
+            "$component_ref": "drafts-check_bundle_refused"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-check_bundle_refused_to_end",
+          "from_node": {
+            "$component_ref": "drafts-check_bundle_refused"
+          },
+          "to_node": {
+            "$component_ref": "drafts-end"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-read_list_to_read_drafts_wrap",
+          "from_node": {
+            "$component_ref": "drafts-read_list"
+          },
+          "to_node": {
+            "$component_ref": "drafts-read_drafts_wrap"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-read_drafts_wrap_to_read_drafts",
+          "from_node": {
+            "$component_ref": "drafts-read_drafts_wrap"
           },
           "to_node": {
             "$component_ref": "drafts-read_drafts"
@@ -2168,10 +2370,52 @@
         },
         {
           "component_type": "ControlFlowEdge",
-          "name": "drafts-read_drafts_to_file_drafts",
+          "name": "drafts-read_drafts_to_read_drafts_branch",
           "from_node": {
             "$component_ref": "drafts-read_drafts"
           },
+          "to_node": {
+            "$component_ref": "drafts-read_drafts_branch"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-read_drafts_branch_default_to_read_drafts_refuse",
+          "from_node": {
+            "$component_ref": "drafts-read_drafts_branch"
+          },
+          "from_branch": "default",
+          "to_node": {
+            "$component_ref": "drafts-read_drafts_refuse"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-read_drafts_refuse_to_read_drafts_refused",
+          "from_node": {
+            "$component_ref": "drafts-read_drafts_refuse"
+          },
+          "to_node": {
+            "$component_ref": "drafts-read_drafts_refused"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-read_drafts_refused_to_end",
+          "from_node": {
+            "$component_ref": "drafts-read_drafts_refused"
+          },
+          "to_node": {
+            "$component_ref": "drafts-end"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "drafts-read_drafts_branch_ok_to_file_drafts",
+          "from_node": {
+            "$component_ref": "drafts-read_drafts_branch"
+          },
+          "from_branch": "ok",
           "to_node": {
             "$component_ref": "drafts-file_drafts"
           }
@@ -2334,37 +2578,313 @@
         },
         {
           "component_type": "DataFlowEdge",
-          "name": "drafts-start_to_read_drafts_agent_run_id",
+          "name": "drafts-start_to_read_bundle_agent_run_id",
           "source_node": {
             "$component_ref": "drafts-start"
           },
           "source_output": "agent_run_id",
           "destination_node": {
-            "$component_ref": "drafts-read_drafts"
+            "$component_ref": "drafts-read_bundle"
           },
           "destination_input": "agent_run_id"
         },
         {
           "component_type": "DataFlowEdge",
-          "name": "drafts-draft_to_read_drafts_draftBundleRef",
+          "name": "drafts-start_to_read_list_agent_run_id",
+          "source_node": {
+            "$component_ref": "drafts-start"
+          },
+          "source_output": "agent_run_id",
+          "destination_node": {
+            "$component_ref": "drafts-read_list"
+          },
+          "destination_input": "agent_run_id"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-start_to_read_drafts_refs_refuse_agent_run_id",
+          "source_node": {
+            "$component_ref": "drafts-start"
+          },
+          "source_output": "agent_run_id",
+          "destination_node": {
+            "$component_ref": "drafts-read_drafts_refs_refuse"
+          },
+          "destination_input": "agent_run_id"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-start_to_check_bundle_refuse_agent_run_id",
+          "source_node": {
+            "$component_ref": "drafts-start"
+          },
+          "source_output": "agent_run_id",
+          "destination_node": {
+            "$component_ref": "drafts-check_bundle_refuse"
+          },
+          "destination_input": "agent_run_id"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-start_to_read_drafts_refuse_agent_run_id",
+          "source_node": {
+            "$component_ref": "drafts-start"
+          },
+          "source_output": "agent_run_id",
+          "destination_node": {
+            "$component_ref": "drafts-read_drafts_refuse"
+          },
+          "destination_input": "agent_run_id"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-draft_to_read_drafts_refs_wrap_draftBundleRef",
           "source_node": {
             "$component_ref": "drafts-draft"
           },
           "source_output": "draftBundleRef",
           "destination_node": {
-            "$component_ref": "drafts-read_drafts"
+            "$component_ref": "drafts-read_drafts_refs_wrap"
           },
           "destination_input": "draftBundleRef"
         },
         {
           "component_type": "DataFlowEdge",
-          "name": "drafts-start_to_read_drafts_confirmedRecipientsRef",
+          "name": "drafts-read_drafts_refs_wrap_to_read_drafts_refs_text",
+          "source_node": {
+            "$component_ref": "drafts-read_drafts_refs_wrap"
+          },
+          "source_output": "output",
+          "destination_node": {
+            "$component_ref": "drafts-read_drafts_refs"
+          },
+          "destination_input": "text"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-read_drafts_refs_to_read_drafts_refs_branch_verdict",
+          "source_node": {
+            "$component_ref": "drafts-read_drafts_refs"
+          },
+          "source_output": "verdict",
+          "destination_node": {
+            "$component_ref": "drafts-read_drafts_refs_branch"
+          },
+          "destination_input": "verdict"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-read_drafts_refs_to_read_drafts_refs_refuse_sentence",
+          "source_node": {
+            "$component_ref": "drafts-read_drafts_refs"
+          },
+          "source_output": "sentence",
+          "destination_node": {
+            "$component_ref": "drafts-read_drafts_refs_refuse"
+          },
+          "destination_input": "sentence"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-read_drafts_refs_to_read_drafts_refs_refused_sentence",
+          "source_node": {
+            "$component_ref": "drafts-read_drafts_refs"
+          },
+          "source_output": "sentence",
+          "destination_node": {
+            "$component_ref": "drafts-read_drafts_refs_refused"
+          },
+          "destination_input": "sentence"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-read_drafts_refs_to_read_bundle_bundleRef",
+          "source_node": {
+            "$component_ref": "drafts-read_drafts_refs"
+          },
+          "source_output": "bundleRef",
+          "destination_node": {
+            "$component_ref": "drafts-read_bundle"
+          },
+          "destination_input": "bundleRef"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-read_bundle_to_check_bundle_wrap_type",
+          "source_node": {
+            "$component_ref": "drafts-read_bundle"
+          },
+          "source_output": "type",
+          "destination_node": {
+            "$component_ref": "drafts-check_bundle_wrap"
+          },
+          "destination_input": "type"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-read_bundle_to_check_bundle_wrap_data",
+          "source_node": {
+            "$component_ref": "drafts-read_bundle"
+          },
+          "source_output": "data",
+          "destination_node": {
+            "$component_ref": "drafts-check_bundle_wrap"
+          },
+          "destination_input": "data"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-check_bundle_wrap_to_check_bundle_text",
+          "source_node": {
+            "$component_ref": "drafts-check_bundle_wrap"
+          },
+          "source_output": "output",
+          "destination_node": {
+            "$component_ref": "drafts-check_bundle"
+          },
+          "destination_input": "text"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-check_bundle_to_check_bundle_branch_verdict",
+          "source_node": {
+            "$component_ref": "drafts-check_bundle"
+          },
+          "source_output": "verdict",
+          "destination_node": {
+            "$component_ref": "drafts-check_bundle_branch"
+          },
+          "destination_input": "verdict"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-check_bundle_to_check_bundle_refuse_sentence",
+          "source_node": {
+            "$component_ref": "drafts-check_bundle"
+          },
+          "source_output": "sentence",
+          "destination_node": {
+            "$component_ref": "drafts-check_bundle_refuse"
+          },
+          "destination_input": "sentence"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-check_bundle_to_check_bundle_refused_sentence",
+          "source_node": {
+            "$component_ref": "drafts-check_bundle"
+          },
+          "source_output": "sentence",
+          "destination_node": {
+            "$component_ref": "drafts-check_bundle_refused"
+          },
+          "destination_input": "sentence"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-check_bundle_to_read_list_listRef",
+          "source_node": {
+            "$component_ref": "drafts-check_bundle"
+          },
+          "source_output": "listRef",
+          "destination_node": {
+            "$component_ref": "drafts-read_list"
+          },
+          "destination_input": "listRef"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-read_bundle_to_read_drafts_wrap_bundle",
+          "source_node": {
+            "$component_ref": "drafts-read_bundle"
+          },
+          "source_output": "data",
+          "destination_node": {
+            "$component_ref": "drafts-read_drafts_wrap"
+          },
+          "destination_input": "bundle"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-read_list_to_read_drafts_wrap_listType",
+          "source_node": {
+            "$component_ref": "drafts-read_list"
+          },
+          "source_output": "type",
+          "destination_node": {
+            "$component_ref": "drafts-read_drafts_wrap"
+          },
+          "destination_input": "listType"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-read_list_to_read_drafts_wrap_listData",
+          "source_node": {
+            "$component_ref": "drafts-read_list"
+          },
+          "source_output": "data",
+          "destination_node": {
+            "$component_ref": "drafts-read_drafts_wrap"
+          },
+          "destination_input": "listData"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-read_drafts_wrap_to_read_drafts_text",
+          "source_node": {
+            "$component_ref": "drafts-read_drafts_wrap"
+          },
+          "source_output": "output",
+          "destination_node": {
+            "$component_ref": "drafts-read_drafts"
+          },
+          "destination_input": "text"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-read_drafts_to_read_drafts_branch_verdict",
+          "source_node": {
+            "$component_ref": "drafts-read_drafts"
+          },
+          "source_output": "verdict",
+          "destination_node": {
+            "$component_ref": "drafts-read_drafts_branch"
+          },
+          "destination_input": "verdict"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-read_drafts_to_read_drafts_refuse_sentence",
+          "source_node": {
+            "$component_ref": "drafts-read_drafts"
+          },
+          "source_output": "sentence",
+          "destination_node": {
+            "$component_ref": "drafts-read_drafts_refuse"
+          },
+          "destination_input": "sentence"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-read_drafts_to_read_drafts_refused_sentence",
+          "source_node": {
+            "$component_ref": "drafts-read_drafts"
+          },
+          "source_output": "sentence",
+          "destination_node": {
+            "$component_ref": "drafts-read_drafts_refused"
+          },
+          "destination_input": "sentence"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "drafts-start_to_check_bundle_wrap_confirmedRecipientsRef",
           "source_node": {
             "$component_ref": "drafts-start"
           },
           "source_output": "confirmedRecipientsRef",
           "destination_node": {
-            "$component_ref": "drafts-read_drafts"
+            "$component_ref": "drafts-check_bundle_wrap"
           },
           "destination_input": "confirmedRecipientsRef"
         },
@@ -2610,33 +3130,244 @@
             }
           ]
         },
-        "drafts-read_drafts": {
+        "drafts-read_drafts_refs_wrap": {
+          "component_type": "PluginTemplateNode",
+          "id": "drafts-read_drafts_refs_wrap",
+          "name": "Hand the saved bundle's reference to its check",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "Hands the reference the draft step answered (draftBundleRef) to read_drafts_refs as ONE JSON object. Every backtick is written as \\u0060, so the text holds no code fence and the next step's extractor reads it whole. It reads nothing and calls nothing."
+            }
+          },
+          "inputs": [
+            {
+              "title": "draftBundleRef",
+              "type": "string",
+              "default": ""
+            }
+          ],
+          "outputs": [
+            {
+              "title": "output",
+              "type": "string"
+            }
+          ],
+          "branches": [
+            "next"
+          ],
+          "input_mapping": {},
+          "output_mapping": {},
+          "template": "{\"draftBundleRef\": {{ draftBundleRef | tojson | replace('`', '\\\\u0060') }}}",
+          "component_plugin_name": "NodesPlugin",
+          "component_plugin_version": "26.1.0"
+        },
+        "drafts-read_drafts_refs": {
+          "component_type": "PluginExtractNode",
+          "id": "drafts-read_drafts_refs",
+          "name": "Check that the run names a saved draft bundle",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "Answers ok with the reference without the white space around it (bundleRef), or, for a reference that is not text or is blank, the sentence the run fails with. The white space is the set JavaScript's String.prototype.trim removes."
+            }
+          },
+          "inputs": [
+            {
+              "title": "text",
+              "type": "string"
+            }
+          ],
+          "outputs": [
+            {
+              "title": "verdict",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "sentence",
+              "type": "string",
+              "default": "The saved drafts of this run could not be checked, so nothing is filed for the review."
+            },
+            {
+              "title": "bundleRef",
+              "type": "string",
+              "default": ""
+            }
+          ],
+          "branches": [
+            "next"
+          ],
+          "input_mapping": {},
+          "output_mapping": {},
+          "output_values": {
+            "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def nonempty: type == \"string\" and (jstrim != \"\"); def trimmed: if nonempty then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def oneline: gsub(ws + \"+\"; \" \") | jstrim; def rowsof: . as $d | ([\"draftedEmails\", \"sequence\", \"followups\", \"drafts\", \"confirmedRecipients\"] | map(select(($d[.] | type) == \"array\")) | .[0]) as $k | {key: $k, rows: (if $k == null then [] else $d[$k] end)}; def result: if (.draftBundleRef | nonempty) then {verdict: \"ok\", bundleRef: (.draftBundleRef | jstrim)} else {sentence: \"The run names no saved draft bundle to show in the drafts review.\"} end; result | if .verdict == \"ok\" then \"ok\" else \"refused\" end",
+            "sentence": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def nonempty: type == \"string\" and (jstrim != \"\"); def trimmed: if nonempty then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def oneline: gsub(ws + \"+\"; \" \") | jstrim; def rowsof: . as $d | ([\"draftedEmails\", \"sequence\", \"followups\", \"drafts\", \"confirmedRecipients\"] | map(select(($d[.] | type) == \"array\")) | .[0]) as $k | {key: $k, rows: (if $k == null then [] else $d[$k] end)}; def result: if (.draftBundleRef | nonempty) then {verdict: \"ok\", bundleRef: (.draftBundleRef | jstrim)} else {sentence: \"The run names no saved draft bundle to show in the drafts review.\"} end; result | .sentence // \"\"",
+            "bundleRef": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def nonempty: type == \"string\" and (jstrim != \"\"); def trimmed: if nonempty then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def oneline: gsub(ws + \"+\"; \" \") | jstrim; def rowsof: . as $d | ([\"draftedEmails\", \"sequence\", \"followups\", \"drafts\", \"confirmedRecipients\"] | map(select(($d[.] | type) == \"array\")) | .[0]) as $k | {key: $k, rows: (if $k == null then [] else $d[$k] end)}; def result: if (.draftBundleRef | nonempty) then {verdict: \"ok\", bundleRef: (.draftBundleRef | jstrim)} else {sentence: \"The run names no saved draft bundle to show in the drafts review.\"} end; result | .bundleRef // \"\""
+          },
+          "llm_config": null,
+          "retry": false,
+          "component_plugin_name": "NodesPlugin",
+          "component_plugin_version": "26.1.0"
+        },
+        "drafts-read_drafts_refs_branch": {
+          "component_type": "BranchingNode",
+          "id": "drafts-read_drafts_refs_branch",
+          "name": "Read the bundle only when the run names one",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "ok goes on to read_bundle; every other verdict, and any value that is not exactly ok, goes to read_drafts_refs_refuse, which fails the run with the check's sentence. Nothing is read."
+            }
+          },
+          "inputs": [
+            {
+              "title": "verdict",
+              "type": "string"
+            }
+          ],
+          "outputs": [],
+          "branches": [
+            "default",
+            "ok"
+          ],
+          "mapping": {
+            "ok": "ok"
+          }
+        },
+        "drafts-read_drafts_refs_refuse": {
           "component_type": "ApiNode",
-          "id": "drafts-read_drafts",
-          "name": "Read the saved drafts for the review",
+          "id": "drafts-read_drafts_refs_refuse",
+          "name": "Fail the run with the sentence of read_drafts_refs",
           "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
           "http_method": "POST",
           "data": {
-            "tool": "extension_tool",
+            "tool": "run_refuse",
             "input": {
-              "name": "saved_drafts",
-              "input": {
-                "draftBundleRef": "{{ draftBundleRef }}",
-                "confirmedRecipientsRef": "{{ confirmedRecipientsRef }}"
-              }
+              "sentence": "{{ sentence }}"
             },
             "agent_run_id": "{{ agent_run_id }}"
           },
           "inputs": [
             {
+              "title": "sentence",
+              "type": "string",
+              "default": "The saved drafts of this run could not be checked, so nothing is filed for the review."
+            },
+            {
               "title": "agent_run_id",
+              "type": "string",
+              "default": ""
+            }
+          ],
+          "outputs": [
+            {
+              "title": "ok",
+              "type": "boolean",
+              "default": false
+            }
+          ],
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "packageName": "@cinatra-ai/email-drafting-agent",
+              "description": "Calls the application's run_refuse with the sentence of read_drafts_refs. The application answers run_refuse as it answers a tool module's refusal, so this step fails and the run ends as failed with that sentence, before anything is filed. It reads and writes nothing."
+            }
+          }
+        },
+        "drafts-read_drafts_refs_refused": {
+          "component_type": "OutputMessageNode",
+          "id": "drafts-read_drafts_refs_refused",
+          "name": "Nothing is filed",
+          "inputs": [
+            {
+              "title": "sentence",
+              "type": "string",
+              "default": "The saved drafts of this run could not be checked, so nothing is filed for the review."
+            }
+          ],
+          "message": "{{ sentence }}",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-refused-drafts-read",
+              "description": "Reached only if the run_refuse step before it does not fail the run: the same sentence as the closing message, then the end."
+            }
+          }
+        },
+        "drafts-read_bundle": {
+          "component_type": "ApiNode",
+          "id": "drafts-read_bundle",
+          "name": "Read the saved draft bundle",
+          "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+          "http_method": "POST",
+          "data": {
+            "tool": "objects_read",
+            "input": {
+              "objectId": "{{ bundleRef }}"
+            },
+            "agent_run_id": "{{ agent_run_id }}"
+          },
+          "inputs": [
+            {
+              "title": "bundleRef",
               "type": "string",
               "default": ""
             },
             {
-              "title": "draftBundleRef",
+              "title": "agent_run_id",
               "type": "string",
               "default": ""
+            }
+          ],
+          "outputs": [
+            {
+              "title": "objectId",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "type",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "data",
+              "default": null
+            }
+          ],
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "packageName": "@cinatra-ai/email-drafting-agent",
+              "description": "Reads the draft bundle the draft step saved through the host's objects_read: the objects port's own read, so only an object of this run or of a run it descends from is answered, under the port's size cap. A missing object or one outside the lineage fails the run with the port's sentence. The answer is the object's id, its type and its data; the type is checked by check_bundle, so a wrong type ends with this agent's own sentence. It writes nothing."
+            }
+          }
+        },
+        "drafts-check_bundle_wrap": {
+          "component_type": "PluginTemplateNode",
+          "id": "drafts-check_bundle_wrap",
+          "name": "Hand the saved bundle to its check",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "Hands the saved object's type and data and the run's approved list reference (confirmedRecipientsRef) to check_bundle as ONE JSON object, every backtick written as \\u0060. It reads nothing and calls nothing."
+            }
+          },
+          "inputs": [
+            {
+              "title": "type",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "data",
+              "default": null
             },
             {
               "title": "confirmedRecipientsRef",
@@ -2646,14 +3377,277 @@
           ],
           "outputs": [
             {
-              "title": "draftBundle",
-              "type": "object",
-              "default": {}
+              "title": "output",
+              "type": "string"
+            }
+          ],
+          "branches": [
+            "next"
+          ],
+          "input_mapping": {},
+          "output_mapping": {},
+          "template": "{\"type\": {{ type | tojson | replace('`', '\\\\u0060') }}, \"data\": {{ data | tojson | replace('`', '\\\\u0060') }}, \"confirmedRecipientsRef\": {{ confirmedRecipientsRef | tojson | replace('`', '\\\\u0060') }}}",
+          "component_plugin_name": "NodesPlugin",
+          "component_plugin_version": "26.1.0"
+        },
+        "drafts-check_bundle": {
+          "component_type": "PluginExtractNode",
+          "id": "drafts-check_bundle",
+          "name": "Check the saved draft bundle",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "Checks the saved bundle in this order and answers ok with the list reference without its white space (listRef), or the first refusal's sentence: the object is an email draft bundle with object data; the list the write-back edits (the first array among draftedEmails, sequence, followups, drafts and confirmedRecipients) is draftedEmails or drafts; the list holds a draft and at most 50 (the filing's limit); then, draft by draft, each is an object, its id is absent, null or non-empty text, its subject and body are text and its subject is not blank; last, the run names an approved recipient list."
+            }
+          },
+          "inputs": [
+            {
+              "title": "text",
+              "type": "string"
+            }
+          ],
+          "outputs": [
+            {
+              "title": "verdict",
+              "type": "string",
+              "default": ""
             },
+            {
+              "title": "sentence",
+              "type": "string",
+              "default": "The saved drafts of this run could not be checked, so nothing is filed for the review."
+            },
+            {
+              "title": "listRef",
+              "type": "string",
+              "default": ""
+            }
+          ],
+          "branches": [
+            "next"
+          ],
+          "input_mapping": {},
+          "output_mapping": {},
+          "output_values": {
+            "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def nonempty: type == \"string\" and (jstrim != \"\"); def trimmed: if nonempty then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def oneline: gsub(ws + \"+\"; \" \") | jstrim; def rowsof: . as $d | ([\"draftedEmails\", \"sequence\", \"followups\", \"drafts\", \"confirmedRecipients\"] | map(select(($d[.] | type) == \"array\")) | .[0]) as $k | {key: $k, rows: (if $k == null then [] else $d[$k] end)}; def draftproblem: . as [$r, $i] | ($i + 1 | tostring) as $p | if ($r | type) != \"object\" then \"Draft \\($p) of this run is not a draft, so the drafts review is not shown.\" elif $r.id != null and (($r.id | type) != \"string\" or $r.id == \"\") then \"Draft \\($p) of this run has an id that is empty or not text, so the drafts review is not shown.\" elif ($r.subject | type) != \"string\" or ($r.body | type) != \"string\" then \"Draft \\($p) of this run has a subject or a body that is not text, so the drafts review is not shown.\" elif ($r.subject | nonempty | not) then \"Draft \\($p) of this run has a blank subject, so the filing of its body is not possible. Give it a subject.\" else empty end; def result: if .type != \"@cinatra-ai/campaigns:email-draft-bundle\" or (.data | type) != \"object\" then {sentence: \"The saved draft bundle of this run is not an email draft bundle.\"} else (.data | rowsof) as $b | if $b.key != null and $b.key != \"draftedEmails\" and $b.key != \"drafts\" then {sentence: \"The saved draft bundle of this run keeps its drafts in a list the drafts review does not show.\"} elif ($b.rows | length) == 0 then {sentence: \"The saved draft bundle of this run holds no drafts to review.\"} elif ($b.rows | length) > 50 then {sentence: \"The saved draft bundle of this run holds \\($b.rows | length) drafts, more than the 50 that one run can file for review. Draft for at most 50 recipients.\"} else ([range($b.rows | length) as $i | [$b.rows[$i], $i] | draftproblem] | .[0]) as $s | if $s != null then {sentence: $s} elif (.confirmedRecipientsRef | nonempty | not) then {sentence: \"The run names no approved recipient list, so the drafts cannot be matched to the approved recipients.\"} else {verdict: \"ok\", listRef: (.confirmedRecipientsRef | jstrim)} end end end; result | if .verdict == \"ok\" then \"ok\" else \"refused\" end",
+            "sentence": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def nonempty: type == \"string\" and (jstrim != \"\"); def trimmed: if nonempty then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def oneline: gsub(ws + \"+\"; \" \") | jstrim; def rowsof: . as $d | ([\"draftedEmails\", \"sequence\", \"followups\", \"drafts\", \"confirmedRecipients\"] | map(select(($d[.] | type) == \"array\")) | .[0]) as $k | {key: $k, rows: (if $k == null then [] else $d[$k] end)}; def draftproblem: . as [$r, $i] | ($i + 1 | tostring) as $p | if ($r | type) != \"object\" then \"Draft \\($p) of this run is not a draft, so the drafts review is not shown.\" elif $r.id != null and (($r.id | type) != \"string\" or $r.id == \"\") then \"Draft \\($p) of this run has an id that is empty or not text, so the drafts review is not shown.\" elif ($r.subject | type) != \"string\" or ($r.body | type) != \"string\" then \"Draft \\($p) of this run has a subject or a body that is not text, so the drafts review is not shown.\" elif ($r.subject | nonempty | not) then \"Draft \\($p) of this run has a blank subject, so the filing of its body is not possible. Give it a subject.\" else empty end; def result: if .type != \"@cinatra-ai/campaigns:email-draft-bundle\" or (.data | type) != \"object\" then {sentence: \"The saved draft bundle of this run is not an email draft bundle.\"} else (.data | rowsof) as $b | if $b.key != null and $b.key != \"draftedEmails\" and $b.key != \"drafts\" then {sentence: \"The saved draft bundle of this run keeps its drafts in a list the drafts review does not show.\"} elif ($b.rows | length) == 0 then {sentence: \"The saved draft bundle of this run holds no drafts to review.\"} elif ($b.rows | length) > 50 then {sentence: \"The saved draft bundle of this run holds \\($b.rows | length) drafts, more than the 50 that one run can file for review. Draft for at most 50 recipients.\"} else ([range($b.rows | length) as $i | [$b.rows[$i], $i] | draftproblem] | .[0]) as $s | if $s != null then {sentence: $s} elif (.confirmedRecipientsRef | nonempty | not) then {sentence: \"The run names no approved recipient list, so the drafts cannot be matched to the approved recipients.\"} else {verdict: \"ok\", listRef: (.confirmedRecipientsRef | jstrim)} end end end; result | .sentence // \"\"",
+            "listRef": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def nonempty: type == \"string\" and (jstrim != \"\"); def trimmed: if nonempty then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def oneline: gsub(ws + \"+\"; \" \") | jstrim; def rowsof: . as $d | ([\"draftedEmails\", \"sequence\", \"followups\", \"drafts\", \"confirmedRecipients\"] | map(select(($d[.] | type) == \"array\")) | .[0]) as $k | {key: $k, rows: (if $k == null then [] else $d[$k] end)}; def draftproblem: . as [$r, $i] | ($i + 1 | tostring) as $p | if ($r | type) != \"object\" then \"Draft \\($p) of this run is not a draft, so the drafts review is not shown.\" elif $r.id != null and (($r.id | type) != \"string\" or $r.id == \"\") then \"Draft \\($p) of this run has an id that is empty or not text, so the drafts review is not shown.\" elif ($r.subject | type) != \"string\" or ($r.body | type) != \"string\" then \"Draft \\($p) of this run has a subject or a body that is not text, so the drafts review is not shown.\" elif ($r.subject | nonempty | not) then \"Draft \\($p) of this run has a blank subject, so the filing of its body is not possible. Give it a subject.\" else empty end; def result: if .type != \"@cinatra-ai/campaigns:email-draft-bundle\" or (.data | type) != \"object\" then {sentence: \"The saved draft bundle of this run is not an email draft bundle.\"} else (.data | rowsof) as $b | if $b.key != null and $b.key != \"draftedEmails\" and $b.key != \"drafts\" then {sentence: \"The saved draft bundle of this run keeps its drafts in a list the drafts review does not show.\"} elif ($b.rows | length) == 0 then {sentence: \"The saved draft bundle of this run holds no drafts to review.\"} elif ($b.rows | length) > 50 then {sentence: \"The saved draft bundle of this run holds \\($b.rows | length) drafts, more than the 50 that one run can file for review. Draft for at most 50 recipients.\"} else ([range($b.rows | length) as $i | [$b.rows[$i], $i] | draftproblem] | .[0]) as $s | if $s != null then {sentence: $s} elif (.confirmedRecipientsRef | nonempty | not) then {sentence: \"The run names no approved recipient list, so the drafts cannot be matched to the approved recipients.\"} else {verdict: \"ok\", listRef: (.confirmedRecipientsRef | jstrim)} end end end; result | .listRef // \"\""
+          },
+          "llm_config": null,
+          "retry": false,
+          "component_plugin_name": "NodesPlugin",
+          "component_plugin_version": "26.1.0"
+        },
+        "drafts-check_bundle_branch": {
+          "component_type": "BranchingNode",
+          "id": "drafts-check_bundle_branch",
+          "name": "Read the approved list only for a bundle that holds",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "ok goes on to read_list; every other verdict goes to check_bundle_refuse, which fails the run with the check's sentence. Nothing is filed."
+            }
+          },
+          "inputs": [
+            {
+              "title": "verdict",
+              "type": "string"
+            }
+          ],
+          "outputs": [],
+          "branches": [
+            "default",
+            "ok"
+          ],
+          "mapping": {
+            "ok": "ok"
+          }
+        },
+        "drafts-check_bundle_refuse": {
+          "component_type": "ApiNode",
+          "id": "drafts-check_bundle_refuse",
+          "name": "Fail the run with the sentence of check_bundle",
+          "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+          "http_method": "POST",
+          "data": {
+            "tool": "run_refuse",
+            "input": {
+              "sentence": "{{ sentence }}"
+            },
+            "agent_run_id": "{{ agent_run_id }}"
+          },
+          "inputs": [
+            {
+              "title": "sentence",
+              "type": "string",
+              "default": "The saved drafts of this run could not be checked, so nothing is filed for the review."
+            },
+            {
+              "title": "agent_run_id",
+              "type": "string",
+              "default": ""
+            }
+          ],
+          "outputs": [
             {
               "title": "ok",
               "type": "boolean",
               "default": false
+            }
+          ],
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "packageName": "@cinatra-ai/email-drafting-agent",
+              "description": "Calls the application's run_refuse with the sentence of check_bundle. The application answers run_refuse as it answers a tool module's refusal, so this step fails and the run ends as failed with that sentence, before anything is filed. It reads and writes nothing."
+            }
+          }
+        },
+        "drafts-check_bundle_refused": {
+          "component_type": "OutputMessageNode",
+          "id": "drafts-check_bundle_refused",
+          "name": "Nothing is filed",
+          "inputs": [
+            {
+              "title": "sentence",
+              "type": "string",
+              "default": "The saved drafts of this run could not be checked, so nothing is filed for the review."
+            }
+          ],
+          "message": "{{ sentence }}",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-refused-drafts-read",
+              "description": "Reached only if the run_refuse step before it does not fail the run: the same sentence as the closing message, then the end."
+            }
+          }
+        },
+        "drafts-read_list": {
+          "component_type": "ApiNode",
+          "id": "drafts-read_list",
+          "name": "Read the approved recipient list",
+          "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+          "http_method": "POST",
+          "data": {
+            "tool": "objects_read",
+            "input": {
+              "objectId": "{{ listRef }}"
+            },
+            "agent_run_id": "{{ agent_run_id }}"
+          },
+          "inputs": [
+            {
+              "title": "listRef",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "agent_run_id",
+              "type": "string",
+              "default": ""
+            }
+          ],
+          "outputs": [
+            {
+              "title": "objectId",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "type",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "data",
+              "default": null
+            }
+          ],
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "packageName": "@cinatra-ai/email-drafting-agent",
+              "description": "Reads the run's approved recipient list (the confirmedRecipientsRef the draft step reads too) through the host's objects_read, under the same rules as read_bundle. Its type is checked by read_drafts. It writes nothing."
+            }
+          }
+        },
+        "drafts-read_drafts_wrap": {
+          "component_type": "PluginTemplateNode",
+          "id": "drafts-read_drafts_wrap",
+          "name": "Hand the drafts and the approved list to the binding",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "Hands the saved bundle's data and the approved list's type and data to read_drafts as ONE JSON object, every backtick written as \\u0060. It reads nothing and calls nothing."
+            }
+          },
+          "inputs": [
+            {
+              "title": "bundle",
+              "default": null
+            },
+            {
+              "title": "listType",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "listData",
+              "default": null
+            }
+          ],
+          "outputs": [
+            {
+              "title": "output",
+              "type": "string"
+            }
+          ],
+          "branches": [
+            "next"
+          ],
+          "input_mapping": {},
+          "output_mapping": {},
+          "template": "{\"bundle\": {{ bundle | tojson | replace('`', '\\\\u0060') }}, \"list\": {\"type\": {{ listType | tojson | replace('`', '\\\\u0060') }}, \"data\": {{ listData | tojson | replace('`', '\\\\u0060') }}}}",
+          "component_plugin_name": "NodesPlugin",
+          "component_plugin_version": "26.1.0"
+        },
+        "drafts-read_drafts": {
+          "component_type": "PluginExtractNode",
+          "id": "drafts-read_drafts",
+          "name": "Bind each draft to exactly one approved recipient",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "The agent hands on the drafts this run saved, so the bodies filed for the review and handed on are the drafts the send acts on. It binds each draft to exactly one recipient of the run's approved recipient list, by its contact (contactId, else recipientId, without white space around it), and hands on each draft's recipient (name, email, company) as the approved list names it, in draft order; each draft carries the approved contact as recipientId and contactId, which the filing stores on its body. It refuses, in this order: a list that is not a recipient list; an approved row without a contact, or with a contact over 512 characters or holding a line break or an invisible character; then draft by draft a draft naming two contacts or none, a contact not on the list, two drafts for one recipient, a recipient email (letter case of A-Z and white space around it aside) or a name (white space aside) that is not the approved one; an approved recipient without a draft; two drafts under one review key, the key __proto__, two drafts with one recipient email, and two drafts with the same body. A refusal names a recipient only by its approved record. The answer is draftBundle.draftedEmails, recipients and ok, or the sentence the run fails with."
+            }
+          },
+          "inputs": [
+            {
+              "title": "text",
+              "type": "string"
+            }
+          ],
+          "outputs": [
+            {
+              "title": "verdict",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "sentence",
+              "type": "string",
+              "default": "The saved drafts of this run could not be checked, so nothing is filed for the review."
+            },
+            {
+              "title": "draftBundle",
+              "type": "object",
+              "default": {}
             },
             {
               "title": "recipients",
@@ -2677,11 +3671,105 @@
               }
             }
           ],
+          "branches": [
+            "next"
+          ],
+          "input_mapping": {},
+          "output_mapping": {},
+          "output_values": {
+            "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def nonempty: type == \"string\" and (jstrim != \"\"); def trimmed: if nonempty then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def oneline: gsub(ws + \"+\"; \" \") | jstrim; def rowsof: . as $d | ([\"draftedEmails\", \"sequence\", \"followups\", \"drafts\", \"confirmedRecipients\"] | map(select(($d[.] | type) == \"array\")) | .[0]) as $k | {key: $k, rows: (if $k == null then [] else $d[$k] end)}; def u16len: [explode[] | if . > 65535 then 2 else 1 end] | add // 0; def u16take($n): reduce explode[] as $c ({o: [], u: 0}; if .u >= $n then . else (if $c > 65535 then 2 else 1 end) as $w | if .u + $w <= $n then .o += [$c] | .u += $w else .o += [65533] | .u = $n end end) | .o | implode; def short: oneline | if u16len > 60 then u16take(57) + \"...\" else . end; def approvedlabel: (if .name != \"\" then .name elif .email != \"\" then .email else .contact end) | short; def approved: .list as $l | \"The approved recipient list of this run is not a recipient list.\" as $nl | if ($l | type) != \"object\" or $l.type != \"@cinatra-ai/campaigns:recipients\" or ($l.data | type) != \"object\" then {sentence: $nl} else ([\"confirmedRecipients\", \"recipients\"] | map(select(($l.data[.] | type) == \"array\")) | .[0]) as $k | if $k == null then {sentence: $nl} else $l.data[$k] as $rows | ([range($rows | length) as $i | $rows[$i] as $r | ($i + 1 | tostring) as $p | (if ($r | type) == \"object\" then ($r.contactId | trimmed) else null end) as $c | if $c == null then \"Approved recipient \\($p) of this run names no contact, so no draft can be bound to it.\" elif ($c | u16len) > 512 or ($c | test(\"[\\\\p{C}\\\\p{Zl}\\\\p{Zp}]\")) then \"Approved recipient \\($p) of this run has a contact id that cannot be stored on its email body (at most 512 characters, with no line break or invisible character), so no draft can be bound to it.\" else empty end] | .[0]) as $s | if $s != null then {sentence: $s} else {list: (reduce $rows[] as $r ([]; ($r.contactId | jstrim) as $c | if any(.[]; .contact == $c) then . else . + [{contact: $c, name: ((($r.name | textor) as $n | if $n != \"\" then $n else ([$r.firstName, $r.lastName] | map(textor) | join(\" \")) end) | oneline), email: (($r.email | textor) as $e | if $e != \"\" then $e else ($r.recipientEmail | textor) end), company: (($r.accountName | textor) as $a | if $a != \"\" then $a else (($r.company | textor) as $o | if $o != \"\" then $o else ($r.companyName | textor) end) end)}] end))} end end end; def project: . as $r | reduce (\"id\", \"recipientId\", \"recipientName\", \"recipientEmail\", \"recipientCompany\", \"subject\", \"body\", \"status\") as $f ({}; if ($r[$f] | type) == \"string\" then . + {($f): $r[$f]} else . end) | if ($r.followUpDay | type) == \"number\" and ($r.followUpDay | isinfinite | not) and ($r.followUpDay | isnan | not) then . + {followUpDay: $r.followUpDay} else . end; def dcontact: {c: (.contactId | trimmed), r: (.recipientId | trimmed)} | {contact: (if .c != null then .c else .r end), conflict: (.c != null and .r != null and .c != .r)}; def dkey: if has(\"id\") then .id else .recipientId end; def result: approved as $A | if $A.sentence != null then {sentence: $A.sentence} else $A.list as $ap | (.bundle | rowsof | .rows) as $rows | ($rows | map(dcontact)) as $dc | ($rows | length) as $n | ([range($n) as $i | $dc[$i] as $x | ($i + 1 | tostring) as $p | if $x.conflict then \"Draft \\($p) of this run names two different contacts, so it cannot be matched to one approved recipient.\" elif $x.contact == null then \"Draft \\($p) of this run names no recipient: it has no contact (contactId or recipientId) to match the approved recipient list.\" else ([$ap[] | select(.contact == $x.contact)] | .[0]) as $a | if $a == null then \"Draft \\($p) of this run is for a contact that is not on the approved recipient list.\" else ([range($i) as $j | select($dc[$j].contact == $x.contact) | $j] | .[0]) as $j | if $j != null then \"Drafts \\($j + 1) and \\($p) of this run are both for \\($a | approvedlabel): write one draft per approved recipient.\" else ($rows[$i] | project) as $d | if ($d | has(\"recipientEmail\")) and (($d.recipientEmail | jstrim | ascii_downcase) != ($a.email | jstrim | ascii_downcase)) then \"Draft \\($p) of this run, for \\($a | approvedlabel), has a recipient email that is not the approved recipient's.\" elif ($d | has(\"recipientName\")) and (($d.recipientName | oneline) != ($a.name | oneline)) then \"Draft \\($p) of this run, for \\($a | approvedlabel), has a recipient name that is not the approved recipient's.\" else empty end end end end] | .[0]) as $s1 | if $s1 != null then {sentence: $s1} else ([$ap[] | . as $a | select(any($dc[]; .contact == $a.contact) | not)] | .[0]) as $miss | if $miss != null then {sentence: \"The approved recipient \\($miss | approvedlabel) has no draft in this run: write one draft per approved recipient.\"} else [range($n) as $i | ([$ap[] | select(.contact == $dc[$i].contact)] | .[0]) as $a | {a: $a, d: ($rows[$i] | project | reduce ([\"recipientName\", $a.name], [\"recipientEmail\", $a.email], [\"recipientCompany\", $a.company]) as [$f, $v] (.; if $v != \"\" or has($f) then .[$f] = $v else . end) | .recipientId = $a.contact | .contactId = $a.contact)}] as $bound | ([range($n) as $i | $bound[$i].d as $d | ($i + 1 | tostring) as $p | ($d | dkey) as $key | if $key == \"__proto__\" then \"Draft \\($p) of this run has the id __proto__, which the drafts review cannot show.\" else ([range($i) as $j | select(($bound[$j].d | dkey) == $key) | $j] | .[0]) as $k | if $k != null then \"Drafts \\($k + 1) and \\($p) of this run have one id in the drafts review, so it is not shown.\" else (if ($d.recipientEmail // \"\") != \"\" then ([range($i) as $j | select($bound[$j].d.recipientEmail == $d.recipientEmail) | $j] | .[0]) else null end) as $e | if $e != null then \"Drafts \\($e + 1) and \\($p) of this run name one recipient email, so the drafts review is not shown.\" else ([range($i) as $j | select($bound[$j].d.body == $d.body) | $j] | .[0]) as $o | if $o != null then \"Drafts \\($o + 1) and \\($p) of this run have the same body, so the filing would make them one email body: \\($bound[$o].a | approvedlabel) and \\($bound[$i].a | approvedlabel). Change the body of one of them.\" else empty end end end end] | .[0]) as $s2 | if $s2 != null then {sentence: $s2} else {verdict: \"ok\", draftBundle: {draftedEmails: ($bound | map(.d))}, recipients: ($bound | map(.a | {name, email, company}))} end end end end; result | if .verdict == \"ok\" then \"ok\" else \"refused\" end",
+            "sentence": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def nonempty: type == \"string\" and (jstrim != \"\"); def trimmed: if nonempty then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def oneline: gsub(ws + \"+\"; \" \") | jstrim; def rowsof: . as $d | ([\"draftedEmails\", \"sequence\", \"followups\", \"drafts\", \"confirmedRecipients\"] | map(select(($d[.] | type) == \"array\")) | .[0]) as $k | {key: $k, rows: (if $k == null then [] else $d[$k] end)}; def u16len: [explode[] | if . > 65535 then 2 else 1 end] | add // 0; def u16take($n): reduce explode[] as $c ({o: [], u: 0}; if .u >= $n then . else (if $c > 65535 then 2 else 1 end) as $w | if .u + $w <= $n then .o += [$c] | .u += $w else .o += [65533] | .u = $n end end) | .o | implode; def short: oneline | if u16len > 60 then u16take(57) + \"...\" else . end; def approvedlabel: (if .name != \"\" then .name elif .email != \"\" then .email else .contact end) | short; def approved: .list as $l | \"The approved recipient list of this run is not a recipient list.\" as $nl | if ($l | type) != \"object\" or $l.type != \"@cinatra-ai/campaigns:recipients\" or ($l.data | type) != \"object\" then {sentence: $nl} else ([\"confirmedRecipients\", \"recipients\"] | map(select(($l.data[.] | type) == \"array\")) | .[0]) as $k | if $k == null then {sentence: $nl} else $l.data[$k] as $rows | ([range($rows | length) as $i | $rows[$i] as $r | ($i + 1 | tostring) as $p | (if ($r | type) == \"object\" then ($r.contactId | trimmed) else null end) as $c | if $c == null then \"Approved recipient \\($p) of this run names no contact, so no draft can be bound to it.\" elif ($c | u16len) > 512 or ($c | test(\"[\\\\p{C}\\\\p{Zl}\\\\p{Zp}]\")) then \"Approved recipient \\($p) of this run has a contact id that cannot be stored on its email body (at most 512 characters, with no line break or invisible character), so no draft can be bound to it.\" else empty end] | .[0]) as $s | if $s != null then {sentence: $s} else {list: (reduce $rows[] as $r ([]; ($r.contactId | jstrim) as $c | if any(.[]; .contact == $c) then . else . + [{contact: $c, name: ((($r.name | textor) as $n | if $n != \"\" then $n else ([$r.firstName, $r.lastName] | map(textor) | join(\" \")) end) | oneline), email: (($r.email | textor) as $e | if $e != \"\" then $e else ($r.recipientEmail | textor) end), company: (($r.accountName | textor) as $a | if $a != \"\" then $a else (($r.company | textor) as $o | if $o != \"\" then $o else ($r.companyName | textor) end) end)}] end))} end end end; def project: . as $r | reduce (\"id\", \"recipientId\", \"recipientName\", \"recipientEmail\", \"recipientCompany\", \"subject\", \"body\", \"status\") as $f ({}; if ($r[$f] | type) == \"string\" then . + {($f): $r[$f]} else . end) | if ($r.followUpDay | type) == \"number\" and ($r.followUpDay | isinfinite | not) and ($r.followUpDay | isnan | not) then . + {followUpDay: $r.followUpDay} else . end; def dcontact: {c: (.contactId | trimmed), r: (.recipientId | trimmed)} | {contact: (if .c != null then .c else .r end), conflict: (.c != null and .r != null and .c != .r)}; def dkey: if has(\"id\") then .id else .recipientId end; def result: approved as $A | if $A.sentence != null then {sentence: $A.sentence} else $A.list as $ap | (.bundle | rowsof | .rows) as $rows | ($rows | map(dcontact)) as $dc | ($rows | length) as $n | ([range($n) as $i | $dc[$i] as $x | ($i + 1 | tostring) as $p | if $x.conflict then \"Draft \\($p) of this run names two different contacts, so it cannot be matched to one approved recipient.\" elif $x.contact == null then \"Draft \\($p) of this run names no recipient: it has no contact (contactId or recipientId) to match the approved recipient list.\" else ([$ap[] | select(.contact == $x.contact)] | .[0]) as $a | if $a == null then \"Draft \\($p) of this run is for a contact that is not on the approved recipient list.\" else ([range($i) as $j | select($dc[$j].contact == $x.contact) | $j] | .[0]) as $j | if $j != null then \"Drafts \\($j + 1) and \\($p) of this run are both for \\($a | approvedlabel): write one draft per approved recipient.\" else ($rows[$i] | project) as $d | if ($d | has(\"recipientEmail\")) and (($d.recipientEmail | jstrim | ascii_downcase) != ($a.email | jstrim | ascii_downcase)) then \"Draft \\($p) of this run, for \\($a | approvedlabel), has a recipient email that is not the approved recipient's.\" elif ($d | has(\"recipientName\")) and (($d.recipientName | oneline) != ($a.name | oneline)) then \"Draft \\($p) of this run, for \\($a | approvedlabel), has a recipient name that is not the approved recipient's.\" else empty end end end end] | .[0]) as $s1 | if $s1 != null then {sentence: $s1} else ([$ap[] | . as $a | select(any($dc[]; .contact == $a.contact) | not)] | .[0]) as $miss | if $miss != null then {sentence: \"The approved recipient \\($miss | approvedlabel) has no draft in this run: write one draft per approved recipient.\"} else [range($n) as $i | ([$ap[] | select(.contact == $dc[$i].contact)] | .[0]) as $a | {a: $a, d: ($rows[$i] | project | reduce ([\"recipientName\", $a.name], [\"recipientEmail\", $a.email], [\"recipientCompany\", $a.company]) as [$f, $v] (.; if $v != \"\" or has($f) then .[$f] = $v else . end) | .recipientId = $a.contact | .contactId = $a.contact)}] as $bound | ([range($n) as $i | $bound[$i].d as $d | ($i + 1 | tostring) as $p | ($d | dkey) as $key | if $key == \"__proto__\" then \"Draft \\($p) of this run has the id __proto__, which the drafts review cannot show.\" else ([range($i) as $j | select(($bound[$j].d | dkey) == $key) | $j] | .[0]) as $k | if $k != null then \"Drafts \\($k + 1) and \\($p) of this run have one id in the drafts review, so it is not shown.\" else (if ($d.recipientEmail // \"\") != \"\" then ([range($i) as $j | select($bound[$j].d.recipientEmail == $d.recipientEmail) | $j] | .[0]) else null end) as $e | if $e != null then \"Drafts \\($e + 1) and \\($p) of this run name one recipient email, so the drafts review is not shown.\" else ([range($i) as $j | select($bound[$j].d.body == $d.body) | $j] | .[0]) as $o | if $o != null then \"Drafts \\($o + 1) and \\($p) of this run have the same body, so the filing would make them one email body: \\($bound[$o].a | approvedlabel) and \\($bound[$i].a | approvedlabel). Change the body of one of them.\" else empty end end end end] | .[0]) as $s2 | if $s2 != null then {sentence: $s2} else {verdict: \"ok\", draftBundle: {draftedEmails: ($bound | map(.d))}, recipients: ($bound | map(.a | {name, email, company}))} end end end end; result | .sentence // \"\"",
+            "draftBundle": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def nonempty: type == \"string\" and (jstrim != \"\"); def trimmed: if nonempty then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def oneline: gsub(ws + \"+\"; \" \") | jstrim; def rowsof: . as $d | ([\"draftedEmails\", \"sequence\", \"followups\", \"drafts\", \"confirmedRecipients\"] | map(select(($d[.] | type) == \"array\")) | .[0]) as $k | {key: $k, rows: (if $k == null then [] else $d[$k] end)}; def u16len: [explode[] | if . > 65535 then 2 else 1 end] | add // 0; def u16take($n): reduce explode[] as $c ({o: [], u: 0}; if .u >= $n then . else (if $c > 65535 then 2 else 1 end) as $w | if .u + $w <= $n then .o += [$c] | .u += $w else .o += [65533] | .u = $n end end) | .o | implode; def short: oneline | if u16len > 60 then u16take(57) + \"...\" else . end; def approvedlabel: (if .name != \"\" then .name elif .email != \"\" then .email else .contact end) | short; def approved: .list as $l | \"The approved recipient list of this run is not a recipient list.\" as $nl | if ($l | type) != \"object\" or $l.type != \"@cinatra-ai/campaigns:recipients\" or ($l.data | type) != \"object\" then {sentence: $nl} else ([\"confirmedRecipients\", \"recipients\"] | map(select(($l.data[.] | type) == \"array\")) | .[0]) as $k | if $k == null then {sentence: $nl} else $l.data[$k] as $rows | ([range($rows | length) as $i | $rows[$i] as $r | ($i + 1 | tostring) as $p | (if ($r | type) == \"object\" then ($r.contactId | trimmed) else null end) as $c | if $c == null then \"Approved recipient \\($p) of this run names no contact, so no draft can be bound to it.\" elif ($c | u16len) > 512 or ($c | test(\"[\\\\p{C}\\\\p{Zl}\\\\p{Zp}]\")) then \"Approved recipient \\($p) of this run has a contact id that cannot be stored on its email body (at most 512 characters, with no line break or invisible character), so no draft can be bound to it.\" else empty end] | .[0]) as $s | if $s != null then {sentence: $s} else {list: (reduce $rows[] as $r ([]; ($r.contactId | jstrim) as $c | if any(.[]; .contact == $c) then . else . + [{contact: $c, name: ((($r.name | textor) as $n | if $n != \"\" then $n else ([$r.firstName, $r.lastName] | map(textor) | join(\" \")) end) | oneline), email: (($r.email | textor) as $e | if $e != \"\" then $e else ($r.recipientEmail | textor) end), company: (($r.accountName | textor) as $a | if $a != \"\" then $a else (($r.company | textor) as $o | if $o != \"\" then $o else ($r.companyName | textor) end) end)}] end))} end end end; def project: . as $r | reduce (\"id\", \"recipientId\", \"recipientName\", \"recipientEmail\", \"recipientCompany\", \"subject\", \"body\", \"status\") as $f ({}; if ($r[$f] | type) == \"string\" then . + {($f): $r[$f]} else . end) | if ($r.followUpDay | type) == \"number\" and ($r.followUpDay | isinfinite | not) and ($r.followUpDay | isnan | not) then . + {followUpDay: $r.followUpDay} else . end; def dcontact: {c: (.contactId | trimmed), r: (.recipientId | trimmed)} | {contact: (if .c != null then .c else .r end), conflict: (.c != null and .r != null and .c != .r)}; def dkey: if has(\"id\") then .id else .recipientId end; def result: approved as $A | if $A.sentence != null then {sentence: $A.sentence} else $A.list as $ap | (.bundle | rowsof | .rows) as $rows | ($rows | map(dcontact)) as $dc | ($rows | length) as $n | ([range($n) as $i | $dc[$i] as $x | ($i + 1 | tostring) as $p | if $x.conflict then \"Draft \\($p) of this run names two different contacts, so it cannot be matched to one approved recipient.\" elif $x.contact == null then \"Draft \\($p) of this run names no recipient: it has no contact (contactId or recipientId) to match the approved recipient list.\" else ([$ap[] | select(.contact == $x.contact)] | .[0]) as $a | if $a == null then \"Draft \\($p) of this run is for a contact that is not on the approved recipient list.\" else ([range($i) as $j | select($dc[$j].contact == $x.contact) | $j] | .[0]) as $j | if $j != null then \"Drafts \\($j + 1) and \\($p) of this run are both for \\($a | approvedlabel): write one draft per approved recipient.\" else ($rows[$i] | project) as $d | if ($d | has(\"recipientEmail\")) and (($d.recipientEmail | jstrim | ascii_downcase) != ($a.email | jstrim | ascii_downcase)) then \"Draft \\($p) of this run, for \\($a | approvedlabel), has a recipient email that is not the approved recipient's.\" elif ($d | has(\"recipientName\")) and (($d.recipientName | oneline) != ($a.name | oneline)) then \"Draft \\($p) of this run, for \\($a | approvedlabel), has a recipient name that is not the approved recipient's.\" else empty end end end end] | .[0]) as $s1 | if $s1 != null then {sentence: $s1} else ([$ap[] | . as $a | select(any($dc[]; .contact == $a.contact) | not)] | .[0]) as $miss | if $miss != null then {sentence: \"The approved recipient \\($miss | approvedlabel) has no draft in this run: write one draft per approved recipient.\"} else [range($n) as $i | ([$ap[] | select(.contact == $dc[$i].contact)] | .[0]) as $a | {a: $a, d: ($rows[$i] | project | reduce ([\"recipientName\", $a.name], [\"recipientEmail\", $a.email], [\"recipientCompany\", $a.company]) as [$f, $v] (.; if $v != \"\" or has($f) then .[$f] = $v else . end) | .recipientId = $a.contact | .contactId = $a.contact)}] as $bound | ([range($n) as $i | $bound[$i].d as $d | ($i + 1 | tostring) as $p | ($d | dkey) as $key | if $key == \"__proto__\" then \"Draft \\($p) of this run has the id __proto__, which the drafts review cannot show.\" else ([range($i) as $j | select(($bound[$j].d | dkey) == $key) | $j] | .[0]) as $k | if $k != null then \"Drafts \\($k + 1) and \\($p) of this run have one id in the drafts review, so it is not shown.\" else (if ($d.recipientEmail // \"\") != \"\" then ([range($i) as $j | select($bound[$j].d.recipientEmail == $d.recipientEmail) | $j] | .[0]) else null end) as $e | if $e != null then \"Drafts \\($e + 1) and \\($p) of this run name one recipient email, so the drafts review is not shown.\" else ([range($i) as $j | select($bound[$j].d.body == $d.body) | $j] | .[0]) as $o | if $o != null then \"Drafts \\($o + 1) and \\($p) of this run have the same body, so the filing would make them one email body: \\($bound[$o].a | approvedlabel) and \\($bound[$i].a | approvedlabel). Change the body of one of them.\" else empty end end end end] | .[0]) as $s2 | if $s2 != null then {sentence: $s2} else {verdict: \"ok\", draftBundle: {draftedEmails: ($bound | map(.d))}, recipients: ($bound | map(.a | {name, email, company}))} end end end end; result | .draftBundle",
+            "recipients": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def nonempty: type == \"string\" and (jstrim != \"\"); def trimmed: if nonempty then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def oneline: gsub(ws + \"+\"; \" \") | jstrim; def rowsof: . as $d | ([\"draftedEmails\", \"sequence\", \"followups\", \"drafts\", \"confirmedRecipients\"] | map(select(($d[.] | type) == \"array\")) | .[0]) as $k | {key: $k, rows: (if $k == null then [] else $d[$k] end)}; def u16len: [explode[] | if . > 65535 then 2 else 1 end] | add // 0; def u16take($n): reduce explode[] as $c ({o: [], u: 0}; if .u >= $n then . else (if $c > 65535 then 2 else 1 end) as $w | if .u + $w <= $n then .o += [$c] | .u += $w else .o += [65533] | .u = $n end end) | .o | implode; def short: oneline | if u16len > 60 then u16take(57) + \"...\" else . end; def approvedlabel: (if .name != \"\" then .name elif .email != \"\" then .email else .contact end) | short; def approved: .list as $l | \"The approved recipient list of this run is not a recipient list.\" as $nl | if ($l | type) != \"object\" or $l.type != \"@cinatra-ai/campaigns:recipients\" or ($l.data | type) != \"object\" then {sentence: $nl} else ([\"confirmedRecipients\", \"recipients\"] | map(select(($l.data[.] | type) == \"array\")) | .[0]) as $k | if $k == null then {sentence: $nl} else $l.data[$k] as $rows | ([range($rows | length) as $i | $rows[$i] as $r | ($i + 1 | tostring) as $p | (if ($r | type) == \"object\" then ($r.contactId | trimmed) else null end) as $c | if $c == null then \"Approved recipient \\($p) of this run names no contact, so no draft can be bound to it.\" elif ($c | u16len) > 512 or ($c | test(\"[\\\\p{C}\\\\p{Zl}\\\\p{Zp}]\")) then \"Approved recipient \\($p) of this run has a contact id that cannot be stored on its email body (at most 512 characters, with no line break or invisible character), so no draft can be bound to it.\" else empty end] | .[0]) as $s | if $s != null then {sentence: $s} else {list: (reduce $rows[] as $r ([]; ($r.contactId | jstrim) as $c | if any(.[]; .contact == $c) then . else . + [{contact: $c, name: ((($r.name | textor) as $n | if $n != \"\" then $n else ([$r.firstName, $r.lastName] | map(textor) | join(\" \")) end) | oneline), email: (($r.email | textor) as $e | if $e != \"\" then $e else ($r.recipientEmail | textor) end), company: (($r.accountName | textor) as $a | if $a != \"\" then $a else (($r.company | textor) as $o | if $o != \"\" then $o else ($r.companyName | textor) end) end)}] end))} end end end; def project: . as $r | reduce (\"id\", \"recipientId\", \"recipientName\", \"recipientEmail\", \"recipientCompany\", \"subject\", \"body\", \"status\") as $f ({}; if ($r[$f] | type) == \"string\" then . + {($f): $r[$f]} else . end) | if ($r.followUpDay | type) == \"number\" and ($r.followUpDay | isinfinite | not) and ($r.followUpDay | isnan | not) then . + {followUpDay: $r.followUpDay} else . end; def dcontact: {c: (.contactId | trimmed), r: (.recipientId | trimmed)} | {contact: (if .c != null then .c else .r end), conflict: (.c != null and .r != null and .c != .r)}; def dkey: if has(\"id\") then .id else .recipientId end; def result: approved as $A | if $A.sentence != null then {sentence: $A.sentence} else $A.list as $ap | (.bundle | rowsof | .rows) as $rows | ($rows | map(dcontact)) as $dc | ($rows | length) as $n | ([range($n) as $i | $dc[$i] as $x | ($i + 1 | tostring) as $p | if $x.conflict then \"Draft \\($p) of this run names two different contacts, so it cannot be matched to one approved recipient.\" elif $x.contact == null then \"Draft \\($p) of this run names no recipient: it has no contact (contactId or recipientId) to match the approved recipient list.\" else ([$ap[] | select(.contact == $x.contact)] | .[0]) as $a | if $a == null then \"Draft \\($p) of this run is for a contact that is not on the approved recipient list.\" else ([range($i) as $j | select($dc[$j].contact == $x.contact) | $j] | .[0]) as $j | if $j != null then \"Drafts \\($j + 1) and \\($p) of this run are both for \\($a | approvedlabel): write one draft per approved recipient.\" else ($rows[$i] | project) as $d | if ($d | has(\"recipientEmail\")) and (($d.recipientEmail | jstrim | ascii_downcase) != ($a.email | jstrim | ascii_downcase)) then \"Draft \\($p) of this run, for \\($a | approvedlabel), has a recipient email that is not the approved recipient's.\" elif ($d | has(\"recipientName\")) and (($d.recipientName | oneline) != ($a.name | oneline)) then \"Draft \\($p) of this run, for \\($a | approvedlabel), has a recipient name that is not the approved recipient's.\" else empty end end end end] | .[0]) as $s1 | if $s1 != null then {sentence: $s1} else ([$ap[] | . as $a | select(any($dc[]; .contact == $a.contact) | not)] | .[0]) as $miss | if $miss != null then {sentence: \"The approved recipient \\($miss | approvedlabel) has no draft in this run: write one draft per approved recipient.\"} else [range($n) as $i | ([$ap[] | select(.contact == $dc[$i].contact)] | .[0]) as $a | {a: $a, d: ($rows[$i] | project | reduce ([\"recipientName\", $a.name], [\"recipientEmail\", $a.email], [\"recipientCompany\", $a.company]) as [$f, $v] (.; if $v != \"\" or has($f) then .[$f] = $v else . end) | .recipientId = $a.contact | .contactId = $a.contact)}] as $bound | ([range($n) as $i | $bound[$i].d as $d | ($i + 1 | tostring) as $p | ($d | dkey) as $key | if $key == \"__proto__\" then \"Draft \\($p) of this run has the id __proto__, which the drafts review cannot show.\" else ([range($i) as $j | select(($bound[$j].d | dkey) == $key) | $j] | .[0]) as $k | if $k != null then \"Drafts \\($k + 1) and \\($p) of this run have one id in the drafts review, so it is not shown.\" else (if ($d.recipientEmail // \"\") != \"\" then ([range($i) as $j | select($bound[$j].d.recipientEmail == $d.recipientEmail) | $j] | .[0]) else null end) as $e | if $e != null then \"Drafts \\($e + 1) and \\($p) of this run name one recipient email, so the drafts review is not shown.\" else ([range($i) as $j | select($bound[$j].d.body == $d.body) | $j] | .[0]) as $o | if $o != null then \"Drafts \\($o + 1) and \\($p) of this run have the same body, so the filing would make them one email body: \\($bound[$o].a | approvedlabel) and \\($bound[$i].a | approvedlabel). Change the body of one of them.\" else empty end end end end] | .[0]) as $s2 | if $s2 != null then {sentence: $s2} else {verdict: \"ok\", draftBundle: {draftedEmails: ($bound | map(.d))}, recipients: ($bound | map(.a | {name, email, company}))} end end end end; result | .recipients"
+          },
+          "llm_config": null,
+          "retry": false,
+          "component_plugin_name": "NodesPlugin",
+          "component_plugin_version": "26.1.0"
+        },
+        "drafts-read_drafts_branch": {
+          "component_type": "BranchingNode",
+          "id": "drafts-read_drafts_branch",
+          "name": "File the drafts only when every draft is bound",
           "metadata": {
             "cinatra": {
               "riskClass": "read_only",
               "requiresApproval": false,
-              "description": "The agent reads the drafts this run saved, so the bodies filed for the review and handed on are the drafts the send acts on. It binds each draft to exactly one recipient of the run's approved recipient list and hands on each draft's recipient (name, email, company) as the approved list names it, in draft order. Each draft also carries the approved contact as its contactId, which the filing stores on its body. A saved bundle that is missing or holds no drafts, a draft for a contact that is not approved or with an address or name that is not the approved one, two drafts for one recipient, and an approved recipient without a draft end the run with the reason before anything is filed."
+              "description": "ok goes on to file_drafts; every other verdict goes to read_drafts_refuse, which fails the run with the binding's sentence. Nothing is filed."
+            }
+          },
+          "inputs": [
+            {
+              "title": "verdict",
+              "type": "string"
+            }
+          ],
+          "outputs": [],
+          "branches": [
+            "default",
+            "ok"
+          ],
+          "mapping": {
+            "ok": "ok"
+          }
+        },
+        "drafts-read_drafts_refuse": {
+          "component_type": "ApiNode",
+          "id": "drafts-read_drafts_refuse",
+          "name": "Fail the run with the sentence of read_drafts",
+          "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+          "http_method": "POST",
+          "data": {
+            "tool": "run_refuse",
+            "input": {
+              "sentence": "{{ sentence }}"
+            },
+            "agent_run_id": "{{ agent_run_id }}"
+          },
+          "inputs": [
+            {
+              "title": "sentence",
+              "type": "string",
+              "default": "The saved drafts of this run could not be checked, so nothing is filed for the review."
+            },
+            {
+              "title": "agent_run_id",
+              "type": "string",
+              "default": ""
+            }
+          ],
+          "outputs": [
+            {
+              "title": "ok",
+              "type": "boolean",
+              "default": false
+            }
+          ],
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "packageName": "@cinatra-ai/email-drafting-agent",
+              "description": "Calls the application's run_refuse with the sentence of read_drafts. The application answers run_refuse as it answers a tool module's refusal, so this step fails and the run ends as failed with that sentence, before anything is filed. It reads and writes nothing."
+            }
+          }
+        },
+        "drafts-read_drafts_refused": {
+          "component_type": "OutputMessageNode",
+          "id": "drafts-read_drafts_refused",
+          "name": "Nothing is filed",
+          "inputs": [
+            {
+              "title": "sentence",
+              "type": "string",
+              "default": "The saved drafts of this run could not be checked, so nothing is filed for the review."
+            }
+          ],
+          "message": "{{ sentence }}",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-refused-drafts-read",
+              "description": "Reached only if the run_refuse step before it does not fail the run: the same sentence as the closing message, then the end."
             }
           }
         },
