@@ -74,13 +74,21 @@ test("the delivery copy takes the filed, pinned bodies from the drafting copy an
 });
 
 test("the delivery copy's read step joins the handed-in bodies to the drafts and hands on what the send mails", () => {
-  assert.deepEqual(sources(delivery, "sender-resolve_send", "emailBodies"), ["sender-start.emailBodies"]);
+  // The read is generic flow steps (cinatra-ai/cinatra#5107): its first step and its join take the handed-in bodies,
+  // its last check (resolve_send) hands on what the send mails, read through the host's objects_read and batch
+  // artifact_content_read, and every refusal ends the run through run_refuse.
+  assert.deepEqual(sources(delivery, "sender-send_inputs_wrap", "emailBodies"), ["sender-start.emailBodies"]);
+  assert.deepEqual(sources(delivery, "sender-send_join_wrap", "emailBodies"), ["sender-start.emailBodies"]);
   for (const output of ["recipients", "emailBodies", "callToAction"]) {
     assert.deepEqual(sources(delivery, "sender-end", output), [`sender-resolve_send.${output}`]);
   }
-  const read = delivery.$referenced_components["sender-resolve_send"];
-  assert.equal(read.data.tool, "extension_tool");
-  assert.equal(read.data.input.name, "send_contents");
+  const steps = delivery.$referenced_components;
+  assert.equal(steps["sender-read_send_list"].data.tool, "objects_read");
+  assert.equal(steps["sender-read_send_bundle"].data.tool, "objects_read");
+  assert.equal(steps["sender-read_send_bodies"].data.tool, "artifact_content_read");
+  assert.equal(steps["sender-resolve_send_refuse"].data.tool, "run_refuse");
+  const read = steps["sender-resolve_send"];
+  assert.equal(read.component_type, "PluginExtractNode");
   assert.equal(read.metadata.cinatra.riskClass, "read_only");
   assert.equal(read.metadata.cinatra.publishes, false);
   // A run with no reviewed body hands the read step an empty list, which its
@@ -106,7 +114,7 @@ test("no model step stands on the road from the filed bodies to the send, and th
   assert.ok(!isModel(drafts.$referenced_components["drafts-file_drafts"]), "drafts-file_drafts");
   assert.ok(refs.drafts_review_gate, "the drafts review is not a top-level step");
   assert.ok(!isModel(refs.drafts_review_gate), "drafts_review_gate");
-  for (const id of ["sender-file_recipients", "sender-resolve_send"]) assert.ok(!isModel(delivery.$referenced_components[id]), id);
+  for (const [id, step] of Object.entries(delivery.$referenced_components)) assert.ok(!isModel(step), id);
   // The send is a model step (cinatra#4860), but each body it prints is only {artifactId, representationRevisionId}:
   // the text the person approved reaches email_send from the pinned revision, filled by the host, not from the model.
   assert.ok(isModel(refs.send));

@@ -271,9 +271,9 @@
     "prefix": "sender-",
     "package": "@cinatra-ai/email-delivery-agent",
     "repository": "cinatra-ai/email-delivery-agent",
-    "commit": "81e2c2ffa101bed5cd0a06fdade9348f0cc0cc38",
+    "commit": "cdfb6a57c5fd2ba3f7e960dec08541ec319dc4b5",
     "snapshot": "scripts/children/email-delivery-agent.oas.json",
-    "blob": "7b6ac0573af67826a66a715f45cf72576a379832",
+    "blob": "99c4b3b01de3ad02268caa747161b7ce418538e4",
     "declared": [
       {
         "child": "cinatra-ai/email-delivery-agent",
@@ -380,9 +380,10 @@
       {
         "child": "cinatra-ai/email-delivery-agent",
         "kind": "control-edge",
-        "from": "resolve_send",
+        "from": "resolve_send_branch",
+        "branch": "ok",
         "to": "end",
-        "reason": "Joins the read step to the copy's end: the send is hoisted out of the copy, and the outreach runs it after the copy."
+        "reason": "Joins the read's last check, on its ok branch only, to the end: the send is hoisted out of the copy, and the outreach runs it after the copy. The read's refusal endings keep their own edges to the end."
       }
     ],
     "hoist": [

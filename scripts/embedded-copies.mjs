@@ -389,8 +389,21 @@ function applyEntry(flow, entry, fail) {
       return;
     }
     case "control-edge": {
-      stepOf(flow, entry.from, fail);
+      // An optional `branch` names the branch of the `from` step the edge leaves
+      // on (written as from_branch). The step must declare that branch, and no
+      // edge may already leave it on that branch.
+      const from = stepOf(flow, entry.from, fail);
       stepOf(flow, entry.to, fail);
+      const branched = Object.hasOwn(entry, "branch");
+      if (branched) {
+        if (typeof entry.branch !== "string" || entry.branch === "") fail("the branch is not a non-empty text");
+        if (!Array.isArray(from.branches) || !from.branches.includes(entry.branch)) {
+          fail(`step '${entry.from}' declares no branch '${entry.branch}'`);
+        }
+        if (flow.control_flow_connections.some((e) => refOf(e.from_node) === entry.from && e.from_branch === entry.branch)) {
+          fail(`an edge already leaves '${entry.from}' on its branch '${entry.branch}'`);
+        }
+      }
       if (
         flow.control_flow_connections.some(
           (e) => refOf(e.from_node) === entry.from && refOf(e.to_node) === entry.to,
@@ -402,6 +415,7 @@ function applyEntry(flow, entry, fail) {
         component_type: "ControlFlowEdge",
         name: `${entry.from}_to_${entry.to}`,
         from_node: { $component_ref: entry.from },
+        ...(branched ? { from_branch: entry.branch } : {}),
         to_node: { $component_ref: entry.to },
       });
       return;

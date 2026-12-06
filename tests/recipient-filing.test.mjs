@@ -55,7 +55,8 @@ test("(8) the delivery copy files the recipient records before the send", () => 
     "the delivery copy has no recipient filing step",
   );
   assert.ok(hasEdge("sender-start", FILING), "the filing step is not the copy's first step");
-  assert.ok(hasEdge(FILING, "sender-resolve_send"), "the read step does not follow the filing step");
+  // The read is generic flow steps since cinatra-ai/cinatra#5107; its first step follows the filing step.
+  assert.ok(hasEdge(FILING, "sender-send_inputs_wrap"), "the read does not follow the filing step");
   assert.equal(deliveryFlow.$referenced_components["sender-send"], undefined, "the send is still inside the copy");
   const top = (oas.control_flow_connections ?? []).map((e) => [refOf(e.from_node), refOf(e.to_node)]);
   assert.ok(top.some(([f, t]) => f === "sender_flow" && t === "send"), "the send does not follow the copy");
@@ -79,13 +80,13 @@ test("(8) the copies' tools are their agents' own, not shipped or declared by th
   const calls = toolCalls(oas);
   // The platform resolves a step of an embedded child flow against that child's
   // own installed package, so no copy of the delivery agent's tools is here.
-  for (const tool of [TOOL, "send_contents"]) {
-    assert.ok(calls.some((c) => c.name === tool), `the flow calls no ${tool} tool`);
-    assert.ok(!declared.some((t) => t.name === tool), `${tool} is declared by this package`);
+  assert.ok(calls.some((c) => c.name === TOOL), `the flow calls no ${TOOL} tool`);
+  assert.ok(!declared.some((t) => t.name === TOOL), `${TOOL} is declared by this package`);
+  // The drafting copy and the delivery copy read with generic flow steps (cinatra-ai/cinatra#5107): neither calls its
+  // agent's former read tool, and no copy of either former module is here.
+  for (const former of ["saved_drafts", "send_contents"]) {
+    assert.ok(!calls.some((c) => c.name === former), `the flow still calls the former tool ${former}`);
   }
-  // The drafting copy reads its saved drafts with generic flow steps (cinatra-ai/cinatra#5107): it calls no tool of the
-  // drafting agent, and no copy of the drafting agent's former module is here.
-  assert.ok(!calls.some((c) => c.name === "saved_drafts"), "the flow still calls the drafting agent's former tool");
   assert.ok(
     !existsSync(path.join(root, "cinatra/tools/recipient-records.mjs")),
     "the copy of the delivery agent's module is still in the package",

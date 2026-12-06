@@ -18,12 +18,12 @@
 //
 // The end-to-end arm feeds the committed delivery snapshot
 // (scripts/children/email-delivery-agent.oas.json: cinatra-ai/email-delivery-agent
-// 81e2c2ffa101bed5cd0a06fdade9348f0cc0cc38, cinatra/oas.json blob
-// 7b6ac0573af67826a66a715f45cf72576a379832) through the committed delivery
+// cdfb6a57c5fd2ba3f7e960dec08541ec319dc4b5, cinatra/oas.json blob
+// 99c4b3b01de3ad02268caa747161b7ce418538e4) through the committed delivery
 // group of scripts/embedded-copies.json and compares the result with the two
 // fixtures the delivery pack ships at that commit
 // (tests/fixtures/email-outreach-delivery-subflow.json, blob
-// 50c5781ef06b95e5e09157a7197b206d3068c333, and
+// bc79b1975e7182bed9f4f151346ed2223d1cf386, and
 // tests/fixtures/email-outreach-delivery-send.json, blob
 // 8870ec595b1451ddd999648fd8ed6bb8941a34f6), byte for byte, and with what the
 // committed outreach flow carries. The delivery flow at 0505839 (blob
@@ -292,6 +292,84 @@ test("(3089) a step that declares no inputs takes the names its templates render
   refused(() => generateCopy(source, group([])), "p-work has no b");
 });
 
+// --- a branch edge (cinatra-ai/cinatra#5107) -------------------------------------
+
+/**
+ * The small child with a check in front of the publishing step: work -> check (a branching step) -> on ok pub, on
+ * default the refusal ending `refused` -> end. Cutting `pub` out leaves the check's ok branch without an edge; a
+ * control-edge with a `branch` joins it to the end, and the default branch and its ending are carried as they are.
+ */
+function branchChild() {
+  const source = child();
+  const rc = source.$referenced_components;
+  rc.check = { component_type: "BranchingNode", id: "check", name: "check", inputs: [{ title: "verdict", type: "string" }], outputs: [], branches: ["default", "ok"], mapping: { ok: "ok" } };
+  rc.refused = { component_type: "OutputMessageNode", id: "refused", name: "refused", inputs: [], message: "Refused." };
+  source.nodes.splice(2, 0, { $component_ref: "check" }, { $component_ref: "refused" });
+  source.control_flow_connections = [
+    source.control_flow_connections[0],
+    { component_type: "ControlFlowEdge", name: "work_to_check", from_node: { $component_ref: "work" }, to_node: { $component_ref: "check" } },
+    { component_type: "ControlFlowEdge", name: "check_to_pub", from_node: { $component_ref: "check" }, from_branch: "ok", to_node: { $component_ref: "pub" } },
+    { component_type: "ControlFlowEdge", name: "check_to_refused", from_node: { $component_ref: "check" }, from_branch: "default", to_node: { $component_ref: "refused" } },
+    { component_type: "ControlFlowEdge", name: "refused_to_end", from_node: { $component_ref: "refused" }, to_node: { $component_ref: "end" } },
+    source.control_flow_connections[2],
+  ];
+  source.data_flow_connections.push(dataEdge("work", "r2", "check", "verdict"));
+  return source;
+}
+const branchEnd = (more = {}) => entry("control-edge", { from: "check", branch: "ok", to: "end", ...more });
+
+test("(5107) a control-edge with a branch joins a branching step's free branch to the end; its other branch and ending are carried", () => {
+  const source = branchChild();
+  const made = generateCopy(source, group(cut(branchEnd())));
+  const edges = made.control_flow_connections.map((e) => [refOf(e.from_node), e.from_branch ?? null, refOf(e.to_node)]);
+  assert.deepEqual(edges, [
+    ["p-start", null, "p-work"],
+    ["p-work", null, "p-check"],
+    ["p-check", "default", "p-refused"],
+    ["p-refused", null, "p-end"],
+    ["p-check", "ok", "p-end"],
+  ]);
+  assert.deepEqual(made.control_flow_connections.at(-1), {
+    component_type: "ControlFlowEdge",
+    name: "p-check_to_end",
+    from_node: { $component_ref: "p-check" },
+    from_branch: "ok",
+    to_node: { $component_ref: "p-end" },
+  });
+  assert.deepEqual(source, branchChild(), "the child is changed");
+  // An edge without a branch is written as before: no from_branch key.
+  const plain = generateCopy(child(), group(cut(entry("control-edge", { from: "work", to: "end" }))));
+  assert.equal(Object.hasOwn(plain.control_flow_connections.at(-1), "from_branch"), false);
+});
+
+test("(5107) a control-edge refuses a branch the step does not declare, a branch an edge already leaves on, and a branch that is not text", () => {
+  const source = branchChild();
+  refused(() => generateCopy(source, group(cut(branchEnd({ branch: "maybe" })))), "declared entry 3", "declares no branch 'maybe'");
+  refused(() => generateCopy(source, group(cut(branchEnd({ branch: "default" })))), "an edge already leaves 'check' on its branch 'default'");
+  refused(() => generateCopy(source, group(cut(branchEnd({ branch: "" })))), "the branch is not a non-empty text");
+  refused(() => generateCopy(source, group(cut(branchEnd({ from: "work" })))), "declares no branch 'ok'");
+});
+
+test("(5107) --write carries the branch edge into the parent's copy, and --check names the copy when its branch edge drifts", () => {
+  const source = branchChild();
+  const g = group(cut(branchEnd()), { copyId: "copy" });
+  const flow = generateFlow(parent(), [g], [source]);
+  const text = writeCopies(serialize(parent()), flow, [g]);
+  assert.deepEqual(checkFlowText(text, [g], [source]), []);
+  const copyEdges = JSON.parse(text).$referenced_components.copy.control_flow_connections;
+  assert.ok(copyEdges.some((e) => e.from_branch === "ok" && refOf(e.to_node) === "p-end"), "the ok branch does not reach the copy's end");
+  assert.ok(copyEdges.some((e) => e.from_branch === "default" && refOf(e.to_node) === "p-refused"), "the refusal ending is not carried");
+  for (const drift of [
+    (edge) => delete edge.from_branch,
+    (edge) => (edge.from_branch = "default"),
+    (edge) => (edge.to_node.$component_ref = "p-refused"),
+  ]) {
+    const changed = JSON.parse(text);
+    drift(changed.$referenced_components.copy.control_flow_connections.find((e) => e.from_branch === "ok"));
+    assert.match(checkFlowText(serialize(changed), [g], [source]).join(), /copy differs from its child/);
+  }
+});
+
 // --- hoist --------------------------------------------------------------------
 
 const parent = () => ({
@@ -413,7 +491,7 @@ const DELIVERY_SHAPE = [
   shape("omit-input", { step: "start", input: "senderEmail" }),
   ...["recipients", "emailBodies", "callToAction"].map((output) => shape("add-output", { step: "end", from: "resolve_send", output })),
   ...["recipients", "emailBodies", "callToAction"].map((output) => shape("data-edge", { from: "resolve_send", to: "end", output, input: output })),
-  shape("control-edge", { from: "resolve_send", to: "end" }),
+  shape("control-edge", { from: "resolve_send_branch", branch: "ok", to: "end" }),
 ];
 
 /** The committed delivery group of scripts/embedded-copies.json. */
@@ -421,14 +499,14 @@ const deliveryGroup = loadList().find((group) => group.copyId === "email-deliver
 
 test("(3089) the committed delivery snapshot and group give exactly the delivery pack's two fixtures and the committed flow", () => {
   assert.equal(deliveryGroup.repository, DELIVERY);
-  assert.equal(deliveryGroup.commit, "81e2c2ffa101bed5cd0a06fdade9348f0cc0cc38");
-  assert.equal(deliveryGroup.blob, "7b6ac0573af67826a66a715f45cf72576a379832");
+  assert.equal(deliveryGroup.commit, "cdfb6a57c5fd2ba3f7e960dec08541ec319dc4b5");
+  assert.equal(deliveryGroup.blob, "99c4b3b01de3ad02268caa747161b7ce418538e4");
   const source = readFileSync(path.join(ROOT, deliveryGroup.snapshot));
-  assert.equal(gitBlobSha(source), deliveryGroup.blob, "the snapshot is not the delivery flow at 81e2c2f");
+  assert.equal(gitBlobSha(source), deliveryGroup.blob, "the snapshot is not the delivery flow at cdfb6a5");
   const deliveryChild = loadChild(deliveryGroup);
   const subflowText = fixture("email-outreach-delivery-subflow.json");
   const sendText = fixture("email-outreach-delivery-send.json");
-  assert.equal(gitBlobSha(Buffer.from(subflowText)), "50c5781ef06b95e5e09157a7197b206d3068c333");
+  assert.equal(gitBlobSha(Buffer.from(subflowText)), "bc79b1975e7182bed9f4f151346ed2223d1cf386");
   assert.equal(gitBlobSha(Buffer.from(sendText)), "8870ec595b1451ddd999648fd8ed6bb8941a34f6");
   assert.equal(deliveryGroup.declared.length, 15);
   assert.deepEqual(deliveryGroup.declared.map(({ reason, ...rest }) => rest), DELIVERY_SHAPE);
