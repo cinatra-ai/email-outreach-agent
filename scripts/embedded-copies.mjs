@@ -391,12 +391,15 @@ function applyEntry(flow, entry, fail) {
     case "control-edge": {
       // An optional `branch` names the branch of the `from` step the edge leaves
       // on (written as from_branch). The step must declare that branch, and no
-      // edge may already leave it on that branch.
+      // edge may already leave it on that branch. An edge is the three of its
+      // from step, its branch (none for an edge without one) and its to step:
+      // two edges of one step to one target on different branches are both kept.
       const from = stepOf(flow, entry.from, fail);
       stepOf(flow, entry.to, fail);
       const branched = Object.hasOwn(entry, "branch");
       if (branched) {
-        if (typeof entry.branch !== "string" || entry.branch === "") fail("the branch is not a non-empty text");
+        if (typeof entry.branch !== "string") fail("the branch is not a text");
+        if (entry.branch === "") fail("the branch is empty, which names no branch");
         if (!Array.isArray(from.branches) || !from.branches.includes(entry.branch)) {
           fail(`step '${entry.from}' declares no branch '${entry.branch}'`);
         }
@@ -404,16 +407,24 @@ function applyEntry(flow, entry, fail) {
           fail(`an edge already leaves '${entry.from}' on its branch '${entry.branch}'`);
         }
       }
+      const branch = branched ? entry.branch : undefined;
       if (
         flow.control_flow_connections.some(
-          (e) => refOf(e.from_node) === entry.from && refOf(e.to_node) === entry.to,
+          (e) => refOf(e.from_node) === entry.from && (e.from_branch ?? undefined) === branch && refOf(e.to_node) === entry.to,
         )
       ) {
         fail(`the control edge '${entry.from}' to '${entry.to}' already exists`);
       }
+      // The name is the plain one unless an edge of the flow already carries it
+      // (another branch of the same step to the same target); then it names the
+      // branch too, so no two edges share a name.
+      const taken = new Set([...flow.control_flow_connections, ...flow.data_flow_connections].map((e) => e.name));
+      let name = `${entry.from}_to_${entry.to}`;
+      if (taken.has(name) && branched) name = `${entry.from}_${entry.branch}_to_${entry.to}`;
+      if (taken.has(name)) fail(`an edge of the flow is already named '${name}'`);
       flow.control_flow_connections.push({
         component_type: "ControlFlowEdge",
-        name: `${entry.from}_to_${entry.to}`,
+        name,
         from_node: { $component_ref: entry.from },
         ...(branched ? { from_branch: entry.branch } : {}),
         to_node: { $component_ref: entry.to },

@@ -342,12 +342,56 @@ test("(5107) a control-edge with a branch joins a branching step's free branch t
   assert.equal(Object.hasOwn(plain.control_flow_connections.at(-1), "from_branch"), false);
 });
 
-test("(5107) a control-edge refuses a branch the step does not declare, a branch an edge already leaves on, and a branch that is not text", () => {
+test("(5107) a control-edge refuses a branch the step does not declare and a branch an edge already leaves on", () => {
   const source = branchChild();
   refused(() => generateCopy(source, group(cut(branchEnd({ branch: "maybe" })))), "declared entry 3", "declares no branch 'maybe'");
   refused(() => generateCopy(source, group(cut(branchEnd({ branch: "default" })))), "an edge already leaves 'check' on its branch 'default'");
-  refused(() => generateCopy(source, group(cut(branchEnd({ branch: "" })))), "the branch is not a non-empty text");
   refused(() => generateCopy(source, group(cut(branchEnd({ from: "work" })))), "declares no branch 'ok'");
+});
+
+test("(5107) a control-edge refuses a branch that is not a text: a number, null, an object, a list", () => {
+  for (const branch of [1, 0, null, { name: "ok" }, ["ok"]]) {
+    refused(() => generateCopy(branchChild(), group(cut(branchEnd({ branch })))), "declared entry 3", "the branch is not a text");
+  }
+});
+
+test("(5107) a control-edge refuses an empty branch, which names no branch", () => {
+  const source = branchChild();
+  // A step that declares the empty name still gets no edge on it: the refusal comes before the step's branches are read.
+  source.$referenced_components.check.branches.push("");
+  refused(() => generateCopy(source, group(cut(branchEnd({ branch: "" })))), "declared entry 3", "the branch is empty, which names no branch");
+});
+
+test("(5107) two branches of one step that converge on one target are both kept, each with its own name", () => {
+  // The default branch goes to the end itself (no refusal ending); cutting the publishing step needs check.ok -> end too.
+  const source = branchChild();
+  const edges = source.control_flow_connections;
+  edges.splice(edges.findIndex((e) => e.name === "check_to_refused"), 1, {
+    component_type: "ControlFlowEdge", name: "check_to_end", from_node: { $component_ref: "check" }, from_branch: "default", to_node: { $component_ref: "end" },
+  });
+  edges.splice(edges.findIndex((e) => e.name === "refused_to_end"), 1);
+  source.nodes = source.nodes.filter((n) => refOf(n) !== "refused");
+  delete source.$referenced_components.refused;
+  const made = generateCopy(source, group(cut(branchEnd())));
+  const fromCheck = made.control_flow_connections.filter((e) => refOf(e.from_node) === "p-check");
+  assert.deepEqual(fromCheck.map((e) => [e.from_branch, refOf(e.to_node), e.name]), [
+    ["default", "p-end", "p-check_to_end"],
+    ["ok", "p-end", "p-check_ok_to_end"],
+  ]);
+  const names = [...made.control_flow_connections, ...made.data_flow_connections].map((e) => e.name);
+  assert.equal(new Set(names).size, names.length, "two edges share a name");
+  // The same edge twice is still refused: one step, one branch, one target. Without a branch, the edge it duplicates is
+  // the unbranched one between the same two steps.
+  refused(() => generateCopy(source, group(cut(branchEnd(), branchEnd()))), "declared entry 4", "an edge already leaves 'check' on its branch 'ok'");
+  refused(
+    () => generateCopy(child(), group(cut(entry("control-edge", { from: "work", to: "end" }), entry("control-edge", { from: "work", to: "end" })))),
+    "declared entry 4",
+    "the control edge 'work' to 'end' already exists",
+  );
+  // An unbranched edge whose plain name another edge already carries is refused rather than written twice under it.
+  const named = child();
+  named.data_flow_connections.push({ ...dataEdge("work", "r", "end", "x"), name: "work_to_end" });
+  refused(() => generateCopy(named, group(cut(entry("control-edge", { from: "work", to: "end" })))), "declared entry 3", "an edge of the flow is already named 'work_to_end'");
 });
 
 test("(5107) --write carries the branch edge into the parent's copy, and --check names the copy when its branch edge drifts", () => {
