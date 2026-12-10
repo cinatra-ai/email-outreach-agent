@@ -185,16 +185,24 @@ function runSetup(form) {
   };
   const steps = [];
   let id = refOf(oas.start_node);
+  let branch = null;
   while (true) {
+    // A branch step follows its mapping for the value it reads, else its default edge; every other step has one way out.
     const next = oas.control_flow_connections
-      .filter((e) => refOf(e.from_node) === id && !e.from_branch)
+      .filter((e) => refOf(e.from_node) === id && (branch === null ? !e.from_branch : (e.from_branch ?? "default") === branch))
       .map((e) => refOf(e.to_node));
     assert.equal(next.length, 1, `one way out of ${id}`);
     id = next[0];
+    branch = null;
     assert.ok(!steps.includes(id), `the run loops at ${id}`);
     steps.push(id);
     const step = node(id);
     const inputs = inputsOf(id);
+    if (step.component_type === "BranchingNode") {
+      const value = inputs[step.inputs[0].title];
+      branch = (typeof value === "string" && step.mapping[value]) || "default";
+      continue;
+    }
     if (step.component_type === "PluginTemplateNode") {
       outputs[id] = { output: renderTemplate(step, inputs) };
       continue;
@@ -204,8 +212,9 @@ function runSetup(form) {
       continue;
     }
     assert.equal(step.component_type, "ApiNode", `${id} is a step this trace does not run`);
+    // A run started without a call to action asks for it first (tests/call-to-action-is-picked-or-typed.test.mjs).
+    if (id !== SETUP) return { steps, asked: id };
     const data = fill(step.data, inputs);
-    assert.equal(id, SETUP, "the first call of the run is the setup step");
     // The platform's admission: a body without `_shape` is passed through unchanged.
     const input = hostShapedRecord(data.input);
     // The echo (result_input_passthrough with objects_save): the saved record plus the id field.
@@ -233,14 +242,24 @@ test("the setup step calls plain objects_save: no shape marker, the record's typ
   assert.equal(JSON.stringify(oas).includes("email_outreach_context_setup"), false, "the flow still names the shape");
 });
 
-test("the run reaches the setup call through template and extract steps only, with no pause", () => {
+test("a run started with a call to action reaches the setup call through template, extract and branch steps only, with no pause", () => {
   const { steps } = runSetup(FORM);
   assert.equal(steps[steps.length - 1], SETUP);
   for (const id of steps.slice(0, -1)) {
     assert.ok(
-      ["PluginTemplateNode", "PluginExtractNode"].includes(node(id).component_type),
+      ["PluginTemplateNode", "PluginExtractNode", "BranchingNode"].includes(node(id).component_type),
       `${id} runs before the setup call`,
     );
+  }
+});
+
+test("a run started without a call to action, or with white space only, asks for it before the setup call", () => {
+  for (const callToAction of [undefined, "", " \t\n "]) {
+    const form = { offeringCompanyWebsite: FORM.offeringCompanyWebsite, senderName: FORM.senderName };
+    if (callToAction !== undefined) form.callToAction = callToAction;
+    const { asked, steps } = runSetup(form);
+    assert.equal(asked, "cta_pages", `a start with ${JSON.stringify(callToAction)} does not read the booking pages`);
+    assert.ok(!steps.includes(SETUP));
   }
 });
 
@@ -310,8 +329,10 @@ for (const website of HOSTILE) {
   });
 }
 
+// A call to action that is empty, or white space only, is asked for in the flow (the test above); every other one
+// is saved as the caller gave it.
 const TEXT_CASES = [
-  ["", ""],
+  ["Book a call", ""],
   ['Say "yes" {{ senderName }}', "Ada {% if true %}x{% endif %}"],
   ["  padded  ", "\tAda\n"],
   ["```\n{}\n```", '") | env | ("'],

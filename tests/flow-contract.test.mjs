@@ -161,14 +161,23 @@ test("every human hold the flow used to park at is still present", () => {
   assert.ok(oas.nodes.some((n) => n.$component_ref === "send"), "the send is not a top-level step");
 });
 
-test("the setup hold survives as the start form the run opens with", () => {
+test("the setup hold survives as the start form the run opens with, and the call to action is asked in the flow", () => {
   assert.equal(inputMessageNodes.get("setup_gate"), undefined, "the setup pause came back");
   const start = refs.start;
   const titles = start.inputs.map((i) => i.title);
   for (const field of ["offeringCompanyWebsite", "callToAction", "senderName"]) {
-    assert.ok(titles.includes(field), `the start form stopped asking for ${field}`);
+    assert.ok(titles.includes(field), `the run can no longer be started with ${field}`);
   }
-  assert.deepEqual(start.metadata.cinatra.required, ["offeringCompanyWebsite", "callToAction", "senderName", "senderEmail"]);
+  assert.deepEqual(start.metadata.cinatra.required, ["offeringCompanyWebsite", "senderName", "senderEmail"]);
+  // The call to action stays an input a caller may start the run with (cinatra#5291); the start form no longer
+  // draws it, and a run started without one asks for it in its first steps (tests/call-to-action-is-picked-or-typed.test.mjs).
+  assert.ok(start.metadata.cinatra.hidden.includes("callToAction"), "the start form still draws the call to action");
+  assert.equal(start.inputs.find((i) => i.title === "callToAction").default, "");
+  assert.equal(oas.inputs.find((i) => i.title === "callToAction").default, "");
+  for (const id of ["cta_gate", "cta_text_gate"]) {
+    assert.ok(inputMessageNodes.get(id), `the "${id}" hold is missing`);
+    assert.equal(inputMessageNodes.get(id).metadata.cinatra.requiresApproval, true);
+  }
 });
 
 test("the holds that require an explicit approval still require it", () => {
@@ -211,19 +220,16 @@ test("every renderer the flow names is served by this package or a declared depe
   }
 });
 
-test("the manifest declares no setup form, no drafts review and no recipients review binding, and the flow names none", () => {
-  const unused = ["wayflow-setup-form", "email-drafts-review", "campaign-recipients-review"];
-  for (const b of pkg.cinatra.fieldRenderers) {
-    assert.ok(!unused.includes(b.kind), `the manifest still declares the ${b.kind} binding ${b.id}`);
-  }
-  assert.deepEqual(
-    pkg.cinatra.fieldRenderers.map((b) => b.id),
-    [`${pkg.name}:cta`],
-  );
+test("the manifest declares no screen binding of its own, and the flow names none of the removed ones", () => {
+  // The last one, the call to action field (`:cta`), is gone (cinatra#5291): the flow asks for the call to action
+  // with a declared choice of booking pages and a plain text field.
+  assert.equal(pkg.cinatra.fieldRenderers, undefined, "the manifest still declares screen bindings");
   for (const id of rendererIds) {
-    assert.ok(!/:(setup-form|email-drafts-review|campaign-recipients-review)$/.test(id), `the flow still names ${id}`);
+    assert.ok(!/:(setup-form|email-drafts-review|campaign-recipients-review|cta)$/.test(id), `the flow still names ${id}`);
+    assert.ok(!id.startsWith(`${pkg.name}:`) || id === `${pkg.name}:gmail-sender`, `the flow names ${id}, which this package no longer declares`);
   }
   assert.equal(refs.start.metadata.cinatra.renderer, undefined, "the start node still names a renderer of its own");
+  assert.deepEqual(Object.keys(refs.start.metadata.cinatra.inputRenderers), ["senderEmail"]);
 });
 
 test("every advertised HITL screen is served by this package or a declared dependency", () => {
@@ -287,7 +293,7 @@ test("no screen code draws the list step: no renderer, no binding, no gate step 
   const cinatra = scopeGate.metadata.cinatra;
   assert.equal(cinatra.renderer, undefined);
   assert.equal(cinatra.inputRenderers, undefined);
-  assert.ok(!pkg.cinatra.fieldRenderers.some((r) => r.kind === "list-picker"), "the manifest still binds a list picker");
+  assert.ok(!(pkg.cinatra.fieldRenderers ?? []).some((r) => r.kind === "list-picker"), "the manifest still binds a list picker");
   assert.ok(!(refs.recipients_flow.metadata.cinatra.gateSteps ?? []).some((s) => s.name === "Account scope"));
   for (const id of rendererIds) assert.ok(!id.endsWith(":list-picker"), `the flow still names ${id}`);
   assert.ok(!pkg.files.includes("src/renderers"), "the package still ships screen code");
@@ -525,6 +531,11 @@ test("the closing sentence names the number of recipients and the same limit", (
   assert.match(limitMessage.message, /\{\{ recipientCount \}\} recipients are confirmed/);
   const stated = [...limitMessage.message.matchAll(/at most (\d+)/g)].map((m) => Number(m[1]));
   assert.deepEqual(stated, [LIMIT, LIMIT], "the sentence states another limit than the check");
+  // Leaving recipients out on the review is offered only for a list the review shows: up to its row bound.
+  const cap = Number(refs.review_rows_wrap.template.match(/"cap": (\d+)/)?.[1]);
+  assert.ok(Number.isInteger(cap) && cap > LIMIT);
+  assert.ok(limitMessage.message.includes(`when the lists hold up to ${cap} recipients, you can also leave recipients out on the review`));
+  assert.ok(!/remove recipients on the review/.test(limitMessage.message));
 });
 
 test("50 confirmed recipients go on to the drafting, 51 stop before it with the sentence", () => {

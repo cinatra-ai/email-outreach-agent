@@ -400,6 +400,44 @@ test("an answer that ticks a recipient the list does not hold ends the run befor
   assert.deepEqual(unreadable.world.writes, []);
 });
 
+/** The step after the limit check for a count: the check's template under its own grammar, then the branch's own edges. */
+function afterLimit(count) {
+  const m = refs.recipient_limit_check.template.match(/^\{% if recipientCount > (\d+) %\}(\w+)\{% else %\}(\w+)\{% endif %\}$/);
+  assert.ok(m, "the limit check is not one if/else over recipientCount");
+  const verdict = count > Number(m[1]) ? m[2] : m[3];
+  const branch = refs.recipient_limit_branch.mapping[verdict] ?? "default";
+  const edge = oas.control_flow_connections.find((e) => refOf(e.from_node) === "recipient_limit_branch" && (e.from_branch ?? "default") === branch);
+  return refOf(edge.to_node);
+}
+
+test("an empty recipient list goes on without the review to drafting, with a count of 0", () => {
+  const { at, inputs, world } = runReview({ rows: [] });
+  assert.equal(at, "recipient_limit_check");
+  assert.equal(world.shown, undefined, "the review is shown for an empty list");
+  assert.deepEqual(world.writes, []);
+  assert.equal(inputs.recipientCount, 0);
+  assert.equal(afterLimit(inputs.recipientCount), "context_offeringContext", "an empty list stops before drafting");
+  const summary = world.messages.find((m) => m.id === "selection_summary");
+  assert.equal(summary.inputs.recipientCount, 0);
+});
+
+test("the limit check runs to its verdict with the count the review kept", () => {
+  const rows = Array.from({ length: 60 }, (_, i) => ({ ...ROWS[0], contactId: `c-${i + 1}`, name: `Person ${i + 1}` }));
+  const leaveOut = (n) => JSON.stringify({ selected: rows.slice(0, n).map((r) => ({ id: r.contactId, title: r.name })) });
+  // 60 found, 15 left out: 45 are kept, within the limit, and the run goes on to drafting.
+  const within = runReview({ rows, answer: leaveOut(15) });
+  assert.equal(within.at, "recipient_limit_check");
+  assert.equal(within.inputs.recipientCount, 45);
+  assert.equal(afterLimit(within.inputs.recipientCount), "context_offeringContext");
+  // 60 found, 5 left out: 55 are kept, over the limit, and the run stops with the sentence before drafting.
+  const over = runReview({ rows, answer: leaveOut(5) });
+  assert.equal(over.at, "recipient_limit_check");
+  assert.equal(over.inputs.recipientCount, 55);
+  assert.equal(afterLimit(over.inputs.recipientCount), "too_many_recipients");
+  // The count the check reads is the kept one, not the number the fetch found.
+  assert.equal(afterLimit(60), "too_many_recipients");
+});
+
 test("a run whose fetch saved no list goes on without the review and with no recipients", () => {
   const { at, inputs, world } = runReview({ saved: false });
   assert.equal(at, "recipient_limit_check");
