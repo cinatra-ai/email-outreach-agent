@@ -101,8 +101,9 @@ test("(1) the start form asks for two of the setup fields the pause used to ask 
   assert.deepEqual(start.metadata.cinatra.required, ["offeringCompanyWebsite", "senderName", "senderEmail"]);
   assert.ok(start.metadata.cinatra.hidden.includes("callToAction"));
   assert.equal(start.metadata.cinatra.renderer, undefined);
-  assert.equal(start.metadata.cinatra.inputRenderers.callToAction, undefined);
-  assert.equal(start.metadata.cinatra.inputRenderers.senderEmail, `${PKG}:gmail-sender`);
+  // No input of the start form is drawn by a screen of a package: the sender address is a plain field, which the
+  // application offers as a select of the workspace's sender addresses when it has any (cinatra#5649).
+  assert.equal(start.metadata.cinatra.inputRenderers, undefined);
   assert.ok(titles.includes("senderEmail") && oas.inputs.some((i) => i.title === "senderEmail"));
 });
 

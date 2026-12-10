@@ -714,7 +714,7 @@ test("(3562) the three outcomes of the embedded drafting decision run to their o
 // generates both from the snapshot; here the committed flow is read).
 test("(7) the delivery copy, the hoisted send and the hoisted read step are exactly what the delivery pack expects at the pinned commit", () => {
   const index = groupFor("email-delivery-subflow");
-  assert.equal(list[index].commit, "eb87f0d1ffaa0da0b722b20cb947f56954458357");
+  assert.equal(list[index].commit, "242bdf90b1ad55a3f06d96aa819019326ce07f74");
   const copy = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-delivery-subflow.json"), "utf8");
   const send = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-delivery-send.json"), "utf8");
   assert.equal(serialize(flow.$referenced_components["email-delivery-subflow"]), copy);
@@ -722,7 +722,7 @@ test("(7) the delivery copy, the hoisted send and the hoisted read step are exac
   const snapshot = JSON.parse(readFileSync(path.join(ROOT, list[index].snapshot), "utf8"));
   assert.equal(serialize(flow.$referenced_components.read_items_used), serialize(snapshot.$referenced_components.read_items_used));
   assert.deepEqual(list[index].hoist, [
-    { step: "send", as: "send", declared: [], blob: "8870ec595b1451ddd999648fd8ed6bb8941a34f6" },
+    { step: "send", as: "send", declared: [], blob: "5a8eb0b15acf5dea5485e94e49e0dbf8c497689a" },
     { step: "read_items_used", as: "read_items_used", declared: [], blob: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32" },
   ]);
 });

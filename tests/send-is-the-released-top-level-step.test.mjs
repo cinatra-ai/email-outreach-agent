@@ -242,9 +242,58 @@ test("the sender mailbox is asked on the start form and is no longer an input of
   const start = refs.start;
   assert.ok(start.inputs.some((i) => i.title === "senderEmail" && i.json_schema?.format === "email"));
   assert.ok(start.metadata.cinatra.required.includes("senderEmail"));
-  assert.equal(start.metadata.cinatra.inputRenderers.senderEmail, "@cinatra-ai/email-outreach-agent:gmail-sender");
   assert.ok(!refs["email-delivery-subflow"].inputs.some((i) => i.title === "senderEmail"));
   assert.deepEqual(edgesInto("sender_flow", "senderEmail"), []);
+});
+
+// cinatra-ai/cinatra#5649: the sender address is a plain start input, as in the delivery agent's own flow at its
+// main (cinatra-ai/email-delivery-agent 242bdf9): a string of format email, required and shown on the start form,
+// with no screen of a package. The application offers a field of that name as a select of the workspace's sender
+// addresses when it has any, and as a plain email box when it has none.
+const DELIVERY_SNAPSHOT = JSON.parse(readFileSync(path.join(root, "scripts/children/email-delivery-agent.oas.json"), "utf8"));
+const deliveryRefs = DELIVERY_SNAPSHOT.$referenced_components;
+
+test("the sender address is a plain start input as in the delivery agent, and it reaches the delivery agent's send step", () => {
+  const plain = (start) => {
+    const input = start.inputs.find((i) => i.title === "senderEmail");
+    const meta = start.metadata.cinatra;
+    return {
+      input: { type: input.type, format: input.json_schema?.format, default: input.default },
+      required: meta.required.includes("senderEmail"),
+      hidden: (meta.hidden ?? []).includes("senderEmail"),
+      inputRenderers: meta.inputRenderers,
+    };
+  };
+  const expected = { input: { type: "string", format: "email", default: undefined }, required: true, hidden: false, inputRenderers: undefined };
+  assert.deepEqual(plain(deliveryRefs.start), expected, "the delivery agent's sender field is no longer a plain input");
+  assert.deepEqual(plain(refs.start), expected, "the outreach start form does not ask for the sender as the delivery agent does");
+  assert.equal(oas.inputs.find((i) => i.title === "senderEmail")?.type, "string");
+  // The delivery agent's send step takes the sender from its start; here the same step takes it from the outreach
+  // start, by exactly one data edge, and shows it on the card's From row.
+  const deliveryFed = DELIVERY_SNAPSHOT.data_flow_connections.filter(
+    (e) => refOf(e.destination_node) === "send" && e.destination_input === "senderEmail",
+  );
+  assert.deepEqual(deliveryFed.map((e) => `${refOf(e.source_node)}.${e.source_output}`), ["start.senderEmail"]);
+  const fed = edgesInto("send", "senderEmail");
+  assert.deepEqual(fed.map((e) => `${refOf(e.source_node)}.${e.source_output}`), ["start.senderEmail"]);
+  assert.ok(send.inputs.some((i) => i.title === "senderEmail"));
+  assert.equal(send.metadata.cinatra.publishRows.find((row) => row.label === "From").input, "senderEmail");
+});
+
+test("the publishing step, its card rows and its one email_send call per item are the delivery agent's main, unchanged", () => {
+  const group = JSON.parse(readFileSync(path.join(root, "scripts/embedded-copies.json"), "utf8")).find(
+    (g) => g.copyId === "email-delivery-subflow",
+  );
+  assert.equal(group.commit, "242bdf90b1ad55a3f06d96aa819019326ce07f74", "the delivery copy is not taken from the delivery agent's main");
+  const theirs = deliveryRefs.send;
+  assert.equal(serialize(send), serialize(theirs), "the publishing step differs from the delivery agent's send step");
+  assert.deepEqual(send.metadata.cinatra.publishRows, theirs.metadata.cinatra.publishRows);
+  assert.deepEqual(send.metadata.cinatra.tools, ["email_send"]);
+  assert.equal(send.data.system, theirs.data.system);
+  assert.equal(send.data.user, theirs.data.user);
+  // The step names no screen: the application's publish card is built from its rows.
+  assert.equal(send.metadata.cinatra.renderer, undefined);
+  assert.equal(send.metadata.cinatra.a2uiSurfaceId, undefined);
 });
 
 test("no data edge of the root flow names an input or an output its step does not have", () => {

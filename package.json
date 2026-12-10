@@ -1,6 +1,6 @@
 {
   "name": "@cinatra-ai/email-outreach-agent",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "license": "Apache-2.0",
   "files": [
     "cinatra"
@@ -50,7 +50,7 @@
         "edgeType": "runtime",
         "versionConstraint": {
           "kind": "semver-range",
-          "range": "^0.1.6"
+          "range": "^0.1.7"
         },
         "requirement": "required",
         "kind": "agent"

@@ -6,7 +6,7 @@ Run an outbound email campaign from scratch in one guided flow. The agent walks 
 
 **Prerequisites:** connect a Gmail account via the Connections settings page before starting a campaign. You also need at least one saved contact list (use List Curator Agent or import from a CRM connector) so the recipient step has a source to pick from.
 
-**Configuration:** when you launch a run, you supply a target company website URL, an optional sender name, a call-to-action string, and the sending address via the Gmail sender selector. The drafting agent uses the first three to personalize each email.
+**Configuration:** when you launch a run, you supply a target company website URL, an optional sender name, a call-to-action string, and the sending address (from your connected addresses). The drafting agent uses the first three to personalize each email.
 
 **Artifact context (optional):** attach marketing ICP, strategy, or product portfolio artifacts to the offering context slot before drafting. The drafting agent reads them to ground emails in your actual positioning.
 
