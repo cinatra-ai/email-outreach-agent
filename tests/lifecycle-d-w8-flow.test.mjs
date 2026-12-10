@@ -88,12 +88,13 @@ test("(1) the start form asks for the three setup fields the pause used to ask f
     );
     assert.ok(!(start.metadata.cinatra.hidden ?? []).includes(field), `${field} is hidden on the start form`);
   }
-  // The setup form draws exactly the fields named in metadata.cinatra.required,
+  // The start form asks for exactly the fields named in metadata.cinatra.required,
   // so all three of the fields the retired pause used to ask for are named there,
   // and the sender mailbox the send takes (the send is a step of this flow now,
-  // so the delivery copy no longer asks for it).
+  // so the delivery copy no longer asks for it). The start node names no renderer
+  // of its own: the application reads only its per-input renderers.
   assert.deepEqual(start.metadata.cinatra.required, ["offeringCompanyWebsite", "callToAction", "senderName", "senderEmail"]);
-  assert.equal(start.metadata.cinatra.renderer, `${PKG}:setup-form`);
+  assert.equal(start.metadata.cinatra.renderer, undefined);
   assert.equal(start.metadata.cinatra.inputRenderers.callToAction, `${PKG}:cta`);
   assert.equal(start.metadata.cinatra.inputRenderers.senderEmail, `${PKG}:gmail-sender`);
   assert.ok(titles.includes("senderEmail") && oas.inputs.some((i) => i.title === "senderEmail"));

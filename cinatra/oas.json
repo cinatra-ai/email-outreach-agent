@@ -998,7 +998,6 @@
             "senderName",
             "senderEmail"
           ],
-          "renderer": "@cinatra-ai/email-outreach-agent:setup-form",
           "a2uiSurfaceId": "email-outreach:step-0:setup",
           "inputRenderers": {
             "callToAction": "@cinatra-ai/email-outreach-agent:cta",

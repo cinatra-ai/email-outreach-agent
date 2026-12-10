@@ -210,6 +210,21 @@ test("every renderer the flow names is served by this package or a declared depe
   }
 });
 
+test("the manifest declares no setup form and no drafts review binding, and the flow names neither", () => {
+  const unused = ["wayflow-setup-form", "email-drafts-review"];
+  for (const b of pkg.cinatra.fieldRenderers) {
+    assert.ok(!unused.includes(b.kind), `the manifest still declares the ${b.kind} binding ${b.id}`);
+  }
+  assert.deepEqual(
+    pkg.cinatra.fieldRenderers.map((b) => b.id),
+    [`${pkg.name}:cta`, `${pkg.name}:campaign-recipients-review`],
+  );
+  for (const id of rendererIds) {
+    assert.ok(!/:(setup-form|email-drafts-review)$/.test(id), `the flow still names ${id}`);
+  }
+  assert.equal(refs.start.metadata.cinatra.renderer, undefined, "the start node still names a renderer of its own");
+});
+
 test("every advertised HITL screen is served by this package or a declared dependency", () => {
   const declared = new Set([
     pkg.name,
