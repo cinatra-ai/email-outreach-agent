@@ -63,7 +63,7 @@
       "title": "callToAction",
       "type": "string",
       "default": "",
-      "description": "Call to action"
+      "description": "Call to action. Optional: when it is empty, the run asks for it before the campaign is set up."
     },
     {
       "title": "senderName",
@@ -87,6 +87,57 @@
   "nodes": [
     {
       "$component_ref": "start"
+    },
+    {
+      "$component_ref": "cta_given_wrap"
+    },
+    {
+      "$component_ref": "cta_given"
+    },
+    {
+      "$component_ref": "cta_given_branch"
+    },
+    {
+      "$component_ref": "cta_pages"
+    },
+    {
+      "$component_ref": "cta_rows_wrap"
+    },
+    {
+      "$component_ref": "cta_rows"
+    },
+    {
+      "$component_ref": "cta_rows_branch"
+    },
+    {
+      "$component_ref": "cta_gate"
+    },
+    {
+      "$component_ref": "cta_picked_wrap"
+    },
+    {
+      "$component_ref": "cta_picked"
+    },
+    {
+      "$component_ref": "cta_picked_branch"
+    },
+    {
+      "$component_ref": "cta_text_gate"
+    },
+    {
+      "$component_ref": "cta_wrap"
+    },
+    {
+      "$component_ref": "cta_value"
+    },
+    {
+      "$component_ref": "cta_branch"
+    },
+    {
+      "$component_ref": "cta_refuse"
+    },
+    {
+      "$component_ref": "cta_refused"
     },
     {
       "$component_ref": "context_setup_name_wrap"
@@ -206,12 +257,230 @@
   "control_flow_connections": [
     {
       "component_type": "ControlFlowEdge",
-      "name": "start_to_context_setup_name_wrap",
+      "name": "start_to_cta_given_wrap",
       "from_node": {
         "$component_ref": "start"
       },
       "to_node": {
+        "$component_ref": "cta_given_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_given_wrap_to_cta_given",
+      "from_node": {
+        "$component_ref": "cta_given_wrap"
+      },
+      "to_node": {
+        "$component_ref": "cta_given"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_given_to_cta_given_branch",
+      "from_node": {
+        "$component_ref": "cta_given"
+      },
+      "to_node": {
+        "$component_ref": "cta_given_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_given_branch_given_to_cta_wrap",
+      "from_node": {
+        "$component_ref": "cta_given_branch"
+      },
+      "from_branch": "given",
+      "to_node": {
+        "$component_ref": "cta_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_given_branch_default_to_cta_pages",
+      "from_node": {
+        "$component_ref": "cta_given_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "cta_pages"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_pages_to_cta_rows_wrap",
+      "from_node": {
+        "$component_ref": "cta_pages"
+      },
+      "to_node": {
+        "$component_ref": "cta_rows_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_rows_wrap_to_cta_rows",
+      "from_node": {
+        "$component_ref": "cta_rows_wrap"
+      },
+      "to_node": {
+        "$component_ref": "cta_rows"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_rows_to_cta_rows_branch",
+      "from_node": {
+        "$component_ref": "cta_rows"
+      },
+      "to_node": {
+        "$component_ref": "cta_rows_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_rows_branch_pick_to_cta_gate",
+      "from_node": {
+        "$component_ref": "cta_rows_branch"
+      },
+      "from_branch": "pick",
+      "to_node": {
+        "$component_ref": "cta_gate"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_rows_branch_default_to_cta_text_gate",
+      "from_node": {
+        "$component_ref": "cta_rows_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "cta_text_gate"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_gate_to_cta_picked_wrap",
+      "from_node": {
+        "$component_ref": "cta_gate"
+      },
+      "to_node": {
+        "$component_ref": "cta_picked_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_picked_wrap_to_cta_picked",
+      "from_node": {
+        "$component_ref": "cta_picked_wrap"
+      },
+      "to_node": {
+        "$component_ref": "cta_picked"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_picked_to_cta_picked_branch",
+      "from_node": {
+        "$component_ref": "cta_picked"
+      },
+      "to_node": {
+        "$component_ref": "cta_picked_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_picked_branch_picked_to_cta_wrap",
+      "from_node": {
+        "$component_ref": "cta_picked_branch"
+      },
+      "from_branch": "picked",
+      "to_node": {
+        "$component_ref": "cta_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_picked_branch_default_to_cta_text_gate",
+      "from_node": {
+        "$component_ref": "cta_picked_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "cta_text_gate"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_text_gate_to_cta_wrap",
+      "from_node": {
+        "$component_ref": "cta_text_gate"
+      },
+      "to_node": {
+        "$component_ref": "cta_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_wrap_to_cta_value",
+      "from_node": {
+        "$component_ref": "cta_wrap"
+      },
+      "to_node": {
+        "$component_ref": "cta_value"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_value_to_cta_branch",
+      "from_node": {
+        "$component_ref": "cta_value"
+      },
+      "to_node": {
+        "$component_ref": "cta_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_branch_ok_to_context_setup_name_wrap",
+      "from_node": {
+        "$component_ref": "cta_branch"
+      },
+      "from_branch": "ok",
+      "to_node": {
         "$component_ref": "context_setup_name_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_branch_default_to_cta_refuse",
+      "from_node": {
+        "$component_ref": "cta_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "cta_refuse"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_refuse_to_cta_refused",
+      "from_node": {
+        "$component_ref": "cta_refuse"
+      },
+      "to_node": {
+        "$component_ref": "cta_refused"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "cta_refused_to_end",
+      "from_node": {
+        "$component_ref": "cta_refused"
+      },
+      "to_node": {
+        "$component_ref": "end"
       }
     },
     {
@@ -921,15 +1190,267 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "start_to_context_setup_callToAction",
+      "name": "cta_value_to_context_setup_callToAction",
       "source_node": {
-        "$component_ref": "start"
+        "$component_ref": "cta_value"
       },
       "source_output": "callToAction",
       "destination_node": {
         "$component_ref": "context_setup"
       },
       "destination_input": "callToAction"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_to_cta_given_wrap_callToAction",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "callToAction",
+      "destination_node": {
+        "$component_ref": "cta_given_wrap"
+      },
+      "destination_input": "callToAction"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_given_wrap_to_cta_given_text",
+      "source_node": {
+        "$component_ref": "cta_given_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "cta_given"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_given_to_cta_given_branch_verdict",
+      "source_node": {
+        "$component_ref": "cta_given"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "cta_given_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_to_cta_pages_agent_run_id",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "cta_pages"
+      },
+      "destination_input": "agent_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_pages_to_cta_rows_wrap_pages",
+      "source_node": {
+        "$component_ref": "cta_pages"
+      },
+      "source_output": "pages",
+      "destination_node": {
+        "$component_ref": "cta_rows_wrap"
+      },
+      "destination_input": "pages"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_pages_to_cta_rows_wrap_pagesRead",
+      "source_node": {
+        "$component_ref": "cta_pages"
+      },
+      "source_output": "pagesRead",
+      "destination_node": {
+        "$component_ref": "cta_rows_wrap"
+      },
+      "destination_input": "pagesRead"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_rows_wrap_to_cta_rows_text",
+      "source_node": {
+        "$component_ref": "cta_rows_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "cta_rows"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_rows_to_cta_rows_branch_verdict",
+      "source_node": {
+        "$component_ref": "cta_rows"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "cta_rows_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_rows_to_cta_gate_pages",
+      "source_node": {
+        "$component_ref": "cta_rows"
+      },
+      "source_output": "rows",
+      "destination_node": {
+        "$component_ref": "cta_gate"
+      },
+      "destination_input": "pages"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_rows_to_cta_picked_wrap_rows",
+      "source_node": {
+        "$component_ref": "cta_rows"
+      },
+      "source_output": "rows",
+      "destination_node": {
+        "$component_ref": "cta_picked_wrap"
+      },
+      "destination_input": "rows"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_gate_to_cta_picked_wrap_pageAnswer",
+      "source_node": {
+        "$component_ref": "cta_gate"
+      },
+      "source_output": "pageAnswer",
+      "destination_node": {
+        "$component_ref": "cta_picked_wrap"
+      },
+      "destination_input": "pageAnswer"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_picked_wrap_to_cta_picked_text",
+      "source_node": {
+        "$component_ref": "cta_picked_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "cta_picked"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_picked_to_cta_picked_branch_verdict",
+      "source_node": {
+        "$component_ref": "cta_picked"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "cta_picked_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_to_cta_wrap_given",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "callToAction",
+      "destination_node": {
+        "$component_ref": "cta_wrap"
+      },
+      "destination_input": "given"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_picked_to_cta_wrap_picked",
+      "source_node": {
+        "$component_ref": "cta_picked"
+      },
+      "source_output": "picked",
+      "destination_node": {
+        "$component_ref": "cta_wrap"
+      },
+      "destination_input": "picked"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_text_gate_to_cta_wrap_typed",
+      "source_node": {
+        "$component_ref": "cta_text_gate"
+      },
+      "source_output": "userResponse",
+      "destination_node": {
+        "$component_ref": "cta_wrap"
+      },
+      "destination_input": "typed"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_wrap_to_cta_value_text",
+      "source_node": {
+        "$component_ref": "cta_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "cta_value"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_value_to_cta_branch_verdict",
+      "source_node": {
+        "$component_ref": "cta_value"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "cta_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_value_to_cta_refuse_sentence",
+      "source_node": {
+        "$component_ref": "cta_value"
+      },
+      "source_output": "sentence",
+      "destination_node": {
+        "$component_ref": "cta_refuse"
+      },
+      "destination_input": "sentence"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_to_cta_refuse_agent_run_id",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "cta_refuse"
+      },
+      "destination_input": "agent_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "cta_value_to_cta_refused_sentence",
+      "source_node": {
+        "$component_ref": "cta_value"
+      },
+      "source_output": "sentence",
+      "destination_node": {
+        "$component_ref": "cta_refused"
+      },
+      "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
@@ -1615,17 +2136,16 @@
             "cinatra_run_id",
             "contextParentPackageName",
             "offeringContextSlotId",
-            "contextProjectId"
+            "contextProjectId",
+            "callToAction"
           ],
           "required": [
             "offeringCompanyWebsite",
-            "callToAction",
             "senderName",
             "senderEmail"
           ],
           "a2uiSurfaceId": "email-outreach:step-0:setup",
           "inputRenderers": {
-            "callToAction": "@cinatra-ai/email-outreach-agent:cta",
             "senderEmail": "@cinatra-ai/email-outreach-agent:gmail-sender"
           }
         }
@@ -1664,7 +2184,7 @@
           "title": "callToAction",
           "type": "string",
           "default": "",
-          "description": "Call to action"
+          "description": "Call to action. Optional: when it is empty, the run asks for it before the campaign is set up."
         },
         {
           "title": "senderName",
@@ -1681,6 +2201,628 @@
           }
         }
       ]
+    },
+    "cta_given_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "cta_given_wrap",
+      "name": "Hand the call to action of the start to its check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the call to action the run was started with (callToAction, empty when the caller gave none) to cta_given as ONE JSON object, every backtick written as \\u0060. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "callToAction",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"given\": {{ callToAction | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "cta_given": {
+      "component_type": "PluginExtractNode",
+      "id": "cta_given",
+      "name": "Check whether the run was started with a call to action",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Answers given when the run was started with a call to action that is not empty after trimming white space, and ask otherwise. A program error or null leaves the output empty, which asks."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; if (.given | type) == \"string\" and (.given | jstrim) != \"\" then \"given\" else \"ask\" end"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "cta_given_branch": {
+      "component_type": "BranchingNode",
+      "id": "cta_given_branch",
+      "name": "Ask for the call to action only when the run was started without one",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "given goes straight on to cta_wrap, which keeps the call to action the run was started with; every other value goes to cta_pages, the read of the booking pages, and the person is asked."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "given"
+      ],
+      "mapping": {
+        "given": "given"
+      }
+    },
+    "cta_pages": {
+      "component_type": "ApiNode",
+      "id": "cta_pages",
+      "name": "Read the booking pages",
+      "url": "{{CINATRA_BASE_URL}}/api/llm-bridge",
+      "http_method": "POST",
+      "data": {
+        "system": "You are the booking page read of an email campaign's setup. Your answer is the list of booking pages the person may offer in the emails at the next step.\n\nStep 1: Call appointment_schedules_list({}) exactly once. Call no other tool. Its answer is an object whose items array holds the booking pages; each item carries an id, a title and a url.\n\nStep 2: Return ONLY this JSON: {\"pages\":[{\"id\":\"<id>\",\"title\":\"<title>\",\"detail\":\"<url>\"}],\"pagesRead\":\"ok\"}. \"pages\" holds one row for every item of the tool's answer, in the order the tool answered them: the item's id, its title, and its url as the detail. Copy each id, title and url exactly as the tool answered it. Do not filter, sort, merge, rename, shorten or add a row. When the items array is empty, return {\"pages\":[],\"pagesRead\":\"ok\"}.\n\nStep 3: When the tool call fails or is refused, or its answer holds no items array, return {\"pages\":[],\"pagesRead\":\"failed\"}. Do not describe the error and do not guess any page.",
+        "user": "Read the booking pages now and return the result as JSON.\nInputs:\n- agent_run_id: {{ agent_run_id }}",
+        "agent_run_id": "{{ agent_run_id }}"
+      },
+      "outputs": [
+        {
+          "title": "pages",
+          "type": "array",
+          "description": "One row for every booking page appointment_schedules_list answered, in its order: the page's id, its title, and its url as the detail.",
+          "json_schema": {
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "title": "pagesRead",
+          "type": "string",
+          "description": "\"ok\" when appointment_schedules_list answered its items, \"failed\" when it did not.",
+          "json_schema": {
+            "enum": [
+              "ok",
+              "failed"
+            ]
+          }
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "tools": [
+            "appointment_schedules_list"
+          ],
+          "description": "The one model step of the call to action: it calls the application's read-only appointment_schedules_list once and copies its items as rows. Nothing it answers is used unchecked: cta_rows keeps only rows with an id, a title and a web address, and any other answer, an empty or failed read included, leads to the text field (cta_text_gate)."
+        }
+      }
+    },
+    "cta_rows_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "cta_rows_wrap",
+      "name": "Hand the booking pages to their check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the rows and the read flag of cta_pages to cta_rows as ONE JSON object, every backtick written as \\u0060, with the most rows the choice offers (cap, the application's row bound of a choice screen, as review_rows_wrap states it). It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "pages",
+          "default": null
+        },
+        {
+          "title": "pagesRead",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"pages\": {{ pages | tojson | replace('`', '\\\\u0060') }}, \"read\": {{ pagesRead | tojson | replace('`', '\\\\u0060') }}, \"cap\": 200}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "cta_rows": {
+      "component_type": "PluginExtractNode",
+      "id": "cta_rows",
+      "name": "Check the booking pages and build the rows of the choice",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Keeps the rows of a read that answered ok whose id and title are text that is not empty and whose detail is a web address (http:// or https://, no white space), each id once, in the read's order, as {id, title, detail}. At least one such row, and no more than the cap, answers pick with the rows; anything else (no rows, a failed read, an answer that is not a list, more rows than the cap) answers type, and the person gets the text field. A program error or null leaves the outputs at their defaults, which also lead to the text field."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "rows",
+          "type": "array",
+          "default": []
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def isurl: type == \"string\" and length > 8 and ((.[0:8] | ascii_downcase) == \"https://\" or (.[0:7] | ascii_downcase) == \"http://\") and (explode | all(.[]; isws | not)); def okrow: type == \"object\" and (.id | type) == \"string\" and (.id | jstrim) != \"\" and (.title | type) == \"string\" and (.title | jstrim) != \"\" and (.detail | isurl); def result: if .read != \"ok\" or (.pages | type) != \"array\" then {verdict: \"type\", rows: []} else (if (.cap | type) == \"number\" then .cap else 0 end) as $cap | (reduce (.pages[] | select(okrow)) as $r ({seen: {}, rows: []}; if .seen[$r.id] then . else .seen[$r.id] = true | .rows += [{id: $r.id, title: $r.title, detail: $r.detail}] end) | .rows) as $O | if ($O | length) == 0 or ($O | length) > $cap then {verdict: \"type\", rows: []} else {verdict: \"pick\", rows: $O} end end; result | .verdict // \"\"",
+        "rows": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def isurl: type == \"string\" and length > 8 and ((.[0:8] | ascii_downcase) == \"https://\" or (.[0:7] | ascii_downcase) == \"http://\") and (explode | all(.[]; isws | not)); def okrow: type == \"object\" and (.id | type) == \"string\" and (.id | jstrim) != \"\" and (.title | type) == \"string\" and (.title | jstrim) != \"\" and (.detail | isurl); def result: if .read != \"ok\" or (.pages | type) != \"array\" then {verdict: \"type\", rows: []} else (if (.cap | type) == \"number\" then .cap else 0 end) as $cap | (reduce (.pages[] | select(okrow)) as $r ({seen: {}, rows: []}; if .seen[$r.id] then . else .seen[$r.id] = true | .rows += [{id: $r.id, title: $r.title, detail: $r.detail}] end) | .rows) as $O | if ($O | length) == 0 or ($O | length) > $cap then {verdict: \"type\", rows: []} else {verdict: \"pick\", rows: $O} end end; result | .rows // []"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "cta_rows_branch": {
+      "component_type": "BranchingNode",
+      "id": "cta_rows_branch",
+      "name": "Offer the booking pages only when there are some",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "pick goes on to the choice of a booking page (cta_gate); every other value goes to the text field (cta_text_gate). A choice with no rows is never shown: it would draw no picker and no button."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "pick"
+      ],
+      "mapping": {
+        "pick": "pick"
+      }
+    },
+    "cta_gate": {
+      "component_type": "InputMessageNode",
+      "id": "cta_gate",
+      "name": "Choose a booking page",
+      "inputs": [
+        {
+          "title": "pages",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": true,
+          "a2uiSurfaceId": "email-outreach:call-to-action:booking-page",
+          "autoSkipWhenInputsPresent": false,
+          "surfaceGateInputs": true,
+          "description": "Offers the person's booking pages; the one picked becomes the call to action. Picking none goes on to the text field (cta_text_gate). The application draws this step from the choice it declares.",
+          "choice": {
+            "rowsFrom": "pages",
+            "selection": "one",
+            "minSelected": 0,
+            "question": "Which booking page should the emails offer? Pick none to write the call to action yourself.",
+            "submitLabel": "Continue",
+            "emptyText": "There are no booking pages to offer.",
+            "errorText": "The booking pages could not be shown, so none can be picked."
+          }
+        }
+      },
+      "outputs": [
+        {
+          "title": "pageAnswer",
+          "type": "string"
+        }
+      ]
+    },
+    "cta_picked_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "cta_picked_wrap",
+      "name": "Hand the booking pages and the answer of the choice to their check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the rows the choice offered (cta_rows) and its answer to cta_picked as ONE JSON object, every backtick written as \\u0060. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "rows",
+          "default": null
+        },
+        {
+          "title": "pageAnswer",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"rows\": {{ rows | tojson | replace('`', '\\\\u0060') }}, \"answer\": {{ pageAnswer | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "cta_picked": {
+      "component_type": "PluginExtractNode",
+      "id": "cta_picked",
+      "name": "Turn the picked booking page into the call to action",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Reads the answer of the choice ({\"selected\":[{\"id\",\"title\"}]}). Exactly one picked id that is a row the choice offered answers picked, with the call to action Book a meeting: and the web address of that row, taken from the offered rows and never from the answer's title. No pick, an answer that cannot be read, or a pick the rows do not hold answers type, and the person gets the text field."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "picked",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def picks: (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" then [$a.selected[] | select(type == \"object\" and (.id | type) == \"string\") | .id] | unique else [] end; def result: picks as $P | (if (.rows | type) == \"array\" then .rows else [] end) as $R | if ($P | length) != 1 then {verdict: \"type\"} else ([$R[] | select(type == \"object\" and .id == $P[0] and (.detail | type) == \"string\")] | .[0]) as $row | if $row == null then {verdict: \"type\"} else {verdict: \"picked\", picked: (\"Book a meeting: \" + $row.detail)} end end; result | .verdict // \"\"",
+        "picked": "def picks: (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" then [$a.selected[] | select(type == \"object\" and (.id | type) == \"string\") | .id] | unique else [] end; def result: picks as $P | (if (.rows | type) == \"array\" then .rows else [] end) as $R | if ($P | length) != 1 then {verdict: \"type\"} else ([$R[] | select(type == \"object\" and .id == $P[0] and (.detail | type) == \"string\")] | .[0]) as $row | if $row == null then {verdict: \"type\"} else {verdict: \"picked\", picked: (\"Book a meeting: \" + $row.detail)} end end; result | .picked // \"\""
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "cta_picked_branch": {
+      "component_type": "BranchingNode",
+      "id": "cta_picked_branch",
+      "name": "Ask for the text when no booking page was picked",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "picked goes on to cta_wrap with the call to action of the picked page; every other value goes to the text field (cta_text_gate)."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "picked"
+      ],
+      "mapping": {
+        "picked": "picked"
+      }
+    },
+    "cta_text_gate": {
+      "component_type": "InputMessageNode",
+      "id": "cta_text_gate",
+      "name": "Write the call to action",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": true,
+          "description": "Asks the person for the call to action in one text field, when there is no booking page to offer or none was picked. It declares only a schema, so the application draws it with its plain field. The field is named userResponse and marked x-required: the application then holds the step's Continue until text is written, and sends the written text as the step's answer on the run panel too, where an answer under another name would reach the flow only as the approval placeholder.",
+          "inputMessageSchema": {
+            "type": "object",
+            "title": "Call to action",
+            "description": "What should the emails ask the reader to do?",
+            "properties": {
+              "userResponse": {
+                "type": "string",
+                "title": "Call to action",
+                "x-multiline": true,
+                "x-required": true
+              }
+            },
+            "required": [
+              "userResponse"
+            ]
+          }
+        }
+      },
+      "outputs": [
+        {
+          "title": "userResponse",
+          "type": "string"
+        }
+      ]
+    },
+    "cta_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "cta_wrap",
+      "name": "Hand every answer for the call to action to its check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the call to action the run was started with (given), the one of the picked booking page (picked) and the answer of the text field (typed) to cta_value as ONE JSON object, every backtick written as \\u0060; a value no step on this road wrote is empty. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "given",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "picked",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "typed",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"given\": {{ given | tojson | replace('`', '\\\\u0060') }}, \"picked\": {{ picked | tojson | replace('`', '\\\\u0060') }}, \"typed\": {{ typed | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "cta_value": {
+      "component_type": "PluginExtractNode",
+      "id": "cta_value",
+      "name": "Settle the one call to action of the campaign",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Answers ok with the one call to action every later step reads: the one the run was started with, else the one of the picked booking page, else the text typed in the field. The field's answer arrives as the typed text itself (a step with one text field), as the JSON text of that text, or as the JSON object {\"userResponse\": <text>}; any other answer is the typed text as written, a number, true or a list included, except a JSON object without that key and the placeholders [Approved by operator] and [Rejected by operator], which carry no text. Each is kept as written; it counts only when it is not empty after trimming white space. When none counts, it answers the sentence the run fails with, before the campaign is set up."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "callToAction",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "No call to action was given, so the campaign was not set up and no email was drafted or sent."
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def textof: if type == \"string\" then . else \"\" end; def typed: (.typed | textof) as $s | ($s | try fromjson catch null) as $t | if ($t | type) == \"object\" then (if ($t | has(\"userResponse\")) then ($t.userResponse | textof) else \"\" end) elif ($t | type) == \"string\" then $t elif ($s | jstrim) == \"[Approved by operator]\" or ($s | jstrim) == \"[Rejected by operator]\" then \"\" else $s end; def result: (.given | textof) as $g | (.picked | textof) as $p | typed as $y | if ($g | jstrim) != \"\" then {verdict: \"ok\", callToAction: $g} elif ($p | jstrim) != \"\" then {verdict: \"ok\", callToAction: $p} elif ($y | jstrim) != \"\" then {verdict: \"ok\", callToAction: $y} else {sentence: \"No call to action was given, so the campaign was not set up and no email was drafted or sent.\"} end; result | .verdict // \"refused\"",
+        "callToAction": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def textof: if type == \"string\" then . else \"\" end; def typed: (.typed | textof) as $s | ($s | try fromjson catch null) as $t | if ($t | type) == \"object\" then (if ($t | has(\"userResponse\")) then ($t.userResponse | textof) else \"\" end) elif ($t | type) == \"string\" then $t elif ($s | jstrim) == \"[Approved by operator]\" or ($s | jstrim) == \"[Rejected by operator]\" then \"\" else $s end; def result: (.given | textof) as $g | (.picked | textof) as $p | typed as $y | if ($g | jstrim) != \"\" then {verdict: \"ok\", callToAction: $g} elif ($p | jstrim) != \"\" then {verdict: \"ok\", callToAction: $p} elif ($y | jstrim) != \"\" then {verdict: \"ok\", callToAction: $y} else {sentence: \"No call to action was given, so the campaign was not set up and no email was drafted or sent.\"} end; result | .callToAction // \"\"",
+        "sentence": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def textof: if type == \"string\" then . else \"\" end; def typed: (.typed | textof) as $s | ($s | try fromjson catch null) as $t | if ($t | type) == \"object\" then (if ($t | has(\"userResponse\")) then ($t.userResponse | textof) else \"\" end) elif ($t | type) == \"string\" then $t elif ($s | jstrim) == \"[Approved by operator]\" or ($s | jstrim) == \"[Rejected by operator]\" then \"\" else $s end; def result: (.given | textof) as $g | (.picked | textof) as $p | typed as $y | if ($g | jstrim) != \"\" then {verdict: \"ok\", callToAction: $g} elif ($p | jstrim) != \"\" then {verdict: \"ok\", callToAction: $p} elif ($y | jstrim) != \"\" then {verdict: \"ok\", callToAction: $y} else {sentence: \"No call to action was given, so the campaign was not set up and no email was drafted or sent.\"} end; result | .sentence // \"\""
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "cta_branch": {
+      "component_type": "BranchingNode",
+      "id": "cta_branch",
+      "name": "Set up the campaign only with a call to action",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "ok goes on to the campaign setup with the settled call to action; every other verdict goes to cta_refuse, which fails the run with the sentence of cta_value before anything is saved."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "ok"
+      ],
+      "mapping": {
+        "ok": "ok"
+      }
+    },
+    "cta_refuse": {
+      "component_type": "ApiNode",
+      "id": "cta_refuse",
+      "name": "Fail the run with the sentence of cta_value",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "run_refuse",
+        "input": {
+          "sentence": "{{ sentence }}"
+        },
+        "agent_run_id": "{{ agent_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "No call to action was given, so the campaign was not set up and no email was drafted or sent."
+        },
+        {
+          "title": "agent_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "ok",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Calls the application's run_refuse with the sentence of cta_value, so this step fails and the run ends as failed with that sentence, before the campaign is set up. It reads and writes nothing."
+        }
+      }
+    },
+    "cta_refused": {
+      "component_type": "OutputMessageNode",
+      "id": "cta_refused",
+      "name": "No call to action was given",
+      "inputs": [
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "No call to action was given, so the campaign was not set up and no email was drafted or sent."
+        }
+      ],
+      "message": "{{ sentence }}",
+      "metadata": {
+        "cinatra": {
+          "purpose": "plain-language-ending-without-a-call-to-action",
+          "description": "Reached only if the run_refuse step before it does not fail the run: the same sentence as the closing message, then the end. The campaign setup is never reached from here."
+        }
+      }
     },
     "context_setup_name_wrap": {
       "component_type": "PluginTemplateNode",
@@ -1878,7 +3020,8 @@
       "outputs": [
         {
           "title": "campaignId",
-          "type": "string"
+          "type": "string",
+          "default": ""
         },
         {
           "title": "recipientCount",
@@ -1901,7 +3044,8 @@
       "inputs": [
         {
           "title": "campaignId",
-          "type": "string"
+          "type": "string",
+          "default": ""
         },
         {
           "title": "recipientCount",
@@ -8413,7 +9557,7 @@
           "default": 0
         }
       ],
-      "message": "This campaign stopped before any email was drafted: {{ recipientCount }} recipients are confirmed, and one campaign sends to at most 50. Start the campaign again with fewer or smaller lists, or remove recipients on the review, so that at most 50 remain.",
+      "message": "This campaign stopped before any email was drafted: {{ recipientCount }} recipients are confirmed, and one campaign sends to at most 50. Start the campaign again with fewer or smaller lists so that at most 50 remain; when the lists hold up to 200 recipients, you can also leave recipients out on the review.",
       "metadata": {
         "cinatra": {
           "purpose": "plain-language-ending-for-too-many-confirmed-recipients"

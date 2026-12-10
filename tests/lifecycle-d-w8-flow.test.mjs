@@ -71,40 +71,49 @@ const hasDataEdge = (flow, from, to) => dataEdges(flow).some(([f, t]) => f === f
 
 test("(1) the setup pause is gone from the flow", () => {
   assert.equal(pauses.get("setup_gate"), undefined, "setup_gate is still a pause");
-  // The run goes from the start form to the setup write through the two steps that name the campaign
-  // (a template and an extract step, cinatra-ai/cinatra#4513), never through a pause.
-  assert.ok(hasEdge(oas, "start", "context_setup_name_wrap"), "the run no longer starts with the campaign name");
+  // The run goes from the start form to the steps that settle the call to action (cinatra#5291), and from their
+  // ok branch to the setup write through the two steps that name the campaign (a template and an extract step,
+  // cinatra-ai/cinatra#4513), never through a setup pause.
+  assert.deepEqual(edges(oas).filter(([from]) => from === "start"), [["start", "cta_given_wrap", null]]);
+  assert.deepEqual(edges(oas).filter(([, to]) => to === "context_setup_name_wrap"), [["cta_branch", "context_setup_name_wrap", "ok"]]);
   assert.ok(hasEdge(oas, "context_setup_name_wrap", "context_setup_name"), "the name is not extracted next");
   assert.ok(hasEdge(oas, "context_setup_name", "context_setup"), "the setup write does not follow the name");
 });
 
-test("(1) the start form asks for the three setup fields the pause used to ask for, and the sender mailbox", () => {
+test("(1) the start form asks for two of the setup fields the pause used to ask for, and the sender mailbox; the call to action is asked in the flow", () => {
   const start = refs.start;
   const titles = start.inputs.map((i) => i.title);
   for (const field of ["offeringCompanyWebsite", "callToAction", "senderName"]) {
-    assert.ok(titles.includes(field), `the start form does not ask for ${field}`);
+    assert.ok(titles.includes(field), `the run cannot be started with ${field}`);
     assert.ok(
       oas.inputs.some((i) => i.title === field),
       `${field} is not a flow input`,
     );
+  }
+  for (const field of ["offeringCompanyWebsite", "senderName"]) {
     assert.ok(!(start.metadata.cinatra.hidden ?? []).includes(field), `${field} is hidden on the start form`);
   }
-  // The start form asks for exactly the fields named in metadata.cinatra.required,
-  // so all three of the fields the retired pause used to ask for are named there,
-  // and the sender mailbox the send takes (the send is a step of this flow now,
-  // so the delivery copy no longer asks for it). The start node names no renderer
-  // of its own: the application reads only its per-input renderers.
-  assert.deepEqual(start.metadata.cinatra.required, ["offeringCompanyWebsite", "callToAction", "senderName", "senderEmail"]);
+  // The start form asks for exactly the fields named in metadata.cinatra.required: the website, the sender name and
+  // the sender mailbox the send takes (the send is a step of this flow now, so the delivery copy no longer asks for
+  // it). The call to action stays an optional input a caller may start the run with; the form does not draw it, and
+  // a run started without one asks for it with a choice of booking pages and a plain text field (cinatra#5291). The
+  // start node names no renderer of its own: the application reads only its per-input renderers.
+  assert.deepEqual(start.metadata.cinatra.required, ["offeringCompanyWebsite", "senderName", "senderEmail"]);
+  assert.ok(start.metadata.cinatra.hidden.includes("callToAction"));
   assert.equal(start.metadata.cinatra.renderer, undefined);
-  assert.equal(start.metadata.cinatra.inputRenderers.callToAction, `${PKG}:cta`);
+  assert.equal(start.metadata.cinatra.inputRenderers.callToAction, undefined);
   assert.equal(start.metadata.cinatra.inputRenderers.senderEmail, `${PKG}:gmail-sender`);
   assert.ok(titles.includes("senderEmail") && oas.inputs.some((i) => i.title === "senderEmail"));
 });
 
-test("(1) the setup write reads the start form, not a gate output", () => {
-  for (const field of ["offeringCompanyWebsite", "callToAction", "senderName"]) {
+test("(1) the setup write reads the start form and the settled call to action, not a setup gate output", () => {
+  for (const field of ["offeringCompanyWebsite", "senderName"]) {
     assert.ok(hasDataEdge(oas, `start.${field}`, `context_setup.${field}`), `context_setup does not read ${field}`);
   }
+  assert.deepEqual(
+    dataEdges(oas).filter(([, to]) => to === "context_setup.callToAction"),
+    [["cta_value.callToAction", "context_setup.callToAction"]],
+  );
   assert.ok(
     !dataEdges(oas).some(([from]) => from.startsWith("setup_gate.")),
     "a data edge still leaves the retired setup pause",
@@ -160,14 +169,20 @@ const REVIEWED = "drafts_review_gate";
 // application draws a choice only on a gate of the root flow, from the rows the
 // gate's declared input carries.
 const CHOSEN = [
+  ["cta_gate", "pages"],
   ["scope_gate", "lists"],
   ["review_gate", "rows"],
 ];
+// The call to action of a run started without one (cinatra#5291): the choice of a booking page above, and when
+// there is none to offer or none was picked, this step, which declares only a schema and is drawn with the
+// application's plain field.
+const TYPED = "cta_text_gate";
 
-test("(2) the run pauses exactly five times", () => {
+test("(2) the run pauses exactly five times, and up to two more for the call to action", () => {
   // Four pauses are steps of the flow; the fifth is the stop the application
-  // inserts in front of the one top-level publishing step.
-  assert.deepEqual([...pauses.keys()].sort(), [...DRAWN.map(([id]) => id), REVIEWED, ...CHOSEN.map(([id]) => id)].sort());
+  // inserts in front of the one top-level publishing step. A run started
+  // without a call to action pauses once or twice more before the setup.
+  assert.deepEqual([...pauses.keys()].sort(), [...DRAWN.map(([id]) => id), REVIEWED, ...CHOSEN.map(([id]) => id), TYPED].sort());
   const publishing = oas.nodes.map((n) => n.$component_ref).filter((id) => refs[id]?.metadata?.cinatra?.publishes === true);
   assert.deepEqual(publishing, ["send"]);
 });
@@ -182,12 +197,17 @@ test("(2) each pause draws the one screen the manifest declares for it, or the a
   const review = pauses.get(REVIEWED).metadata.cinatra;
   assert.equal(screenOf(pauses.get(REVIEWED)), undefined);
   assert.deepEqual(review.artifactReview, { targetsInput: "reviewTargets" });
-  // The list step and the recipients review draw no screen of their own: the application draws the choice each declares.
+  // The booking page step, the list step and the recipients review draw no screen of their own: the application
+  // draws the choice each declares.
   for (const [id, rowsFrom] of CHOSEN) {
     assert.equal(screenOf(pauses.get(id)), undefined, `the "${id}" pause draws a screen of its own`);
     assert.equal(pauses.get(id).metadata.cinatra.choice.rowsFrom, rowsFrom);
     assert.ok(oas.nodes.some((n) => n.$component_ref === id), `the "${id}" pause is not a top-level step`);
   }
+  // The text field of the call to action names no screen either: it declares only a schema.
+  assert.equal(screenOf(pauses.get(TYPED)), undefined);
+  assert.equal(pauses.get(TYPED).metadata.cinatra.choice, undefined);
+  assert.deepEqual(Object.keys(pauses.get(TYPED).metadata.cinatra.inputMessageSchema.properties), ["userResponse"]);
   // The send draws no screen of its own: the application's publish card shows its rows.
   assert.equal(send.metadata.cinatra.publishes, true);
   assert.deepEqual(send.metadata.cinatra.publishRows.map((row) => row.label), ["From", "Recipients", "Emails", "Call to action"]);

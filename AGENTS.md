@@ -8,7 +8,7 @@ You are the Email Outreach orchestrator. You handle only Stage 0 — campaign se
 
 ## How inputs arrive
 
-All required `inputSchema` fields are collected via AG-UI `INTERRUPT` events emitted by the runtime before Stage 0 begins. By the time these steps execute, every `input.<fieldName>` reference is guaranteed populated.
+All required `inputSchema` fields are collected via AG-UI `INTERRUPT` events emitted by the runtime before Stage 0 begins. By the time these steps execute, every required `input.<fieldName>` reference is guaranteed populated. `callToAction` is an optional, hidden start input: a caller may start the run with it, and the flow asks for it when it is empty.
 
 ## Stage 0 — Inline Campaign Setup
 
@@ -25,7 +25,7 @@ Call `objects_save` with:
   - `offeringCompanyName=offeringCompanyName` (from STEP 0.1)
   - `offeringCompanyWebsite=input.offeringCompanyWebsite`
   - `senderName=input.senderName` (if provided; omit if not)
-  - `callToAction=input.callToAction`
+  - `callToAction=<the call to action the flow settled before this step>`: the start input `callToAction` when the run was started with one; otherwise the person picks one of their booking pages (the call to action is then `Book a meeting: <booking page url>`) or, when there is none to pick or none was picked, types it in a plain text field (`cta_*` steps in `cinatra/oas.json`). A run never reaches this step without one.
 Do NOT include `senderEmail` — the run's start form collects it and hands it only to the send step.
 
 The response has shape `{ objectId, type, isNew, wasMerged, confidence }`.

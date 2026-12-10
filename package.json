@@ -86,13 +86,6 @@
     "hasApprovalGates": true,
     "toolAccess": [],
     "ownerOrgId": null,
-    "fieldRenderers": [
-      {
-        "id": "@cinatra-ai/email-outreach-agent:cta",
-        "kind": "cta",
-        "priority": 90
-      }
-    ],
     "produces": [
       {
         "extension": "@cinatra-ai/email-artifacts",
