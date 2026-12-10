@@ -1,51 +1,58 @@
 // ---------------------------------------------------------------------------
-// A recipient removed on the review is not drafted or mailed — zero-dependency,
-// runs under tests/run.mjs. cinatra-ai/cinatra#3089.
+// A recipient left out at the review is not drafted, filed or mailed —
+// zero-dependency but for the jq command line tool, runs under tests/run.mjs.
+// cinatra-ai/cinatra#3089, cinatra-ai/cinatra#5291.
 //
-// The recipients review lets the operator remove recipients. The review's answer
-// lists the removals; the platform applies them only when a step after the review
-// calls its recipients persist, `email_outreach_recipients_update`, with that
-// answer. The persist removes the rows, by contactId, from the run's own recipients
-// object, in place. Drafting, recipient filing and the send all read that object
-// through `confirmedRecipientsRef`, so they see the reviewed list only if the
-// persist ran before them.
+// The recipients review is a gate of the root flow that declares a choice: the
+// person ticks the recipients the run should leave out. Generic steps of the
+// recipient selection agent's own flow, hoisted with the gate to the outreach
+// flow's top level, apply the answer: a read of the list the recipient fetch
+// saved builds the rows, a jq step keeps the recipients not ticked, and the
+// host's objects_update writes them onto the SAME stored object. Drafting,
+// recipient filing and the send all read that object through
+// `confirmedRecipientsRef`, so they see the kept list only if the write ran
+// before them.
 //
-// This suite runs the outreach's recipients sub-flow as declared in cinatra/oas.json
-// (its steps in control order, each step's inputs from its data edges), with:
-//   - the review's answer as the operator's input, in the shape the review screen
-//     sends (cinatra-ai/email-artifacts src/renderers/campaign-recipients-review.tsx,
-//     buildResumePayload: campaignId, approvedRecipientIds, removedRecipients with
-//     id, contactId, accountId and recipientEmail, edited; no decision field),
-//   - a copy of the platform's recipients persist (cinatra
-//     src/app/api/agents/passthrough/recipients-review-seam.ts and
-//     packages/agents/src/mcp/recipients-persist-handler.ts): it admits only a run
-//     whose package is the id scope of a `campaign-recipients-review` binding with
-//     `midRunHitl`, it parses the answer verbatim from the step's input and needs
-//     its removedRecipients array, and it removes exactly the rows whose contactId
-//     a removal names, in place, from the run's recipients object,
-//   - a stand-in for the generating step, which saves the recipients object,
-//   - a stand-in for the list read before the account scope (one list), the
-//     step that hands it to the picker (no output), and the branch after the
-//     account scope, which follows the edge its mapping names for the answer
-//     (the scope here is no refresh value, so the default edge).
-// Then it follows `confirmedRecipientsRef` into the drafting and delivery
-// sub-flows and reads what each of their steps would read.
+// This suite runs the outreach flow as declared in cinatra/oas.json, from the
+// recipients copy to the step after the review (its steps in control order,
+// each step's inputs from its data edges, a declared default where no step on
+// the path wrote the value), with:
+//   - a stand-in for the recipient fetch inside the copy, which saves the
+//     recipients object for this run,
+//   - the template steps rendered in the one slot form they use (a value
+//     through tojson, every backtick written as `), and the extract steps'
+//     jq programs run with the jq command line tool (a program error or null
+//     leaves the output at its default, as the runtime does),
+//   - the host's objects_read: one object of this run, answered with its type
+//     and data, any other refused (the objects port's lineage rule),
+//   - the host's objects_update: the patch arrives as JSON text, which the
+//     passthrough's objects_update seam parses into a plain object (anything
+//     else is refused), and the handler merges it at the top level onto the
+//     stored data; an empty patch writes nothing,
+//   - the host's run_refuse: the step fails and the run ends with the sentence,
+//   - the review's answer as the person's input, in the shape the application
+//     sends for a choice: {"selected":[{"id","title"}]}, the ticked rows.
+// Then it follows `confirmedRecipientsRef` into the drafting and delivery copies
+// and reads what each of their steps would read.
 // ---------------------------------------------------------------------------
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const oas = JSON.parse(readFileSync(path.join(root, "cinatra/oas.json"), "utf8"));
-const manifest = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+const oasRaw = readFileSync(path.join(root, "cinatra/oas.json"), "utf8");
+const oas = JSON.parse(oasRaw);
+const manifestRaw = readFileSync(path.join(root, "package.json"), "utf8");
 const refs = oas.$referenced_components;
 
 const RECIPIENTS_TYPE = "@cinatra-ai/campaigns:recipients";
-const PERSIST_TOOL = "email_outreach_recipients_update";
-const REVIEW_KIND = "campaign-recipients-review";
+const RUN_ID = "run-1";
+const LIST_ID = "obj-recipients-1";
+const GATE = "review_gate";
 
 const ROWS = [
   { contactId: "c-1", name: "Ada Example", title: "", email: "ada@example.com", accountId: "a-1", accountName: "Example One" },
@@ -55,131 +62,210 @@ const ROWS = [
 
 const refOf = (n) => n?.$component_ref;
 
-/** The answer the recipients review screen sends: the kept ids and the explicit removals. */
-function reviewAnswer(removedIds) {
-  const removed = ROWS.filter((r) => removedIds.includes(r.contactId));
-  const kept = ROWS.filter((r) => !removedIds.includes(r.contactId));
-  return JSON.stringify({
-    campaignId: "campaign-1",
-    approvedRecipientIds: kept.map((r) => r.contactId),
-    removedRecipients: removed.map((r) => ({
-      id: r.contactId,
-      contactId: r.contactId,
-      accountId: r.accountId,
-      recipientEmail: r.email,
-    })),
-    edited: removed.length > 0,
+/** The answer the application sends for the review's choice: the ticked rows. */
+function ticked(...ids) {
+  return JSON.stringify({ selected: ids.map((id) => ({ id, title: ROWS.find((r) => r.contactId === id)?.name ?? id })) });
+}
+
+// --- the runtime's steps -------------------------------------------------------
+
+/** The slot form the template steps use: a value as JSON, every backtick escaped. */
+const TEMPLATE_SLOT = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\|\s*tojson\s*\|\s*replace\('`',\s*'\\\\u0060'\)\s*\}\}/g;
+
+function renderTemplate(step, inputs) {
+  const rest = step.template.replace(TEMPLATE_SLOT, "");
+  if (/\{\{|\{%|\{#/.test(rest)) throw new Error(`${step.id}: a template form this trace does not render`);
+  return step.template.replace(TEMPLATE_SLOT, (_, name) => {
+    if (!Object.hasOwn(inputs, name)) throw new Error(`${step.id}: the slot ${name} has no input`);
+    return JSON.stringify(inputs[name] ?? null).replace(/`/g, "\\u0060");
   });
 }
 
-/** Packages the platform's persist admits: the id scope of every mid-run review binding. */
-function admittedPackages() {
-  return new Set(
-    (manifest.cinatra?.fieldRenderers ?? [])
-      .filter((b) => b && b.kind === REVIEW_KIND && b.midRunHitl === true && typeof b.id === "string")
-      .map((b) => b.id.split(":")[0])
-      .filter((pkg) => pkg.length > 0),
-  );
-}
-
-/** Replaces each `{{ name }}` with the step's input of that name; any other markup is an error. */
-function render(template, inputs) {
-  const out = template.replace(/\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g, (_, name) => {
-    assert.ok(Object.hasOwn(inputs, name), `the template reads '${name}', which no data edge feeds`);
-    return String(inputs[name]);
-  });
-  assert.ok(!/\{\{|\{%/.test(out), `unknown template markup: ${template}`);
-  return out;
-}
-
-/** The platform's recipients persist, as copied above. */
-function persist(store, node, inputs) {
-  assert.ok(
-    admittedPackages().has(manifest.name),
-    `${PERSIST_TOOL} refuses a run of ${manifest.name}: its package declares no ${REVIEW_KIND} mid-run binding`,
-  );
-  assert.equal(render(node.data.agent_run_id, inputs), "run-1", "the persist is not called for this run");
-  const resumePayloadJson = render(node.data.input.resumePayloadJson, inputs);
-  const payload = JSON.parse(resumePayloadJson);
-  assert.ok(Array.isArray(payload.removedRecipients), "the answer carries no removedRecipients array");
-  const removed = payload.removedRecipients.map((r) => (typeof r?.contactId === "string" && r.contactId ? r.contactId : null));
-  assert.ok(!removed.includes(null), "a removal names no contactId");
-  const bundles = [...store.values()].filter((o) => o.type === RECIPIENTS_TYPE);
-  assert.equal(bundles.length, 1, "the run holds no recipients object");
-  const kept = bundles[0].data.confirmedRecipients.filter((r) => !removed.includes(r.contactId));
-  if (kept.length !== bundles[0].data.confirmedRecipients.length) {
-    bundles[0].data = { ...bundles[0].data, confirmedRecipients: kept, recipientCount: kept.length };
+function extract(step, text) {
+  JSON.parse(text);
+  const outputs = {};
+  for (const output of step.outputs) {
+    let answer = null;
+    try {
+      answer = JSON.parse(
+        execFileSync("jq", ["-c", step.output_values[output.title]], { input: text, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }),
+      );
+    } catch {
+      answer = null;
+    }
+    outputs[output.title] = answer === null ? output.default : answer;
   }
-  return { ok: true, reviewedRecipients: kept, reviewedCount: kept.length };
+  return outputs;
 }
 
-/** Runs the recipients sub-flow; returns its end values. */
-function runRecipients(store, answer) {
-  const flow = refs["email-recipient-selection-subflow"];
+/** Fills every `{{ name }}` slot of the strings in `value`, once; a missing input throws (StrictUndefined). */
+function fill(value, inputs) {
+  if (typeof value === "string") {
+    const rest = value.replace(/\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g, "");
+    if (/\{\{|\{%|\{#/.test(rest)) throw new Error(`a call-data form this trace does not render: ${value}`);
+    return value.replace(/\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g, (_, name) => {
+      if (!Object.hasOwn(inputs, name)) throw new Error(`the slot ${name} has no input`);
+      return String(inputs[name]);
+    });
+  }
+  if (Array.isArray(value)) return value.map((v) => fill(v, inputs));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fill(v, inputs)]));
+  return value;
+}
+
+/** The passthrough's objects_update seam, as cinatra src/app/api/agents/passthrough/objects-update-seam.ts reads it. */
+function shapeObjectsUpdateInput(raw) {
+  const plain = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  if (raw.data === undefined || plain(raw.data)) return raw;
+  if (typeof raw.data !== "string") throw new Error("objects_update input.data must be a plain JSON object");
+  const parsed = JSON.parse(raw.data);
+  if (!plain(parsed)) throw new Error("objects_update input.data must be a plain JSON object");
+  return { ...raw, data: parsed };
+}
+
+/** The host's answer to one passthrough call of the run. */
+function host(world, tool, input, agentRunId) {
+  assert.equal(agentRunId, RUN_ID, `${tool} is not called for this run`);
+  if (tool === "objects_read") {
+    const row = world.store.get(input.objectId);
+    if (!row || row.runId !== RUN_ID) throw new Error(`objects_read: ${input.objectId} is not an object of this run`);
+    return { objectId: input.objectId, type: row.type, data: row.data };
+  }
+  if (tool === "objects_update") {
+    const shaped = shapeObjectsUpdateInput(input);
+    const row = world.store.get(shaped.objectId);
+    assert.ok(row && row.runId === RUN_ID, `objects_update: ${shaped.objectId} is not an object of this run`);
+    if (Object.keys(shaped.data ?? {}).length > 0) {
+      row.data = { ...row.data, ...shaped.data };
+      world.writes.push(shaped.objectId);
+    }
+    return { ok: true, changeSetId: "cs-1" };
+  }
+  assert.fail(`the run calls ${tool}, which this suite does not model`);
+}
+
+/** The inputs a step consumes: an end names them under outputs, a flow step takes its subflow's. */
+function consumed(step) {
+  if (step.component_type === "EndNode") return step.outputs ?? [];
+  if (step.component_type === "FlowNode") return refs[refOf(step.subflow)].inputs ?? [];
+  return step.inputs ?? [];
+}
+
+/**
+ * Runs `flow` from `fromId` until a step of `stopAt`; returns where it stopped and what it saw. Each input is the
+ * value a step already run on this path wrote over a data edge, else its declared default; a step with neither is
+ * an error (the runtime refuses to mount such a flow).
+ */
+function run(world, flow, fromId, values, stopAt) {
   const steps = flow.$referenced_components;
-  const values = new Map(); // "<step>.<output>" -> value
   const inputsOf = (id) => {
     const out = {};
-    for (const e of flow.data_flow_connections) {
-      if (refOf(e.destination_node) !== id) continue;
-      const key = `${refOf(e.source_node)}.${e.source_output}`;
-      assert.ok(values.has(key), `${id}.${e.destination_input} reads ${key} before it is written`);
-      out[e.destination_input] = values.get(key);
+    for (const descriptor of consumed(steps[id])) {
+      const edge = flow.data_flow_connections.find((e) => refOf(e.destination_node) === id && e.destination_input === descriptor.title);
+      const key = edge ? `${refOf(edge.source_node)}.${edge.source_output}` : null;
+      if (key && values.has(key)) out[descriptor.title] = values.get(key);
+      else if (Object.hasOwn(descriptor, "default")) out[descriptor.title] = descriptor.default;
+      else if (steps[id].component_type !== "StartNode") assert.fail(`${id}.${descriptor.title} has no value on this path`);
     }
     return out;
   };
-  const flowInputs = { agent_run_id: "run-1", campaignId: "campaign-1" };
-  let id = Object.keys(steps).find((k) => steps[k].component_type === "StartNode");
-  for (let guard = 0; guard < 50; guard++) {
-    const node = steps[id];
+  let id = fromId;
+  for (let guard = 0; guard < 100; guard++) {
+    if (stopAt.includes(id)) return { at: id, inputs: inputsOf(id) };
+    const step = steps[id];
+    assert.ok(step, `no step ${id}`);
+    world.visited.push(id);
     const inputs = inputsOf(id);
-    let outputs;
-    if (node.component_type === "StartNode") {
-      outputs = Object.fromEntries(node.inputs.map((i) => [i.title, flowInputs[i.title] ?? null]));
-    } else if (node.component_type === "InputMessageNode" && id.endsWith("scope_gate")) {
-      outputs = { accountScope: JSON.stringify(["list-1"]) };
-    } else if (node.component_type === "InputMessageNode" && id.endsWith("review_gate")) {
-      outputs = { userResponse: answer };
-    } else if (node.component_type === "ApiNode" && node.data?.tool === PERSIST_TOOL) {
-      outputs = persist(store, node, inputs);
-    } else if (node.component_type === "ApiNode" && id.endsWith("fetch_lists")) {
-      outputs = { lists: [{ id: "list-1", name: "List one" }], listsRead: "ok" };
-    } else if (node.component_type === "OutputMessageNode") {
-      outputs = {};
-    } else if (node.component_type === "BranchingNode") {
-      outputs = {};
-    } else if (node.component_type === "ApiNode" && id.endsWith("generate")) {
-      store.set("obj-recipients-1", { type: RECIPIENTS_TYPE, data: { confirmedRecipients: ROWS.map((r) => ({ ...r })) } });
-      outputs = { confirmedRecipientsRef: "obj-recipients-1", recipientCount: ROWS.length, confirmedRecipients: ROWS };
-    } else if (node.component_type === "EndNode") {
-      return inputs;
+    let outputs = {};
+    if (step.component_type === "StartNode") {
+      outputs = Object.fromEntries(step.inputs.map((i) => [i.title, world.copyInputs[i.title] ?? i.default ?? null]));
+    } else if (step.component_type === "FlowNode") {
+      const subflow = refs[refOf(step.subflow)];
+      const start = refOf(subflow.start_node);
+      const inner = run({ ...world, copyInputs: inputs }, subflow, start, new Map(), Object.keys(subflow.$referenced_components).filter((k) => subflow.$referenced_components[k].component_type === "EndNode"));
+      outputs = inner.inputs;
+      world.copyEnd = inner.inputs;
+    } else if (step.component_type === "ApiNode" && id === "recipients-generate") {
+      if (world.saved !== false) {
+        world.store.set(LIST_ID, { runId: RUN_ID, type: world.listType ?? RECIPIENTS_TYPE, data: world.listData ?? { confirmedRecipients: world.rows.map((r) => ({ ...r })) } });
+      }
+      outputs = { confirmedRecipientsRef: world.saved === false ? "" : LIST_ID, recipientCount: world.rows.length, confirmedRecipients: world.rows };
+    } else if (step.component_type === "ApiNode") {
+      const data = fill(step.data, inputs);
+      if (data.tool === "run_refuse") {
+        world.refused = data.input.sentence;
+        return { at: id, refused: data.input.sentence };
+      }
+      let answer;
+      try {
+        answer = host(world, data.tool, data.input, data.agent_run_id);
+      } catch (error) {
+        if (error instanceof assert.AssertionError) throw error;
+        return { at: id, failed: error.message };
+      }
+      for (const o of step.outputs ?? []) outputs[o.title] = Object.hasOwn(answer, o.title) ? answer[o.title] : o.default;
+    } else if (step.component_type === "PluginTemplateNode") {
+      outputs = { output: renderTemplate(step, inputs) };
+    } else if (step.component_type === "PluginExtractNode") {
+      outputs = extract(step, inputs.text);
+    } else if (step.component_type === "InputMessageNode") {
+      assert.equal(id, GATE, `the run pauses at ${id}`);
+      world.shown = inputs;
+      assert.ok(typeof world.answer === "string", "the review is shown, but this case gives no answer");
+      outputs = { userResponse: world.answer };
+    } else if (step.component_type === "OutputMessageNode") {
+      world.messages.push({ id, inputs });
+    } else if (step.component_type === "BranchingNode") {
+      // The branch follows its mapping for the value it reads, else its default edge.
     } else {
-      assert.fail(`step ${id} (${node.component_type}) is not modelled by this suite`);
+      assert.fail(`step ${id} (${step.component_type}) is not modelled by this suite`);
     }
     for (const [k, v] of Object.entries(outputs)) values.set(`${id}.${k}`, v);
     let next = flow.control_flow_connections.filter((e) => refOf(e.from_node) === id);
-    if (node.component_type === "BranchingNode") {
-      const [read] = node.inputs ?? [];
-      const answer = read ? inputs[read.title] : undefined;
-      const branch = (typeof answer === "string" && node.mapping?.[answer]) || "default";
+    if (step.component_type === "BranchingNode") {
+      const [read] = step.inputs ?? [];
+      const value = read ? inputs[read.title] : undefined;
+      const branch = (typeof value === "string" && step.mapping?.[value]) || "default";
       next = next.filter((e) => (e.from_branch ?? "default") === branch);
     }
     assert.equal(next.length, 1, `step ${id} has ${next.length} next steps`);
     id = refOf(next[0].to_node);
   }
-  assert.fail("the recipients sub-flow does not reach its end");
+  assert.fail("the run does not reach a step after the review");
 }
 
-/** The recipients ref a step of a later sub-flow reads, followed edge by edge from the recipients sub-flow. */
+/** The outreach from its recipients copy to the step after the review (or the end of a refused run). */
+const STOPS = ["recipient_limit_check", "end", "context_offeringContext", "drafts_flow"];
+
+/** The values the steps before the copy wrote: the run, the campaign and the person's lists. */
+const before = () =>
+  new Map([
+    ["start.cinatra_run_id", RUN_ID],
+    ["context_setup.campaignId", "campaign-1"],
+    ["scope_gate.accountScope", JSON.stringify({ selected: [{ id: "list-1", title: "List one" }] })],
+  ]);
+
+function runReview({ rows = ROWS, answer, saved, listType, listData } = {}) {
+  const world = { store: new Map(), writes: [], visited: [], messages: [], rows, answer, saved, listType, listData, copyInputs: {} };
+  return { ...run(world, oas, "recipients_flow", before(), STOPS), world };
+}
+
+/** The same, but the saved list is an object of another run when it is read. */
+function runForeign() {
+  const world = { store: new Map(), writes: [], visited: [], messages: [], rows: ROWS, answer: ticked("c-2"), copyInputs: {} };
+  const realSet = world.store.set.bind(world.store);
+  world.store.set = (k, v) => realSet(k, { ...v, runId: "run-other" });
+  return { ...run(world, oas, "recipients_flow", before(), STOPS), world };
+}
+
+/** The recipients ref a step of a later copy reads, followed edge by edge from the recipients copy. */
 function refReadBy(flowNodeId, stepId, input, recipientsEnd) {
   const into = oas.data_flow_connections.filter(
     (e) => refOf(e.destination_node) === flowNodeId && refOf(e.source_node) === "recipients_flow",
   );
-  assert.equal(into.length, 1, `${flowNodeId} is not fed one value of the recipients sub-flow`);
+  assert.equal(into.length, 1, `${flowNodeId} is not fed one value of the recipients copy`);
   const subflow = refs[refOf(refs[flowNodeId].subflow)];
-  const start = Object.keys(subflow.$referenced_components).find(
-    (k) => subflow.$referenced_components[k].component_type === "StartNode",
-  );
+  const start = Object.keys(subflow.$referenced_components).find((k) => subflow.$referenced_components[k].component_type === "StartNode");
   const edge = subflow.data_flow_connections.find(
     (e) =>
       refOf(e.source_node) === start &&
@@ -197,23 +283,50 @@ function readList(store, ref) {
   return obj.data.confirmedRecipients.map((r) => r.contactId);
 }
 
-test("a recipient removed on the review does not reach drafting", () => {
-  const store = new Map();
-  const end = runRecipients(store, reviewAnswer(["c-2"]));
-  const ref = refReadBy("drafts_flow", "drafts-draft", "confirmedRecipientsRef", end);
-  assert.deepEqual(readList(store, ref), ["c-1", "c-3"], "drafting reads a recipient the operator removed");
+/** Every step reachable from `from` over the root flow's control edges, never passing `without`. */
+function reachable(from, without) {
+  const seen = new Set();
+  const queue = [from];
+  while (queue.length > 0) {
+    const id = queue.pop();
+    if (seen.has(id) || id === without) continue;
+    seen.add(id);
+    for (const e of oas.control_flow_connections) if (refOf(e.from_node) === id) queue.push(refOf(e.to_node));
+  }
+  return seen;
+}
+
+// --- what a person's answer does ------------------------------------------------
+
+test("the review is shown the saved recipients as its rows, one per contact", () => {
+  const { at, world } = runReview({ answer: ticked() });
+  assert.equal(at, "recipient_limit_check");
+  assert.deepEqual(world.shown.rows, [
+    { id: "c-1", title: "Ada Example", detail: "ada@example.com · Example One" },
+    { id: "c-2", title: "Ben Example", detail: "ben@example.com · Example Two" },
+    { id: "c-3", title: "Cy Example", detail: "cy@example.com · Example Three" },
+  ]);
 });
 
-test("a recipient removed on the review is neither filed nor sent", () => {
-  const store = new Map();
-  const end = runRecipients(store, reviewAnswer(["c-2"]));
+test("a recipient left out at the review does not reach drafting", () => {
+  const { at, inputs, world } = runReview({ answer: ticked("c-2") });
+  assert.equal(at, "recipient_limit_check");
+  assert.deepEqual(world.writes, [LIST_ID], "the kept recipients are not written onto the saved list");
+  const ref = refReadBy("drafts_flow", "drafts-draft", "confirmedRecipientsRef", world.copyEnd);
+  assert.deepEqual(readList(world.store, ref), ["c-1", "c-3"], "drafting reads a recipient the person left out");
+  assert.equal(world.store.get(LIST_ID).data.recipientCount, 2);
+  assert.equal(inputs.recipientCount, 2, "the check before drafting counts a recipient the person left out");
+});
+
+test("a recipient left out at the review is neither filed nor sent", () => {
+  const { world } = runReview({ answer: ticked("c-2") });
   // The delivery copy files the records and reads what the send mails; the send
   // is the outreach's top-level publishing step (cinatra#3089). Both take the list reference in their first
   // step (generic flow steps since cinatra-ai/cinatra#5107 and #5278): the filing reads the list from it, the
   // records it saves are built from that list.
   for (const step of ["sender-file_ref_wrap", "sender-send_inputs_wrap"]) {
-    const ref = refReadBy("sender_flow", step, "confirmedRecipientsRef", end);
-    assert.deepEqual(readList(store, ref), ["c-1", "c-3"], `${step} reads a recipient the operator removed`);
+    const ref = refReadBy("sender_flow", step, "confirmedRecipientsRef", world.copyEnd);
+    assert.deepEqual(readList(world.store, ref), ["c-1", "c-3"], `${step} reads a recipient the person left out`);
   }
   // The send (cinatra#4860) takes its recipients only from the copy, whose read step resolved them from the kept list.
   const fed = oas.data_flow_connections.filter((e) => refOf(e.destination_node) === "send" && e.destination_input === "recipients");
@@ -222,93 +335,128 @@ test("a recipient removed on the review is neither filed nor sent", () => {
 });
 
 test("the campaign counts the recipients the review kept", () => {
-  const store = new Map();
-  const end = runRecipients(store, reviewAnswer(["c-1", "c-3"]));
-  assert.equal(end.recipientCount, 1, "the recipients sub-flow hands on a count of recipients the review did not keep");
-  assert.ok(
-    oas.data_flow_connections.some(
-      (e) => refOf(e.source_node) === "recipients_flow" && e.source_output === "recipientCount" && refOf(e.destination_node) === "campaign_summary",
-    ),
-    "the campaign summary does not read the recipients sub-flow's count",
-  );
-});
-
-test("a review that removes nobody keeps every recipient", () => {
-  const store = new Map();
-  const end = runRecipients(store, reviewAnswer([]));
-  assert.deepEqual(readList(store, refReadBy("drafts_flow", "drafts-draft", "confirmedRecipientsRef", end)), ["c-1", "c-2", "c-3"]);
-  assert.equal(end.recipientCount, 3);
-});
-
-test("the platform admits the outreach's own run to the recipients persist", () => {
-  assert.ok(
-    admittedPackages().has(manifest.name),
-    `${manifest.name} declares no ${REVIEW_KIND} binding with midRunHitl under its own scope`,
-  );
-});
-
-test("the review's answer reaches the persist verbatim, as its provenance check needs", () => {
-  const flow = refs["email-recipient-selection-subflow"];
-  const apply = Object.entries(flow.$referenced_components).filter(([, n]) => n.data?.tool === PERSIST_TOOL);
-  assert.equal(apply.length, 1, "the recipients sub-flow carries no recipients persist step");
-  const [applyId, node] = apply[0];
-  assert.equal(node.data.input.resumePayloadJson, "{{ resumePayload }}");
-  assert.ok(
-    flow.data_flow_connections.some(
-      (e) =>
-        refOf(e.source_node) === "recipients-review_gate" &&
-        e.source_output === "userResponse" &&
-        refOf(e.destination_node) === applyId &&
-        e.destination_input === "resumePayload",
-    ),
-    "the review's answer does not feed the persist",
-  );
-  assert.ok(
-    flow.control_flow_connections.some(
-      (e) => refOf(e.from_node) === "recipients-review_gate" && refOf(e.to_node) === applyId,
-    ),
-    "the persist does not follow the review",
-  );
-});
-
-test("the screen's answer carries no decision, and the recipients road needs none", () => {
-  assert.equal(Object.hasOwn(JSON.parse(reviewAnswer(["c-2"])), "decision"), false);
-  const flow = refs["email-recipient-selection-subflow"];
-  const branchesOnTheReview = flow.data_flow_connections.filter(
-    (e) =>
-      refOf(e.source_node) === "recipients-review_gate" &&
-      flow.$referenced_components[refOf(e.destination_node)]?.component_type === "BranchingNode",
-  );
-  assert.deepEqual(
-    branchesOnTheReview.map((e) => refOf(e.destination_node)),
-    [],
-    "a step of the recipients sub-flow branches on the answer",
-  );
-  const readers = flow.data_flow_connections.filter(
-    (e) => refOf(e.source_node) === "recipients-review_gate" && e.source_output === "userResponse",
-  );
-  for (const e of readers) {
-    const to = refOf(e.destination_node);
-    assert.ok(
-      to === "recipients-end" || flow.$referenced_components[to]?.data?.tool === PERSIST_TOOL,
-      `${to} reads the review's answer`,
-    );
+  const { inputs, world } = runReview({ answer: ticked("c-1", "c-3") });
+  assert.equal(inputs.recipientCount, 1);
+  assert.equal(world.store.get(LIST_ID).data.recipientCount, 1);
+  for (const consumer of ["recipient_limit_check", "too_many_recipients", "campaign_summary", "end"]) {
+    const feeds = oas.data_flow_connections.filter((e) => refOf(e.destination_node) === consumer && e.destination_input === "recipientCount");
+    assert.deepEqual(feeds.map((e) => `${refOf(e.source_node)}.${e.source_output}`), ["apply_pick.keptCount"], `${consumer} counts other recipients`);
   }
-  assert.ok(
-    !oas.data_flow_connections.some((e) => refOf(e.source_node) === "recipients_flow" && e.source_output === "userResponse"),
-    "a later step of the outreach reads the review's answer",
-  );
 });
 
-// The review screen's binding, @cinatra-ai/email-recipient-selection-agent:campaign-recipients-review,
-// is declared by @cinatra-ai/email-artifacts at priority 80. Every binding of the kind also
-// answers to the kind's bare name, and the higher priority wins it.
-const SCREEN_BINDING_PRIORITY = 80;
+test("nothing ticked keeps every recipient and writes nothing", () => {
+  const { at, inputs, world } = runReview({ answer: ticked() });
+  assert.equal(at, "recipient_limit_check");
+  assert.deepEqual(world.writes, [], "an answer that leaves nobody out writes the list");
+  assert.ok(!world.visited.includes("apply"), "the write runs although nobody was left out");
+  assert.deepEqual(readList(world.store, refReadBy("drafts_flow", "drafts-draft", "confirmedRecipientsRef", world.copyEnd)), ["c-1", "c-2", "c-3"]);
+  assert.equal(inputs.recipientCount, 3);
+});
 
-test("the outreach's own binding never outranks the review screen's binding", () => {
-  const own = (manifest.cinatra?.fieldRenderers ?? []).filter((b) => b?.kind === REVIEW_KIND);
-  assert.equal(own.length, 1, `${manifest.name} declares ${own.length} ${REVIEW_KIND} bindings`);
-  assert.equal(own[0].id, `${manifest.name}:${REVIEW_KIND}`);
-  assert.ok(Number.isInteger(own[0].priority) && own[0].priority < SCREEN_BINDING_PRIORITY, `priority ${own[0].priority}`);
-  assert.equal(own[0].component, undefined, "the outreach ships no display of its own");
+test("a list over the review's bound goes on without the review and keeps everyone", () => {
+  const rows = Array.from({ length: 201 }, (_, i) => ({ ...ROWS[0], contactId: `c-${i + 1}`, name: `Person ${i + 1}` }));
+  const { at, inputs, world } = runReview({ rows });
+  assert.equal(at, "recipient_limit_check");
+  assert.equal(world.shown, undefined, "the review is shown for a list over its bound");
+  assert.deepEqual(world.writes, []);
+  assert.equal(readList(world.store, LIST_ID).length, 201);
+  assert.equal(inputs.recipientCount, 201);
+  // The sentence after the review says so: the number of recipients and the review's bound.
+  const summary = world.messages.find((m) => m.id === "selection_summary");
+  assert.ok(summary, "the run does not say that the review was not offered");
+  assert.equal(summary.inputs.overCount, 201);
+  assert.equal(summary.inputs.reviewCap, 200);
+  assert.match(refs.selection_summary.message, /\{% if overCount %\}This list has \{\{ overCount \}\} recipients\. The step to leave recipients out is offered for up to \{\{ reviewCap \}\}\./);
+});
+
+test("a list that cannot be read ends the run before the review and before drafting", () => {
+  const wrongType = runReview({ answer: ticked("c-2"), listType: "@cinatra-ai/campaigns:context" });
+  assert.equal(wrongType.at, "review_refuse");
+  assert.equal(wrongType.refused, "The recipient list of this run could not be read, so no recipients were confirmed.");
+  const noRows = runReview({ answer: ticked("c-2"), listData: { recipients: [] } });
+  assert.equal(noRows.at, "review_refuse");
+  const foreign = runForeign();
+  assert.equal(foreign.at, "read_recipients", "the host reads an object that is not of this run");
+  assert.match(foreign.failed, /not an object of this run/);
+  for (const { world } of [wrongType, noRows, foreign]) {
+    assert.equal(world.shown, undefined, "the review is shown for a list that cannot be read");
+    assert.deepEqual(world.writes, []);
+    for (const later of ["recipient_limit_check", "context_offeringContext", "drafts_flow"]) assert.ok(!world.visited.includes(later), later);
+  }
+  // After the refusal the run ends: nothing of the drafting, the delivery or the send is reachable from it.
+  for (const refusal of ["review_refuse", "apply_refuse"]) {
+    const after = reachable(refusal);
+    for (const step of ["recipient_limit_check", "drafts_flow", "sender_flow", "send"]) assert.ok(!after.has(step), `${refusal} reaches ${step}`);
+  }
+});
+
+test("an answer that ticks a recipient the list does not hold ends the run before anything is written", () => {
+  const { at, refused, world } = runReview({ answer: ticked("c-9") });
+  assert.equal(at, "apply_refuse");
+  assert.match(refused, /names a recipient that was not offered/);
+  assert.deepEqual(world.writes, []);
+  const unreadable = runReview({ answer: "not json" });
+  assert.equal(unreadable.at, "apply_refuse");
+  assert.deepEqual(unreadable.world.writes, []);
+});
+
+test("a run whose fetch saved no list goes on without the review and with no recipients", () => {
+  const { at, inputs, world } = runReview({ saved: false });
+  assert.equal(at, "recipient_limit_check");
+  assert.equal(world.shown, undefined);
+  assert.ok(!world.visited.includes("read_recipients"), "the run reads a list it did not save");
+  assert.equal(inputs.recipientCount, 0);
+});
+
+// --- where the review stands ------------------------------------------------------
+
+test("the review and the write come before drafting: no road reaches drafting without them", () => {
+  const start = refOf(oas.start_node);
+  assert.ok(reachable(start).has("drafts_flow"));
+  for (const step of ["recipients_flow", "selection_summary"]) {
+    assert.ok(!reachable(start, step).has("drafts_flow"), `drafting is reachable without ${step}`);
+  }
+  // Once a list was saved and read, drafting is reached only through the rows check and the write's decision.
+  for (const step of ["review_rows_branch", "apply_branch"]) {
+    assert.ok(!reachable("read_recipients", step).has("drafts_flow"), `drafting is reachable from the read without ${step}`);
+  }
+  // The sentence after the review is reached after the write, after an answer that leaves nobody out, or when
+  // no list was saved; never straight from the review or the read.
+  assert.deepEqual(
+    oas.control_flow_connections
+      .filter((e) => refOf(e.to_node) === "selection_summary")
+      .map((e) => `${refOf(e.from_node)}${e.from_branch ? `:${e.from_branch}` : ""}`)
+      .sort(),
+    ["apply", "apply_branch:unchanged", "review_ref_branch:default"],
+  );
+  assert.ok(reachable(GATE).has("drafts_flow"), "drafting does not follow the review");
+  assert.ok(!reachable("drafts_flow").has(GATE), "the review follows drafting");
+  assert.ok(oas.nodes.some((n) => refOf(n) === GATE), "the review is not a step of the root flow");
+});
+
+test("the write is the host's object update of the list the fetch saved, for this run", () => {
+  const apply = refs.apply;
+  assert.equal(apply.data.tool, "objects_update");
+  assert.equal(apply.data.input.objectId, "{{ listRef }}");
+  assert.equal(apply.data.input.data, "{{ patch }}");
+  const feeds = (to, input) =>
+    oas.data_flow_connections.filter((e) => refOf(e.destination_node) === to && e.destination_input === input).map((e) => `${refOf(e.source_node)}.${e.source_output}`);
+  assert.deepEqual(feeds("apply", "listRef"), ["review_ref.listRef"]);
+  assert.deepEqual(feeds("apply", "patch"), ["apply_pick.patch"]);
+  assert.deepEqual(feeds("apply", "agent_run_id"), ["start.cinatra_run_id"]);
+  assert.deepEqual(feeds("review_ref_wrap", "confirmedRecipientsRef"), ["recipients_flow.confirmedRecipientsRef"]);
+  // Drafting and delivery read the same reference the write updated.
+  assert.deepEqual(feeds("drafts_flow", "confirmedRecipientsRef"), ["recipients_flow.confirmedRecipientsRef"]);
+  assert.deepEqual(feeds("sender_flow", "confirmedRecipientsRef"), ["recipients_flow.confirmedRecipientsRef"]);
+});
+
+test("no step calls the old recipients persist, and nothing names its review binding", () => {
+  for (const [label, raw] of [
+    ["cinatra/oas.json", oasRaw],
+    ["package.json", manifestRaw],
+    ["scripts/children/email-recipient-selection-agent.oas.json", readFileSync(path.join(root, "scripts/children/email-recipient-selection-agent.oas.json"), "utf8")],
+  ]) {
+    assert.ok(!raw.includes("email_outreach_recipients_update"), `${label} still calls the recipients persist`);
+    assert.ok(!raw.includes("campaign-recipients-review"), `${label} still names the recipients review binding`);
+  }
 });

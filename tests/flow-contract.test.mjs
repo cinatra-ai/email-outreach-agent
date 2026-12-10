@@ -99,21 +99,19 @@ test("neither the manifest nor the flow definition mentions the retired reviewer
 // 2. User control preserved — every hold still present.
 // ---------------------------------------------------------------------------
 
-test("both review gate steps survive the retirement: the recipients review on its pack screen, the drafts review on the application's review card", () => {
-  const gateStep = (nodeId, name) => {
-    const steps = refs[nodeId].metadata.cinatra.gateSteps;
-    const found = steps.find((s) => s.name === name);
-    assert.ok(found, `${nodeId} lost its "${name}" gate step`);
-    return found;
-  };
-
-  const recipients = gateStep("recipients_flow", "Review recipients");
-  assert.equal(
-    recipients.renderer,
-    "@cinatra-ai/email-recipient-selection-agent:campaign-recipients-review",
-  );
-  assert.equal(recipients.gateCount, 1);
-  assert.equal(recipients.hitlOwnedBy, "self");
+test("both review gate steps survive the retirement: the recipients review drawn from its choice, the drafts review on the application's review card", () => {
+  // The recipients review is no gateStep of the recipients copy any more: the
+  // application draws a choice only on a gate of the root flow, so the generator
+  // hoists the recipient selection pack's review, with the steps that feed it and
+  // apply its answer, out of the copy to the top level (cinatra#5291). It names
+  // no screen: the application draws the choice the gate declares.
+  assert.equal(refs.recipients_flow.metadata.cinatra.gateSteps, undefined, "the recipients copy still declares a nested review");
+  const review = refs.review_gate;
+  assert.equal(review.component_type, "InputMessageNode");
+  assert.ok(oas.nodes.some((n) => n.$component_ref === "review_gate"), "the recipients review is not a top-level step");
+  assert.equal(review.name, "Review recipients");
+  assert.equal(review.metadata.cinatra.renderer, undefined);
+  assert.equal(review.metadata.cinatra.inputRenderers, undefined);
 
   // The drafts review is no gateStep of the drafting copy any more: the
   // application opens a review with its artifacts only at a review step of the
@@ -131,13 +129,15 @@ test("both review gate steps survive the retirement: the recipients review on it
 });
 
 test("every human hold the flow used to park at is still present", () => {
-  // The moments a run stops and waits for the operator. `recipients-review_gate`
+  // The moments a run stops and waits for the operator. The recipients review
   // and the drafts review are the two the reviewer agent used to RENDER; they
   // are this flow's own nodes and must outlive the dependency. The drafts review
   // was `drafts-approval_gate` inside the drafting copy; it is now the top-level
   // `drafts_review_gate`, hoisted from the drafting pack's own step. The list
   // step was `recipients-scope_gate` inside the recipients copy; it is now the
   // top-level `scope_gate`, hoisted from the recipient selection pack's own step.
+  // The recipients review was `recipients-review_gate` inside the recipients
+  // copy; it is now the top-level `review_gate`, hoisted the same way.
   //
   // The setup hold is no longer one of them: W8 (cinatra#3096 item 1) folded it
   // into the start form, so the same three fields are asked BEFORE the run
@@ -149,11 +149,12 @@ test("every human hold the flow used to park at is still present", () => {
   // stops the run in front of it on its publish card.
   for (const id of [
     "scope_gate",
-    "recipients-review_gate",
+    "review_gate",
     "drafts_review_gate",
   ]) {
     assert.ok(inputMessageNodes.get(id), `the "${id}" hold is gone`);
   }
+  assert.equal(inputMessageNodes.get("recipients-review_gate"), undefined, "the recipients review is held twice");
   assert.equal(inputMessageNodes.get("drafts-approval_gate"), undefined, "the drafts review is held twice");
   assert.equal(inputMessageNodes.get("sender-approval_gate"), undefined, "a second confirmation stands beside the publish card");
   assert.equal(refs.send.metadata.cinatra.publishes, true, "the publish stop in front of the send is gone");
@@ -172,7 +173,7 @@ test("the setup hold survives as the start form the run opens with", () => {
 
 test("the holds that require an explicit approval still require it", () => {
   for (const id of [
-    "recipients-review_gate",
+    "review_gate",
     "drafts_review_gate",
   ]) {
     assert.equal(
@@ -210,17 +211,17 @@ test("every renderer the flow names is served by this package or a declared depe
   }
 });
 
-test("the manifest declares no setup form and no drafts review binding, and the flow names neither", () => {
-  const unused = ["wayflow-setup-form", "email-drafts-review"];
+test("the manifest declares no setup form, no drafts review and no recipients review binding, and the flow names none", () => {
+  const unused = ["wayflow-setup-form", "email-drafts-review", "campaign-recipients-review"];
   for (const b of pkg.cinatra.fieldRenderers) {
     assert.ok(!unused.includes(b.kind), `the manifest still declares the ${b.kind} binding ${b.id}`);
   }
   assert.deepEqual(
     pkg.cinatra.fieldRenderers.map((b) => b.id),
-    [`${pkg.name}:cta`, `${pkg.name}:campaign-recipients-review`],
+    [`${pkg.name}:cta`],
   );
   for (const id of rendererIds) {
-    assert.ok(!/:(setup-form|email-drafts-review)$/.test(id), `the flow still names ${id}`);
+    assert.ok(!/:(setup-form|email-drafts-review|campaign-recipients-review)$/.test(id), `the flow still names ${id}`);
   }
   assert.equal(refs.start.metadata.cinatra.renderer, undefined, "the start node still names a renderer of its own");
 });
@@ -236,8 +237,8 @@ test("every advertised HITL screen is served by this package or a declared depen
   }
 });
 
-test("the recipients review renderer is advertised as a HITL screen, and no screen the flow no longer draws is", () => {
-  assert.ok(flowMeta.hitlScreens.includes("@cinatra-ai/email-recipient-selection-agent:campaign-recipients-review"));
+test("no recipients review screen is advertised, and no screen the flow no longer draws is", () => {
+  assert.ok(!flowMeta.hitlScreens.some((id) => id.endsWith(":campaign-recipients-review")));
   for (const id of flowMeta.hitlScreens) {
     assert.ok(rendererIds.has(id), `hitlScreens advertises "${id}", which no step of the flow draws`);
   }
@@ -287,7 +288,7 @@ test("no screen code draws the list step: no renderer, no binding, no gate step 
   assert.equal(cinatra.renderer, undefined);
   assert.equal(cinatra.inputRenderers, undefined);
   assert.ok(!pkg.cinatra.fieldRenderers.some((r) => r.kind === "list-picker"), "the manifest still binds a list picker");
-  assert.ok(!refs.recipients_flow.metadata.cinatra.gateSteps.some((s) => s.name === "Account scope"));
+  assert.ok(!(refs.recipients_flow.metadata.cinatra.gateSteps ?? []).some((s) => s.name === "Account scope"));
   for (const id of rendererIds) assert.ok(!id.endsWith(":list-picker"), `the flow still names ${id}`);
   assert.ok(!pkg.files.includes("src/renderers"), "the package still ships screen code");
 });
@@ -362,6 +363,81 @@ test("the saved bundle keeps its first-list provenance and gains the ticked-orde
 });
 
 // ---------------------------------------------------------------------------
+// 5. Recipients review — the person ticks the recipients the run should leave
+//    out (cinatra#5291). It is drawn by the application from the choice its gate
+//    declares, so the gate is a step of the root flow; the steps that feed it
+//    its rows and the steps that apply its answer are the recipient selection
+//    pack's own, hoisted with it unchanged, and joined by the pack's own edges.
+//    tests/recipient-removals-are-applied.test.mjs runs them.
+// ---------------------------------------------------------------------------
+
+const recipientsChild = readJson("scripts/children/email-recipient-selection-agent.oas.json");
+const recipientsGroup = readJson("scripts/embedded-copies.json").find((g) => g.copyId === "email-recipient-selection-subflow");
+
+test("the recipients review is a gate of the root flow that declares a choice of several recipients, none required", () => {
+  const review = refs.review_gate;
+  assert.equal(inputMessageNodes.get("recipients-review_gate"), undefined, "the recipients review is also nested in the copy");
+  const cinatra = review.metadata.cinatra;
+  assert.equal(cinatra.surfaceGateInputs, true);
+  assert.equal(cinatra.requiresApproval, true);
+  assert.deepEqual(
+    [cinatra.choice.rowsFrom, cinatra.choice.selection, cinatra.choice.minSelected, cinatra.choice.question],
+    ["rows", "several", 0, "Which recipients should this run leave out?"],
+  );
+  assert.deepEqual(review.inputs.map((i) => i.title), ["rows"]);
+  assert.deepEqual(review.outputs.map((o) => o.title), ["userResponse"]);
+  assert.equal(cinatra.inputMessageSchema, undefined, "the review still asks for a decision of its own");
+});
+
+test("the review's steps are the pack's own, joined by the pack's own edges, and fed by the root's start and the copy", () => {
+  const asOf = new Map(recipientsGroup.hoist.map((h) => [h.step, h.as]));
+  const hoisted = new Set(asOf.values());
+  const childSteps = recipientsChild.$referenced_components;
+  for (const [step, as] of asOf) {
+    assert.ok(oas.nodes.some((n) => n.$component_ref === as), `${as} is not a top-level step`);
+    assert.equal(refs[as].component_type, childSteps[step].component_type, `${as} is not the pack's ${step}`);
+  }
+  const ctrl = (e, map) => `${map(e.from_node.$component_ref)} -${e.from_branch ?? ""}-> ${map(e.to_node.$component_ref)}`;
+  const data = (e, map) =>
+    `${map(e.source_node.$component_ref)}.${e.source_output} -> ${map(e.destination_node.$component_ref)}.${e.destination_input}`;
+  const childInner = (a, b) => asOf.has(a) && asOf.has(b);
+  const rootInner = (a, b) => hoisted.has(a) && hoisted.has(b);
+  const as = (id) => asOf.get(id);
+  const same = (id) => id;
+  assert.deepEqual(
+    oas.control_flow_connections.filter((e) => rootInner(e.from_node.$component_ref, e.to_node.$component_ref)).map((e) => ctrl(e, same)).sort(),
+    recipientsChild.control_flow_connections.filter((e) => childInner(e.from_node.$component_ref, e.to_node.$component_ref)).map((e) => ctrl(e, as)).sort(),
+  );
+  assert.deepEqual(
+    oas.data_flow_connections.filter((e) => rootInner(e.source_node.$component_ref, e.destination_node.$component_ref)).map((e) => data(e, same)).sort(),
+    recipientsChild.data_flow_connections.filter((e) => childInner(e.source_node.$component_ref, e.destination_node.$component_ref)).map((e) => data(e, as)).sort(),
+  );
+  // Every other value a hoisted step reads is the run's id, from the root's start, or a value the recipient fetch
+  // wrote, which the copy hands on under the same name.
+  const fromOutside = (flow, inside) =>
+    flow.data_flow_connections.filter((e) => inside(e.destination_node.$component_ref) && !inside(e.source_node.$component_ref));
+  const expected = fromOutside(recipientsChild, (id) => asOf.has(id))
+    .filter((e) => ["start", "generate"].includes(e.source_node.$component_ref))
+    .map((e) =>
+      e.source_node.$component_ref === "start"
+        ? `start.cinatra_run_id -> ${as(e.destination_node.$component_ref)}.${e.destination_input}`
+        : `recipients_flow.${e.source_output} -> ${as(e.destination_node.$component_ref)}.${e.destination_input}`,
+    );
+  assert.deepEqual(fromOutside(oas, (id) => hoisted.has(id)).map((e) => data(e, same)).sort(), expected.sort());
+  for (const e of fromOutside(recipientsChild, (id) => asOf.has(id)).filter((e) => e.source_node.$component_ref === "start")) {
+    assert.equal(e.source_output, "agent_run_id");
+  }
+  // The copy ends after the recipient fetch; the review follows the copy, and the run's own steps follow the review.
+  const control = controlOf(oas);
+  assert.deepEqual(control.filter(([, t]) => t === "review_ref_wrap").map(([f]) => f), ["recipients_flow"]);
+  assert.deepEqual(control.filter(([f]) => f === "selection_summary").map(([, t]) => t), ["recipient_limit_check"]);
+  for (const refused of ["lists_refused", "review_refused", "apply_refused"]) {
+    assert.deepEqual(control.filter(([f]) => f === refused).map(([, t]) => t), ["end"], `${refused} does not end the run`);
+  }
+  assert.deepEqual(controlOf(recipientsCopy).filter(([f]) => f === "recipients-generate").map(([, t]) => t), ["recipients-end"]);
+});
+
+// ---------------------------------------------------------------------------
 // One send takes at most 50 recipients, and the run says so before any drafting.
 //
 // The delivery agent's flow takes at most 50 approved bodies, drafts and
@@ -371,8 +447,8 @@ test("the saved bundle keeps its first-list provenance and gains the ticked-orde
 // 50 artifacts to one review (MAX_REVIEW_TARGETS). So a campaign with more than
 // 50 confirmed recipients could draft, file and review its emails and then
 // never reach the publish card. The outreach flow therefore checks the number
-// of confirmed recipients, which the recipients step ends with after the
-// person's removals, in three steps of its own between the recipients step and
+// of confirmed recipients, which the recipients review keeps after the
+// person's removals, in three steps of its own between the review and
 // the drafting: a template that answers within or too_many, a branch, and a
 // closing sentence that names the number and the limit. The limit is a literal
 // of the flow; these tests keep it equal to the delivery copy's own bound and
@@ -461,23 +537,35 @@ test("50 confirmed recipients go on to the drafting, 51 stop before it with the 
   for (const step of ["context_offeringContext", "drafts_flow", "sender_flow", "send", "campaign_summary"]) assert.ok(!after.has(step), step);
 });
 
-test("no road leads from the recipients step to the drafting without the check, and the count is the one the recipients step ends with", () => {
+test("no road leads from the recipients step to the drafting without the check, and the count is the one the review kept", () => {
   const control = oas.control_flow_connections.map((e) => [e.from_node.$component_ref, e.to_node.$component_ref]);
-  assert.deepEqual(control.filter(([from]) => from === "recipients_flow").map(([, to]) => to), ["recipient_limit_check"]);
+  assert.deepEqual(control.filter(([, to]) => to === "recipient_limit_check").map(([from]) => from), ["selection_summary"]);
   assert.deepEqual(control.filter(([, to]) => to === "context_offeringContext").map(([from]) => from), ["recipient_limit_branch"]);
   assert.deepEqual(control.filter(([, to]) => to === "drafts_flow").map(([from]) => from), ["context_offeringContext"]);
+  // Every road from the recipients step to the drafting passes the check.
+  const seen = new Set();
+  const queue = ["recipients_flow"];
+  while (queue.length > 0) {
+    const id = queue.pop();
+    if (seen.has(id) || id === "recipient_limit_check") continue;
+    seen.add(id);
+    for (const [from, to] of control) if (from === id) queue.push(to);
+  }
+  assert.ok(!seen.has("drafts_flow"), "the drafting is reachable from the recipients step without the check");
   const data = oas.data_flow_connections.map(
     (e) => `${e.source_node.$component_ref}.${e.source_output} -> ${e.destination_node.$component_ref}.${e.destination_input}`,
   );
-  assert.ok(data.includes("recipients_flow.recipientCount -> recipient_limit_check.recipientCount"));
+  assert.ok(data.includes("apply_pick.keptCount -> recipient_limit_check.recipientCount"));
   assert.ok(data.includes("recipient_limit_check.output -> recipient_limit_branch.verdict"));
-  assert.ok(data.includes("recipients_flow.recipientCount -> too_many_recipients.recipientCount"));
-  // The recipients copy's count is the reviewed one (what is left after the person's removals), not the proposed one.
+  assert.ok(data.includes("apply_pick.keptCount -> too_many_recipients.recipientCount"));
+  // The count is the kept one (what is left after the person's removals), from the step that keeps them; the
+  // recipients copy hands on only the number its fetch found, which the sentence after the review names.
+  assert.ok(!data.some((d) => d.startsWith("recipients_flow.recipientCount -> ") && !d.endsWith("-> selection_summary.proposedCount")));
   const copy = refs["email-recipient-selection-subflow"];
   const feeds = copy.data_flow_connections.filter(
     (e) => e.destination_node.$component_ref === "recipients-end" && e.destination_input === "recipientCount",
   );
-  assert.deepEqual(feeds.map((e) => `${e.source_node.$component_ref}.${e.source_output}`), ["recipients-apply.reviewedCount"]);
+  assert.deepEqual(feeds.map((e) => `${e.source_node.$component_ref}.${e.source_output}`), ["recipients-generate.recipientCount"]);
   assert.equal(limitBranch.branches.join(), "default,too_many");
   assert.deepEqual(limitBranch.mapping, { too_many: "too_many" });
 });

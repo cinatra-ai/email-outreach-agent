@@ -12,8 +12,9 @@
 // screen of a package, each named by the one screen that draws it. Five pauses
 // remain, but since cinatra#3089 two are drawn by the application itself (the
 // drafts review on its review card, the send on its publish card), and since
-// cinatra#5291 a third (the list step, from the choice its gate declares), so
-// the manifest's flow declares the other two. The setup pause is no longer
+// cinatra#5291 a third and a fourth (the list step and the recipients review,
+// each from the choice its gate declares), so the manifest's flow declares the
+// other one. The setup pause is no longer
 // declared (its fields move to the start form) and the intermediate output
 // screen is not a pause at all, and a declared pause that is not a pause is a
 // promise the run never keeps.
@@ -41,11 +42,10 @@ const flowMeta = oas.metadata.cinatra;
 const components = oas.$referenced_components ?? {};
 
 const THE_DRAWN = [
-  "@cinatra-ai/email-recipient-selection-agent:campaign-recipients-review",
   "@cinatra-ai/context-selection-agent:context-selector",
 ];
 
-test("6a — the composite declares the two pauses a package screen draws and no others", () => {
+test("6a — the composite declares the one pause a package screen draws and no others", () => {
   assert.deepEqual(flowMeta.hitlScreens, THE_DRAWN);
 });
 

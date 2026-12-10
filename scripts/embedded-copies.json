@@ -4,9 +4,9 @@
     "prefix": "recipients-",
     "package": "@cinatra-ai/email-recipient-selection-agent",
     "repository": "cinatra-ai/email-recipient-selection-agent",
-    "commit": "dac0a65f1876ee7083f8b78c3c5c42e7b0e7bcba",
+    "commit": "5d8ce5c24f673a8a8b98480855a6a05c24c1c5a2",
     "snapshot": "scripts/children/email-recipient-selection-agent.oas.json",
-    "blob": "0824d0474903f932a32b08dd80daff884cfbb056",
+    "blob": "5d456fd9e8502ded44b876200f993b1a99a7e840",
     "declared": [
       {
         "child": "cinatra-ai/email-recipient-selection-agent",
@@ -52,30 +52,126 @@
       },
       {
         "child": "cinatra-ai/email-recipient-selection-agent",
-        "kind": "rename-step",
+        "kind": "omit-step",
+        "step": "review_ref_wrap",
+        "reason": "The first step of the recipients review, which reads the list reference generate saved; the application draws a choice only on a gate of the root flow, and a data edge reaches a gate only inside its own flow, so the group's hoist carries the review and every step that feeds it or follows it unchanged to the outreach flow's top level, after the copy."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "review_ref",
+        "reason": "It checks that generate saved a list; the group's hoist carries it unchanged to the outreach flow's top level, with the review it feeds."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "review_ref_branch",
+        "reason": "It reads the list only when generate saved one; the group's hoist carries it unchanged to the outreach flow's top level, with the review it leads to."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "read_recipients",
+        "reason": "The read of the saved list that feeds the review its rows; the group's hoist carries it unchanged to the outreach flow's top level, in front of the hoisted review."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "review_rows_wrap",
+        "reason": "It hands the read list to the step that builds the rows; the group's hoist carries it unchanged to the outreach flow's top level, in front of the hoisted review."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "review_rows",
+        "reason": "It builds the rows the review offers; the group's hoist carries it unchanged to the outreach flow's top level, where its data edge reaches the hoisted review."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "review_rows_branch",
+        "reason": "It shows the review for a checked list, goes on without it for an empty list or one over the review's bound, and refuses a list that cannot be read; the group's hoist carries it unchanged to the outreach flow's top level."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "review_refuse",
+        "reason": "It ends the run with its sentence when the list cannot be read; the group's hoist carries it unchanged to the outreach flow's top level, on the refused branch of the hoisted rows check."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "review_refused",
+        "reason": "The plain ending of a list that cannot be read; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted refusal."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
         "step": "approval_gate",
-        "to": "review_gate",
-        "reason": "The outreach's pause id, which its tests and its recorded runs key on."
+        "reason": "The recipients review declares a choice, and the application draws a choice only on a gate of the root flow, so the review is not nested in the copy; the group's hoist carries it to the outreach flow's top level, after the copy."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "apply_wrap",
+        "reason": "It hands the list and the review's answer to the step that keeps the rows not ticked; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted review."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "apply_pick",
+        "reason": "It keeps the recipients the review did not tick; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted review."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "apply_branch",
+        "reason": "It writes only a checked answer that leaves someone out; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted review."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "apply_refuse",
+        "reason": "It ends the run with its sentence when the review's answer cannot be applied; the group's hoist carries it unchanged to the outreach flow's top level."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "apply_refused",
+        "reason": "The plain ending of an answer that cannot be applied; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted refusal."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "apply",
+        "reason": "The host's object update that writes the kept recipients onto the list generate saved; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted review, so drafting and delivery read the kept list."
       },
       {
         "child": "cinatra-ai/email-recipient-selection-agent",
         "kind": "omit-step",
         "step": "selection_summary",
-        "reason": "The child's closing sentence; the outreach ends once, in its campaign summary."
+        "reason": "The child's sentence on what the review kept, which says when a list over the review's bound went on without it; the group's hoist carries it to the outreach flow's top level, after the hoisted review."
       },
       {
         "child": "cinatra-ai/email-recipient-selection-agent",
         "kind": "omit-output",
         "step": "end",
         "output": "confirmedRecipients",
-        "reason": "The outreach hands its drafting and delivery the recipients object by its reference, which the apply step updates in place; nothing in the outreach reads the list itself."
+        "reason": "The outreach hands its drafting and delivery the recipients object by its reference, which the hoisted update writes in place; nothing in the outreach reads the list itself."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-output",
+        "step": "end",
+        "output": "userResponse",
+        "reason": "The review's answer is the hoisted review's, not the copy's; the copy ends before the review."
       },
       {
         "child": "cinatra-ai/email-recipient-selection-agent",
         "kind": "control-edge",
-        "from": "apply",
+        "from": "generate",
         "to": "end",
-        "reason": "Joins the apply step to the end, where the child runs its closing sentence."
+        "reason": "Joins the recipient fetch to the end: the review and the steps around it are hoisted out of the copy, and the outreach runs them after the copy."
       },
       {
         "child": "cinatra-ai/email-recipient-selection-agent",
@@ -123,6 +219,15 @@
         "output": "accountScope",
         "input": "accountScope",
         "reason": "The recipient fetch reads the person's answer at the list step, which the outreach hands the copy as its accountScope input."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "data-edge",
+        "from": "generate",
+        "to": "end",
+        "output": "recipientCount",
+        "input": "recipientCount",
+        "reason": "The copy hands on the number of recipients generate found, which the hoisted sentence after the review names when the review left everyone out; the number the review kept comes from the hoisted step that keeps them."
       }
     ],
     "hoist": [
@@ -163,6 +268,117 @@
         "as": "scope_gate",
         "declared": [],
         "blob": "18109ed8b9b6fa13ac4fe559e77b0e3e88737cb7"
+      },
+      {
+        "step": "review_ref_wrap",
+        "as": "review_ref_wrap",
+        "declared": [],
+        "blob": "59f7d75b8930aee24573b5a6b53c03d7b561b64e"
+      },
+      {
+        "step": "review_ref",
+        "as": "review_ref",
+        "declared": [],
+        "blob": "bd3d5f4c3c66208be93b72b2a20cc48eb8fd867d"
+      },
+      {
+        "step": "review_ref_branch",
+        "as": "review_ref_branch",
+        "declared": [],
+        "blob": "776bda29ac40b0f59021110525ecf8299de94200"
+      },
+      {
+        "step": "read_recipients",
+        "as": "read_recipients",
+        "declared": [],
+        "blob": "01f1150aff05eb302bb861b99fc67fcbcb94aa9f"
+      },
+      {
+        "step": "review_rows_wrap",
+        "as": "review_rows_wrap",
+        "declared": [],
+        "blob": "f98e7b14f1d59d319f1e60be863743682d1b70a9"
+      },
+      {
+        "step": "review_rows",
+        "as": "review_rows",
+        "declared": [],
+        "blob": "1fd3332f4ab3e8e2c1a5de0092eda68000ea65c1"
+      },
+      {
+        "step": "review_rows_branch",
+        "as": "review_rows_branch",
+        "declared": [],
+        "blob": "bb5c5cfa3b2a5c04b917471b7bd2349f184ac4e2"
+      },
+      {
+        "step": "review_refuse",
+        "as": "review_refuse",
+        "declared": [],
+        "blob": "e89c5ff934ddf7c3e6925c5a8897052cc3be1d97"
+      },
+      {
+        "step": "review_refused",
+        "as": "review_refused",
+        "declared": [],
+        "blob": "2b3c1d320003f14f7325cce549cac6d604a4435b"
+      },
+      {
+        "step": "approval_gate",
+        "as": "review_gate",
+        "declared": [],
+        "blob": "f53b3bfe3bdce16971a309d573bbceb6103d4222"
+      },
+      {
+        "step": "apply_wrap",
+        "as": "apply_wrap",
+        "declared": [],
+        "blob": "b2294457ad653ab3859a7e6bec0ac7e665ad2f07"
+      },
+      {
+        "step": "apply_pick",
+        "as": "apply_pick",
+        "declared": [],
+        "blob": "91dab66ea9b246397ebeba81a8438e0c5a38dfd0"
+      },
+      {
+        "step": "apply_branch",
+        "as": "apply_branch",
+        "declared": [],
+        "blob": "0ff3861acae9cc630d9e581377c7836ca3f820b1"
+      },
+      {
+        "step": "apply_refuse",
+        "as": "apply_refuse",
+        "declared": [],
+        "blob": "92f12e558a8476030c9af51164c7d43bb4381737"
+      },
+      {
+        "step": "apply_refused",
+        "as": "apply_refused",
+        "declared": [],
+        "blob": "9c217050c57f564714944e4eb6dcac8d42171874"
+      },
+      {
+        "step": "apply",
+        "as": "apply",
+        "declared": [],
+        "blob": "609f80b4c986a00a98b3a29c228c105e029f13cc"
+      },
+      {
+        "step": "selection_summary",
+        "as": "selection_summary",
+        "declared": [
+          {
+            "child": "cinatra-ai/email-recipient-selection-agent",
+            "kind": "omit-text",
+            "step": "selection_summary",
+            "path": "message",
+            "text": " was larger than the recipient limit,",
+            "reason": "Names the child's own recipient limit, which the copy's recipient fetch leaves out (see the entries on generate above); the sentence keeps the other two reasons."
+          }
+        ],
+        "blob": "f121972edae8b1285657f39bbdfbba8f99a797c4"
       }
     ]
   },

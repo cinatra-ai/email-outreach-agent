@@ -10,9 +10,9 @@
 // as a JSON object of the gate's inputs only when the gate declares
 // `metadata.cinatra.surfaceGateInputs: true`. Without the flag, the loader
 // writes an empty template, the message is empty, and the screen receives
-// nothing: the recipients review shows "Waiting for the agent to generate the
-// recipient list…" while its Continue stays enabled, so one press approves
-// recipients nobody saw.
+// nothing: a review that offers no rows, so one press of Continue keeps
+// recipients nobody saw. The recipients review is drawn from the choice its
+// gate declares (cinatra#5291), whose rows reach the application by this road.
 //
 // The two helpers below copy the two halves of that road, so this suite can
 // hold the pack to it without the runtime:
@@ -145,10 +145,14 @@ function flagOmissions(child, step) {
     );
 }
 
+// The recipients review is the recipient selection pack's own review step,
+// hoisted out of the copy to the outreach's top level under this id
+// (scripts/embedded-copies.json); the application draws the choice it declares
+// from the rows its one input carries.
 const RECIPIENTS = {
-  id: "recipients-review_gate",
+  id: "review_gate",
   child: "cinatra-ai/email-recipient-selection-agent",
-  step: "review_gate",
+  step: "approval_gate",
 };
 // The drafts review is the drafting pack's own review step, hoisted out of the
 // copy to the outreach's top level under this id (scripts/embedded-copies.json).
@@ -169,17 +173,15 @@ const RUN_INPUTS = {
 test("a gate without the surfacing flag hands its screen none of its inputs", () => {
   const gate = structuredClone(pauses.get(RECIPIENTS.id));
   delete gate.metadata.cinatra.surfaceGateInputs;
-  const values = hostValues(gateMessage(gate, { confirmedRecipients: [{ email: "a@example.com" }], recipientCount: 1 }));
-  assert.equal(values.confirmedRecipients, undefined);
-  assert.equal(values.recipientCount, undefined);
+  const values = hostValues(gateMessage(gate, { rows: [{ id: "c-1", title: "Ada Example" }] }));
+  assert.equal(values.rows, undefined);
 });
 
 test("a gate on its first visit, before any input is set, still hands its screen a parseable message", () => {
   const gate = structuredClone(pauses.get(RECIPIENTS.id));
   gate.metadata.cinatra.surfaceGateInputs = true;
   const values = hostValues(gateMessage(gate, {}));
-  assert.ok("confirmedRecipients" in values && values.confirmedRecipients === null);
-  assert.ok("recipientCount" in values && values.recipientCount === null);
+  assert.ok("rows" in values && values.rows === null);
 });
 
 // ---------------------------------------------------------------------------
@@ -194,17 +196,25 @@ test("the recipients review asks the loader to surface its inputs", () => {
 
 test("the recipients the run generated reach the recipients review screen", () => {
   const gate = pauses.get(RECIPIENTS.id);
-  const confirmedRecipients = [
-    { contactId: "c-1", name: "Ada Example", email: "ada@example.com", company: "Example One" },
-    { contactId: "c-2", name: "Ben Example", email: "ben@example.com", company: "Example Two" },
+  const rows = [
+    { id: "c-1", title: "Ada Example", detail: "ada@example.com · Example One" },
+    { id: "c-2", title: "Ben Example", detail: "ben@example.com · Example Two" },
   ];
-  const values = hostValues(gateMessage(gate, { confirmedRecipients, recipientCount: 2 }), RUN_INPUTS);
-  assert.deepEqual(values.confirmedRecipients, confirmedRecipients, "the screen does not receive the recipients");
-  assert.equal(values.recipientCount, 2, "the screen does not receive the recipient count");
+  const values = hostValues(gateMessage(gate, { rows }), RUN_INPUTS);
+  assert.deepEqual(values.rows, rows, "the screen does not receive the recipients");
+  assert.equal(gate.metadata.cinatra.choice.rowsFrom, "rows", "the choice is not drawn from the rows the gate receives");
 });
 
 test("the declared list does not take the surfacing flag off the recipients review", () => {
+  assert.ok(oas.nodes.some((n) => n.$component_ref === RECIPIENTS.id), `${RECIPIENTS.id} is not a top-level step`);
+  // Neither the copy's declared list nor the hoist's own list takes the flag off it.
   assert.deepEqual(flagOmissions(RECIPIENTS.child, RECIPIENTS.step), []);
+  const hoist = declaredList.flatMap((group) => group.hoist ?? []).find((item) => item.as === RECIPIENTS.id);
+  assert.equal(hoist.step, RECIPIENTS.step);
+  assert.deepEqual(
+    hoist.declared.filter((d) => typeof d.path === "string" && d.path.split(".").includes("surfaceGateInputs")),
+    [],
+  );
 });
 
 // ---------------------------------------------------------------------------
