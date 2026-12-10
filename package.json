@@ -70,7 +70,7 @@
         "edgeType": "runtime",
         "versionConstraint": {
           "kind": "semver-range",
-          "range": "^0.1.5"
+          "range": "^0.1.7"
         },
         "requirement": "required",
         "kind": "agent"
@@ -91,12 +91,6 @@
         "id": "@cinatra-ai/email-outreach-agent:cta",
         "kind": "cta",
         "priority": 90
-      },
-      {
-        "id": "@cinatra-ai/email-outreach-agent:campaign-recipients-review",
-        "kind": "campaign-recipients-review",
-        "priority": 70,
-        "midRunHitl": true
       }
     ],
     "produces": [

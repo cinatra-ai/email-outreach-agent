@@ -5,8 +5,9 @@
 // manifest. Since cinatra#3089 two of the five are drawn by the application
 // itself: the drafts review on its review card (one review per filed body) and
 // the send on its publish card, in front of the top-level publishing step.
-// Since cinatra#5291 a third is: the list step, from the choice its top-level
-// gate declares. The other two are drawn by the screens the manifest declares.
+// Since cinatra#5291 a third and a fourth are: the list step and the recipients
+// review, each from the choice its top-level gate declares. The other one is
+// drawn by the screen the manifest declares.
 //
 // Items (1)-(6) of cinatra#3096, each asserted on cinatra/oas.json.
 
@@ -144,26 +145,29 @@ test("(1) the drafting data gate is retired and its failure ends the run with it
 });
 
 // ---------------------------------------------------------------------------
-// (2) five pauses: two on the screens the manifest declares, three drawn by
+// (2) five pauses: one on the screen the manifest declares, four drawn by
 //     the application itself
 // ---------------------------------------------------------------------------
 
 const DRAWN = [
-  ["recipients-review_gate", "@cinatra-ai/email-recipient-selection-agent:campaign-recipients-review"],
   ["ctx-offeringContext-context_select_gate", "@cinatra-ai/context-selection-agent:context-selector"],
 ];
 // The drafts review is a top-level step: the generator hoists the drafting
 // pack's review out of the copy, because the application opens a review with
 // its artifacts only at a review step of the root flow (core's check that a review step with artifacts is a node of the top-level flow).
 const REVIEWED = "drafts_review_gate";
-// The list step is a top-level step too: the application draws a choice only
-// on a gate of the root flow, from the rows the gate's declared input carries.
-const CHOSEN = "scope_gate";
+// The list step and the recipients review are top-level steps too: the
+// application draws a choice only on a gate of the root flow, from the rows the
+// gate's declared input carries.
+const CHOSEN = [
+  ["scope_gate", "lists"],
+  ["review_gate", "rows"],
+];
 
 test("(2) the run pauses exactly five times", () => {
   // Four pauses are steps of the flow; the fifth is the stop the application
   // inserts in front of the one top-level publishing step.
-  assert.deepEqual([...pauses.keys()].sort(), [...DRAWN.map(([id]) => id), REVIEWED, CHOSEN].sort());
+  assert.deepEqual([...pauses.keys()].sort(), [...DRAWN.map(([id]) => id), REVIEWED, ...CHOSEN.map(([id]) => id)].sort());
   const publishing = oas.nodes.map((n) => n.$component_ref).filter((id) => refs[id]?.metadata?.cinatra?.publishes === true);
   assert.deepEqual(publishing, ["send"]);
 });
@@ -178,10 +182,12 @@ test("(2) each pause draws the one screen the manifest declares for it, or the a
   const review = pauses.get(REVIEWED).metadata.cinatra;
   assert.equal(screenOf(pauses.get(REVIEWED)), undefined);
   assert.deepEqual(review.artifactReview, { targetsInput: "reviewTargets" });
-  // The list step draws no screen of its own: the application draws the choice it declares.
-  assert.equal(screenOf(pauses.get(CHOSEN)), undefined);
-  assert.equal(pauses.get(CHOSEN).metadata.cinatra.choice.rowsFrom, "lists");
-  assert.ok(oas.nodes.some((n) => n.$component_ref === CHOSEN), "the list step is not a top-level step");
+  // The list step and the recipients review draw no screen of their own: the application draws the choice each declares.
+  for (const [id, rowsFrom] of CHOSEN) {
+    assert.equal(screenOf(pauses.get(id)), undefined, `the "${id}" pause draws a screen of its own`);
+    assert.equal(pauses.get(id).metadata.cinatra.choice.rowsFrom, rowsFrom);
+    assert.ok(oas.nodes.some((n) => n.$component_ref === id), `the "${id}" pause is not a top-level step`);
+  }
   // The send draws no screen of its own: the application's publish card shows its rows.
   assert.equal(send.metadata.cinatra.publishes, true);
   assert.deepEqual(send.metadata.cinatra.publishRows.map((row) => row.label), ["From", "Recipients", "Emails", "Call to action"]);
@@ -205,16 +211,17 @@ test("(2) the recipients output screen stays on the step that names it, and the 
 // (3) the review stops fed with what they review
 // ---------------------------------------------------------------------------
 
-const DECISIONS = ["approve", "revise", "reject"];
-
 test("(3) the recipients review is fed the recipients it reviews", () => {
-  const gate = pauses.get("recipients-review_gate");
-  const schema = gate.metadata.cinatra.inputMessageSchema;
-  assert.equal(schema["x-renderer"], "@cinatra-ai/email-recipient-selection-agent:campaign-recipients-review");
-  assert.ok(schema.properties.confirmedRecipients, "the gate is not fed the recipients");
-  assert.ok(schema.properties.recipientCount, "the gate is not fed the recipient count");
-  assert.ok(hasDataEdge(recipientsFlow, "recipients-generate.confirmedRecipients", "recipients-review_gate.confirmedRecipients"));
-  assert.ok(hasDataEdge(recipientsFlow, "recipients-generate.recipientCount", "recipients-review_gate.recipientCount"));
+  // Its rows are built from the list the recipient fetch saved: the copy hands on the list's reference, the
+  // review reads that list and builds one row per recipient, and the rows reach the gate's declared input.
+  const gate = pauses.get("review_gate");
+  assert.equal(gate.metadata.cinatra.choice.rowsFrom, "rows");
+  assert.ok(hasDataEdge(recipientsFlow, "recipients-generate.confirmedRecipientsRef", "recipients-end.confirmedRecipientsRef"));
+  assert.ok(hasDataEdge(oas, "recipients_flow.confirmedRecipientsRef", "review_ref_wrap.confirmedRecipientsRef"));
+  assert.ok(hasDataEdge(oas, "review_ref.listRef", "read_recipients.listRef"));
+  assert.equal(refs.read_recipients.data.tool, "objects_read");
+  assert.ok(hasDataEdge(oas, "read_recipients.data", "review_rows_wrap.data"));
+  assert.ok(hasDataEdge(oas, "review_rows.rows", "review_gate.rows"));
 });
 
 test("(3) the drafts review is fed the bodies it reviews, as filed email bodies", () => {
@@ -238,10 +245,12 @@ test("(3) the drafts review is fed the bodies it reviews, as filed email bodies"
   );
 });
 
-test("(3) the recipients review applies the three decisions, and the drafts review requires an answer", () => {
-  const schema = pauses.get("recipients-review_gate").metadata.cinatra.inputMessageSchema;
-  assert.deepEqual(schema.properties.decision.enum, DECISIONS, "the recipients review does not offer the three decisions");
-  assert.ok(schema.required.includes("decision"), "the recipients review does not require a decision");
+test("(3) the recipients review asks which recipients to leave out, and the drafts review requires an answer", () => {
+  const recipients = pauses.get("review_gate").metadata.cinatra;
+  assert.equal(recipients.requiresApproval, true);
+  assert.equal(recipients.choice.selection, "several");
+  assert.equal(recipients.choice.minSelected, 0, "the recipients review requires a recipient to be ticked");
+  assert.equal(recipients.inputMessageSchema, undefined, "the recipients review still asks for a decision");
   const drafts = pauses.get(REVIEWED).metadata.cinatra;
   assert.equal(drafts.requiresApproval, true);
   assert.deepEqual(drafts.inputMessageSchema.required, ["userResponse"]);
