@@ -208,9 +208,10 @@ test("a recipient removed on the review is neither filed nor sent", () => {
   const store = new Map();
   const end = runRecipients(store, reviewAnswer(["c-2"]));
   // The delivery copy files the records and reads what the send mails; the send
-  // is the outreach's top-level publishing step (cinatra#3089). The read takes the list reference in its first
-  // step (generic flow steps since cinatra-ai/cinatra#5107).
-  for (const step of ["sender-file_recipients", "sender-send_inputs_wrap"]) {
+  // is the outreach's top-level publishing step (cinatra#3089). Both take the list reference in their first
+  // step (generic flow steps since cinatra-ai/cinatra#5107 and #5278): the filing reads the list from it, the
+  // records it saves are built from that list.
+  for (const step of ["sender-file_ref_wrap", "sender-send_inputs_wrap"]) {
     const ref = refReadBy("sender_flow", step, "confirmedRecipientsRef", end);
     assert.deepEqual(readList(store, ref), ["c-1", "c-3"], `${step} reads a recipient the operator removed`);
   }

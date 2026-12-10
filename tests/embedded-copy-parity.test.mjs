@@ -573,9 +573,9 @@ test("(3562) every tool step of a copy is the pinned child's own tool step, apar
       seen.push(`${group.prefix}${own[0][0]}:${own[0][1].data.input.name}`);
     }
   }
-  // The drafting copy calls no declared tool, and the delivery copy only its filing step: both reads are generic flow
-  // steps (cinatra-ai/cinatra#5107). recipient_records stays until core has a save-many step (cinatra-ai/cinatra#5571).
-  assert.deepEqual(seen.sort(), ["sender-file_recipients:recipient_records"]);
+  // No copy calls a declared tool: the drafting copy and the delivery copy read and file with generic flow steps
+  // (cinatra-ai/cinatra#5107), the delivery copy's filing step being the host's objects_save_many.
+  assert.deepEqual(seen.sort(), []);
 });
 
 const DRAFTS = flow.$referenced_components["email-drafting-subflow"].$referenced_components;
@@ -714,7 +714,7 @@ test("(3562) the three outcomes of the embedded drafting decision run to their o
 // generates both from the snapshot; here the committed flow is read).
 test("(7) the delivery copy, the hoisted send and the hoisted read step are exactly what the delivery pack expects at the pinned commit", () => {
   const index = groupFor("email-delivery-subflow");
-  assert.equal(list[index].commit, "cdfb6a57c5fd2ba3f7e960dec08541ec319dc4b5");
+  assert.equal(list[index].commit, "eb87f0d1ffaa0da0b722b20cb947f56954458357");
   const copy = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-delivery-subflow.json"), "utf8");
   const send = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-delivery-send.json"), "utf8");
   assert.equal(serialize(flow.$referenced_components["email-delivery-subflow"]), copy);
