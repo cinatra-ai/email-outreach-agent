@@ -252,12 +252,15 @@ test("(3) the recipients review applies the three decisions, and the drafts revi
 
 test("(4) the send is a top-level step of the flow, after the prepared send and the person's release", () => {
   // The delivery copy prepares the send and sends nothing: it files the
-  // recipient records and reads what the send mails, in generic steps whose
-  // last check ends the copy on its ok branch (cinatra-ai/cinatra#5107). The
-  // send is carried to the top level, where the application stops the run in
-  // front of it.
-  assert.ok(hasEdge(deliveryFlow, "sender-start", "sender-file_recipients"));
+  // recipient records (a check of the list, its read, a step that builds one
+  // record per recipient, and the host's save-many step) and reads what the
+  // send mails, in generic steps whose last check ends the copy on its ok
+  // branch (cinatra-ai/cinatra#5107, #5278). The send is carried to the top
+  // level, where the application stops the run in front of it.
+  assert.ok(hasEdge(deliveryFlow, "sender-start", "sender-file_ref_wrap"));
+  assert.ok(hasEdge(deliveryFlow, "sender-file_list_branch", "sender-file_recipients"));
   assert.ok(hasEdge(deliveryFlow, "sender-file_recipients", "sender-send_inputs_wrap"));
+  assert.ok(hasEdge(deliveryFlow, "sender-file_list_branch", "sender-send_inputs_wrap"), "an empty list does not go on to the read");
   assert.ok(deliveryFlow.control_flow_connections.some((e) => e.from_node.$component_ref === "sender-resolve_send_branch" && e.from_branch === "ok" && e.to_node.$component_ref === "sender-end"), "the copy does not end on the read's ok branch");
   assert.equal(deliveryFlow.$referenced_components["sender-resolve_send"].metadata.cinatra.riskClass, "read_only");
   assert.equal(deliveryFlow.$referenced_components["sender-send"], undefined, "the send is still nested in the copy");

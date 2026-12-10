@@ -1,13 +1,14 @@
 // The outreach files one recipient record per confirmed recipient before any
 // email is sent.
 //
-// The delivery copy inside cinatra/oas.json prepares the send: it carries the
-// delivery agent's filing step first, handed the run, the confirmed recipient
-// list and the campaign, then its read step. The send itself is the flow's
-// top-level publishing step after the copy (cinatra#3089), so the filing comes
-// before the publish card and before any email. The copy's steps call declared
-// tools by name, and the platform resolves the name of an embedded child's
-// step against the child's own installed package (the delivery agent), so this
+// The delivery copy inside cinatra/oas.json prepares the send: it files the
+// records first and then reads what the send mails. The filing is generic flow
+// steps (cinatra-ai/cinatra#5278): a check that the run names a recipient list,
+// the host's objects_read of that list, a jq step that checks the list and
+// builds one record per recipient, and the host's objects_save_many that saves
+// the records. The send itself is the flow's top-level publishing step after the
+// copy (cinatra#3089), so the filing comes before the publish card and before
+// any email. No step of a copy calls a tool module of its agent, so this
 // package neither declares nor ships the delivery agent's tools.
 
 import { test } from "node:test";
@@ -21,12 +22,20 @@ const oas = JSON.parse(readFileSync(path.join(root, "cinatra/oas.json"), "utf8")
 const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
 
 const deliveryFlow = oas.$referenced_components["email-delivery-subflow"];
+const steps = deliveryFlow.$referenced_components;
+const REF_WRAP = "sender-file_ref_wrap";
+const READ = "sender-read_file_list";
+const BUILD = "sender-file_list";
+const BRANCH = "sender-file_list_branch";
 const FILING = "sender-file_recipients";
-const TOOL = "recipient_records";
+const AFTER = "sender-send_inputs_wrap";
+const FORMER_TOOL = "recipient_records";
 
 const refOf = (node) => (node && typeof node === "object" ? node.$component_ref : undefined);
-const hasEdge = (from, to) =>
-  (deliveryFlow.control_flow_connections ?? []).some((e) => refOf(e.from_node) === from && refOf(e.to_node) === to);
+const hasEdge = (from, to, branch) =>
+  (deliveryFlow.control_flow_connections ?? []).some(
+    (e) => refOf(e.from_node) === from && refOf(e.to_node) === to && (branch === undefined || e.from_branch === branch),
+  );
 const hasDataEdge = (from, output, to, input) =>
   (deliveryFlow.data_flow_connections ?? []).some(
     (e) =>
@@ -50,41 +59,69 @@ function toolCalls(node, out = []) {
 }
 
 test("(8) the delivery copy files the recipient records before the send", () => {
-  assert.ok(
-    (deliveryFlow.nodes ?? []).some((n) => refOf(n) === FILING),
-    "the delivery copy has no recipient filing step",
-  );
-  assert.ok(hasEdge("sender-start", FILING), "the filing step is not the copy's first step");
-  // The read is generic flow steps since cinatra-ai/cinatra#5107; its first step follows the filing step.
-  assert.ok(hasEdge(FILING, "sender-send_inputs_wrap"), "the read does not follow the filing step");
+  for (const id of [REF_WRAP, READ, BUILD, BRANCH, FILING]) {
+    assert.ok((deliveryFlow.nodes ?? []).some((n) => refOf(n) === id), `the delivery copy has no ${id} step`);
+  }
+  assert.ok(hasEdge("sender-start", REF_WRAP), "the filing does not start the copy");
+  assert.ok(hasEdge(REF_WRAP, "sender-file_ref"));
+  assert.ok(hasEdge("sender-file_ref", "sender-file_ref_branch"));
+  assert.ok(hasEdge("sender-file_ref_branch", READ, "ok"), "the list is read without the check's ok");
+  assert.ok(hasEdge(READ, "sender-file_list_wrap"));
+  assert.ok(hasEdge("sender-file_list_wrap", BUILD));
+  assert.ok(hasEdge(BUILD, BRANCH));
+  // The records are saved only for a checked list that has recipients; an empty list files nothing and goes on.
+  assert.ok(hasEdge(BRANCH, FILING, "ok"), "the records are not saved on the check's ok");
+  assert.ok(hasEdge(BRANCH, AFTER, "none"), "an empty list does not go on without a save");
+  assert.ok(hasEdge(BRANCH, "sender-file_list_refuse", "default"), "a refused list does not end the run");
+  // The read of what the send mails follows the filing.
+  assert.ok(hasEdge(FILING, AFTER), "the read does not follow the filing step");
   assert.equal(deliveryFlow.$referenced_components["sender-send"], undefined, "the send is still inside the copy");
   const top = (oas.control_flow_connections ?? []).map((e) => [refOf(e.from_node), refOf(e.to_node)]);
   assert.ok(top.some(([f, t]) => f === "sender_flow" && t === "send"), "the send does not follow the copy");
 });
 
-test("(8) the filing step is handed the run, the confirmed recipient list and the campaign", () => {
-  const step = deliveryFlow.$referenced_components[FILING];
-  assert.ok(step, "the delivery copy carries no recipient filing step");
-  const titles = (step.inputs ?? []).map((i) => i.title);
-  for (const input of ["agent_run_id", "confirmedRecipientsRef", "campaignId"]) {
-    assert.ok(titles.includes(input), `the filing step takes no ${input}`);
-    assert.ok(hasDataEdge("sender-start", input, FILING, input), `the filing step is not handed ${input}`);
-  }
-  assert.equal(step.data.tool, "extension_tool");
-  assert.equal(step.data.input.name, TOOL);
-  assert.equal(step.data.input.input.recipientsRef, "{{ confirmedRecipientsRef }}");
+test("(8) the filing is handed the run, the confirmed recipient list and the campaign", () => {
+  // The list the filing reads is the run's confirmed recipient list: the object the recipients review updates in
+  // place, so a recipient removed on the review is not filed.
+  assert.ok(hasDataEdge("sender-start", "confirmedRecipientsRef", REF_WRAP, "confirmedRecipientsRef"));
+  assert.ok(hasDataEdge("sender-file_ref", "listRef", READ, "listRef"));
+  assert.ok(hasDataEdge("sender-start", "agent_run_id", READ, "agent_run_id"));
+  assert.equal(steps[READ].data.tool, "objects_read");
+  assert.equal(steps[READ].data.input.objectId, "{{ listRef }}");
+  assert.ok(hasDataEdge(READ, "type", "sender-file_list_wrap", "type"));
+  assert.ok(hasDataEdge(READ, "data", "sender-file_list_wrap", "data"));
+  assert.ok(hasDataEdge("sender-start", "campaignId", "sender-file_list_wrap", "campaignId"));
+  assert.ok(hasDataEdge("sender-file_list_wrap", "output", BUILD, "text"));
+});
+
+test("(8) the records are saved by the host's save-many step, one per confirmed recipient", () => {
+  const save = steps[FILING];
+  assert.equal(save.component_type, "ApiNode");
+  assert.equal(save.data.tool, "objects_save_many", "the filing is not the host's save-many step");
+  assert.equal(save.data.input.type, "@cinatra-ai/email:recipient");
+  assert.match(save.data.input.items, /\{\{ items \| tojson \}\}/, "the save does not take the built records");
+  assert.ok(hasDataEdge(BUILD, "items", FILING, "items"), "the save is not handed the records the check built");
+  assert.ok(hasDataEdge("sender-start", "agent_run_id", FILING, "agent_run_id"));
+  // The step that builds the records reads the list the review kept, at most 50 rows, and keys a recipient by its
+  // contact or by its address with the domain in lower case, as the delivery steps do.
+  const build = steps[BUILD].output_values.items;
+  assert.equal(typeof build, "string");
+  assert.match(build, /\.data\.confirmedRecipients/, "the records are not built from the confirmed recipients");
+  assert.match(build, /> 50/, "the list is not bounded at 50 recipients");
+  assert.match(build, /"contact:"/, "a recipient is not keyed by its contact");
+  assert.match(build, /"email:"/, "a recipient without a contact is not keyed by its address");
+  assert.match(build, /ascii_downcase/, "the domain of an address is not lower-cased");
 });
 
 test("(8) the copies' tools are their agents' own, not shipped or declared by this package", () => {
   const declared = Array.isArray(pkg.cinatra.tools) ? pkg.cinatra.tools : [];
   const calls = toolCalls(oas);
-  // The platform resolves a step of an embedded child flow against that child's
-  // own installed package, so no copy of the delivery agent's tools is here.
-  assert.ok(calls.some((c) => c.name === TOOL), `the flow calls no ${TOOL} tool`);
-  assert.ok(!declared.some((t) => t.name === TOOL), `${TOOL} is declared by this package`);
-  // The drafting copy and the delivery copy read with generic flow steps (cinatra-ai/cinatra#5107): neither calls its
-  // agent's former read tool, and no copy of either former module is here.
-  for (const former of ["saved_drafts", "send_contents"]) {
+  // No copy calls a declared tool, so no step of the flow depends on a tool module of a child package.
+  assert.deepEqual(calls, [], "a step of the flow calls a declared tool");
+  assert.ok(!declared.some((t) => t.name === FORMER_TOOL), `${FORMER_TOOL} is declared by this package`);
+  // The drafting copy and the delivery copy read and file with generic flow steps (cinatra-ai/cinatra#5107,
+  // cinatra-ai/cinatra#5278): neither calls its agent's former tool, and no copy of either former module is here.
+  for (const former of ["saved_drafts", "send_contents", FORMER_TOOL]) {
     assert.ok(!calls.some((c) => c.name === former), `the flow still calls the former tool ${former}`);
   }
   assert.ok(

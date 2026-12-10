@@ -104,6 +104,39 @@
       "$component_ref": "start"
     },
     {
+      "$component_ref": "file_ref_wrap"
+    },
+    {
+      "$component_ref": "file_ref"
+    },
+    {
+      "$component_ref": "file_ref_branch"
+    },
+    {
+      "$component_ref": "file_ref_refuse"
+    },
+    {
+      "$component_ref": "file_ref_refused"
+    },
+    {
+      "$component_ref": "read_file_list"
+    },
+    {
+      "$component_ref": "file_list_wrap"
+    },
+    {
+      "$component_ref": "file_list"
+    },
+    {
+      "$component_ref": "file_list_branch"
+    },
+    {
+      "$component_ref": "file_list_refuse"
+    },
+    {
+      "$component_ref": "file_list_refused"
+    },
+    {
       "$component_ref": "file_recipients"
     },
     {
@@ -191,12 +224,157 @@
   "control_flow_connections": [
     {
       "component_type": "ControlFlowEdge",
-      "name": "start_to_file_recipients",
+      "name": "start_to_file_ref_wrap",
       "from_node": {
         "$component_ref": "start"
       },
       "to_node": {
+        "$component_ref": "file_ref_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "file_ref_wrap_to_file_ref",
+      "from_node": {
+        "$component_ref": "file_ref_wrap"
+      },
+      "to_node": {
+        "$component_ref": "file_ref"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "file_ref_to_file_ref_branch",
+      "from_node": {
+        "$component_ref": "file_ref"
+      },
+      "to_node": {
+        "$component_ref": "file_ref_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "file_ref_branch_to_read_file_list",
+      "from_node": {
+        "$component_ref": "file_ref_branch"
+      },
+      "from_branch": "ok",
+      "to_node": {
+        "$component_ref": "read_file_list"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "file_ref_branch_to_file_ref_refuse",
+      "from_node": {
+        "$component_ref": "file_ref_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "file_ref_refuse"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "file_ref_refuse_to_file_ref_refused",
+      "from_node": {
+        "$component_ref": "file_ref_refuse"
+      },
+      "to_node": {
+        "$component_ref": "file_ref_refused"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "file_ref_refused_to_end",
+      "from_node": {
+        "$component_ref": "file_ref_refused"
+      },
+      "to_node": {
+        "$component_ref": "end"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "read_file_list_to_file_list_wrap",
+      "from_node": {
+        "$component_ref": "read_file_list"
+      },
+      "to_node": {
+        "$component_ref": "file_list_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "file_list_wrap_to_file_list",
+      "from_node": {
+        "$component_ref": "file_list_wrap"
+      },
+      "to_node": {
+        "$component_ref": "file_list"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "file_list_to_file_list_branch",
+      "from_node": {
+        "$component_ref": "file_list"
+      },
+      "to_node": {
+        "$component_ref": "file_list_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "file_list_branch_to_file_recipients",
+      "from_node": {
+        "$component_ref": "file_list_branch"
+      },
+      "from_branch": "ok",
+      "to_node": {
         "$component_ref": "file_recipients"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "file_list_branch_to_send_inputs_wrap",
+      "from_node": {
+        "$component_ref": "file_list_branch"
+      },
+      "from_branch": "none",
+      "to_node": {
+        "$component_ref": "send_inputs_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "file_list_branch_to_file_list_refuse",
+      "from_node": {
+        "$component_ref": "file_list_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "file_list_refuse"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "file_list_refuse_to_file_list_refused",
+      "from_node": {
+        "$component_ref": "file_list_refuse"
+      },
+      "to_node": {
+        "$component_ref": "file_list_refused"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "file_list_refused_to_end",
+      "from_node": {
+        "$component_ref": "file_list_refused"
+      },
+      "to_node": {
+        "$component_ref": "end"
       }
     },
     {
@@ -569,7 +747,211 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "start_agent_run_id_to_file_recipients",
+      "name": "start_confirmedRecipientsRef_to_file_ref_wrap_confirmedRecipientsRef",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "confirmedRecipientsRef",
+      "destination_node": {
+        "$component_ref": "file_ref_wrap"
+      },
+      "destination_input": "confirmedRecipientsRef"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "file_ref_wrap_output_to_file_ref_text",
+      "source_node": {
+        "$component_ref": "file_ref_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "file_ref"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "file_ref_verdict_to_file_ref_branch_verdict",
+      "source_node": {
+        "$component_ref": "file_ref"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "file_ref_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "file_ref_sentence_to_file_ref_refuse_sentence",
+      "source_node": {
+        "$component_ref": "file_ref"
+      },
+      "source_output": "sentence",
+      "destination_node": {
+        "$component_ref": "file_ref_refuse"
+      },
+      "destination_input": "sentence"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "file_ref_sentence_to_file_ref_refused_sentence",
+      "source_node": {
+        "$component_ref": "file_ref"
+      },
+      "source_output": "sentence",
+      "destination_node": {
+        "$component_ref": "file_ref_refused"
+      },
+      "destination_input": "sentence"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_agent_run_id_to_file_ref_refuse_agent_run_id",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "agent_run_id",
+      "destination_node": {
+        "$component_ref": "file_ref_refuse"
+      },
+      "destination_input": "agent_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "file_ref_listRef_to_read_file_list_listRef",
+      "source_node": {
+        "$component_ref": "file_ref"
+      },
+      "source_output": "listRef",
+      "destination_node": {
+        "$component_ref": "read_file_list"
+      },
+      "destination_input": "listRef"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_agent_run_id_to_read_file_list_agent_run_id",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "agent_run_id",
+      "destination_node": {
+        "$component_ref": "read_file_list"
+      },
+      "destination_input": "agent_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "read_file_list_type_to_file_list_wrap_type",
+      "source_node": {
+        "$component_ref": "read_file_list"
+      },
+      "source_output": "type",
+      "destination_node": {
+        "$component_ref": "file_list_wrap"
+      },
+      "destination_input": "type"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "read_file_list_data_to_file_list_wrap_data",
+      "source_node": {
+        "$component_ref": "read_file_list"
+      },
+      "source_output": "data",
+      "destination_node": {
+        "$component_ref": "file_list_wrap"
+      },
+      "destination_input": "data"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_campaignId_to_file_list_wrap_campaignId",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "campaignId",
+      "destination_node": {
+        "$component_ref": "file_list_wrap"
+      },
+      "destination_input": "campaignId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "file_list_wrap_output_to_file_list_text",
+      "source_node": {
+        "$component_ref": "file_list_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "file_list"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "file_list_verdict_to_file_list_branch_verdict",
+      "source_node": {
+        "$component_ref": "file_list"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "file_list_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "file_list_sentence_to_file_list_refuse_sentence",
+      "source_node": {
+        "$component_ref": "file_list"
+      },
+      "source_output": "sentence",
+      "destination_node": {
+        "$component_ref": "file_list_refuse"
+      },
+      "destination_input": "sentence"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "file_list_sentence_to_file_list_refused_sentence",
+      "source_node": {
+        "$component_ref": "file_list"
+      },
+      "source_output": "sentence",
+      "destination_node": {
+        "$component_ref": "file_list_refused"
+      },
+      "destination_input": "sentence"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_agent_run_id_to_file_list_refuse_agent_run_id",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "agent_run_id",
+      "destination_node": {
+        "$component_ref": "file_list_refuse"
+      },
+      "destination_input": "agent_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "file_list_items_to_file_recipients_items",
+      "source_node": {
+        "$component_ref": "file_list"
+      },
+      "source_output": "items",
+      "destination_node": {
+        "$component_ref": "file_recipients"
+      },
+      "destination_input": "items"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_agent_run_id_to_file_recipients_agent_run_id",
       "source_node": {
         "$component_ref": "start"
       },
@@ -578,30 +960,6 @@
         "$component_ref": "file_recipients"
       },
       "destination_input": "agent_run_id"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "start_confirmedRecipientsRef_to_file_recipients",
-      "source_node": {
-        "$component_ref": "start"
-      },
-      "source_output": "confirmedRecipientsRef",
-      "destination_node": {
-        "$component_ref": "file_recipients"
-      },
-      "destination_input": "confirmedRecipientsRef"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "start_campaignId_to_file_recipients",
-      "source_node": {
-        "$component_ref": "start"
-      },
-      "source_output": "campaignId",
-      "destination_node": {
-        "$component_ref": "file_recipients"
-      },
-      "destination_input": "campaignId"
     },
     {
       "component_type": "DataFlowEdge",
@@ -1227,33 +1585,244 @@
         }
       ]
     },
-    "file_recipients": {
+    "file_ref_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "file_ref_wrap",
+      "name": "Hand the list reference to its check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the run's confirmed recipient list reference to file_ref as ONE JSON object, every backtick written as \\u0060. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "confirmedRecipientsRef",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"recipientsRef\": {{ confirmedRecipientsRef | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "file_ref": {
+      "component_type": "PluginExtractNode",
+      "id": "file_ref",
+      "name": "Check that the run names a recipient list",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Answers ok and the trimmed reference when the run names a confirmed recipient list, and otherwise the sentence the run fails with, before anything is read."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "The recipients of this run could not be filed, so nothing is sent."
+        },
+        {
+          "title": "listRef",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def notrail: explode as $e | (first(range(($e | length) - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | ($e[0:$b + 1] | implode); def trimmed: if type == \"string\" and (jstrim != \"\") then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def truthy: . != null and . != false and . != 0 and . != \"\"; def contactkey: if type == \"object\" then ((.contactId | trimmed) // (.recipientId | trimmed)) else null end; def result: if (.recipientsRef | trimmed) == null then {sentence: \"The run names no confirmed recipient list to file records for.\"} else {verdict: \"ok\", listRef: (.recipientsRef | trimmed)} end; result | if .verdict == \"ok\" then \"ok\" else \"refused\" end",
+        "sentence": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def notrail: explode as $e | (first(range(($e | length) - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | ($e[0:$b + 1] | implode); def trimmed: if type == \"string\" and (jstrim != \"\") then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def truthy: . != null and . != false and . != 0 and . != \"\"; def contactkey: if type == \"object\" then ((.contactId | trimmed) // (.recipientId | trimmed)) else null end; def result: if (.recipientsRef | trimmed) == null then {sentence: \"The run names no confirmed recipient list to file records for.\"} else {verdict: \"ok\", listRef: (.recipientsRef | trimmed)} end; result | .sentence // \"\"",
+        "listRef": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def notrail: explode as $e | (first(range(($e | length) - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | ($e[0:$b + 1] | implode); def trimmed: if type == \"string\" and (jstrim != \"\") then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def truthy: . != null and . != false and . != 0 and . != \"\"; def contactkey: if type == \"object\" then ((.contactId | trimmed) // (.recipientId | trimmed)) else null end; def result: if (.recipientsRef | trimmed) == null then {sentence: \"The run names no confirmed recipient list to file records for.\"} else {verdict: \"ok\", listRef: (.recipientsRef | trimmed)} end; result | .listRef"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "file_ref_branch": {
+      "component_type": "BranchingNode",
+      "id": "file_ref_branch",
+      "name": "Read the list only when the run names one",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "ok goes on to read_file_list; every other verdict goes to file_ref_refuse, which fails the run with the check's sentence."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "ok"
+      ],
+      "mapping": {
+        "ok": "ok"
+      }
+    },
+    "file_ref_refuse": {
       "component_type": "ApiNode",
-      "id": "file_recipients",
-      "name": "File one record per confirmed recipient",
+      "id": "file_ref_refuse",
+      "name": "Fail the run with the sentence of file_ref",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
       "data": {
-        "tool": "extension_tool",
+        "tool": "run_refuse",
         "input": {
-          "name": "recipient_records",
-          "input": {
-            "recipientsRef": "{{ confirmedRecipientsRef }}",
-            "campaignId": "{{ campaignId }}"
-          }
+          "sentence": "{{ sentence }}"
         },
         "agent_run_id": "{{ agent_run_id }}"
       },
       "inputs": [
         {
+          "title": "sentence",
+          "type": "string",
+          "default": "The recipients of this run could not be filed, so nothing is sent."
+        },
+        {
           "title": "agent_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "ok",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/email-delivery-agent",
+          "description": "Calls the application's run_refuse with the sentence of file_ref. The application answers run_refuse as it answers a tool module's refusal, so this step fails and the run ends as failed with that sentence, before any recipient record is saved. It reads and writes nothing."
+        }
+      }
+    },
+    "file_ref_refused": {
+      "component_type": "OutputMessageNode",
+      "id": "file_ref_refused",
+      "name": "Nothing is sent",
+      "inputs": [
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "The recipients of this run could not be filed, so nothing is sent."
+        }
+      ],
+      "message": "{{ sentence }}",
+      "metadata": {
+        "cinatra": {
+          "purpose": "plain-language-ending-of-a-refused-recipient-filing",
+          "description": "Reached only if the run_refuse step before it does not fail the run: the same sentence as the closing message, then the end. Nothing is saved and the send is never reached from here."
+        }
+      }
+    },
+    "read_file_list": {
+      "component_type": "ApiNode",
+      "id": "read_file_list",
+      "name": "Read the confirmed recipient list to file",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "objects_read",
+        "input": {
+          "objectId": "{{ listRef }}"
+        },
+        "agent_run_id": "{{ agent_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "listRef",
           "type": "string",
           "default": ""
         },
         {
-          "title": "confirmedRecipientsRef",
+          "title": "agent_run_id",
           "type": "string",
           "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "objectId",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "type",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "data",
+          "default": null
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/email-delivery-agent",
+          "description": "Reads the run's confirmed recipient list through the host's objects_read: the objects port's own read, so only an object of this run or of a run it descends from is answered, under the port's size cap. A missing object or one outside the lineage fails the run with the port's sentence. Its type and rows are checked by file_list. It writes nothing."
+        }
+      }
+    },
+    "file_list_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "file_list_wrap",
+      "name": "Hand the list and the campaign to their check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the list's type and data and the run's campaign to file_list as ONE JSON object, every backtick written as \\u0060. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "type",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "data",
+          "default": null
         },
         {
           "title": "campaignId",
@@ -1262,6 +1831,53 @@
         }
       ],
       "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"type\": {{ type | tojson | replace('`', '\\\\u0060') }}, \"data\": {{ data | tojson | replace('`', '\\\\u0060') }}, \"campaignId\": {{ campaignId | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "file_list": {
+      "component_type": "PluginExtractNode",
+      "id": "file_list",
+      "name": "Check the list and build one record per recipient",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Checks the list (its type, at most 50 rows counted as handed in, every row a recipient that names a contact or an address) and answers the sentence the run fails with for the first failure, before anything is saved. Otherwise it builds one recipient record per recipient in list order: keyed by contact:<contactId, else recipientId> or else by email:<address, its domain in ASCII lower case>, with the address only where the row has one, the campaign only where it is not blank, confirmed true and the run the host binds. A row whose key an earlier row already filed is skipped and counted. An empty list answers none: nothing to save."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "The recipients of this run could not be filed, so nothing is sent."
+        },
+        {
+          "title": "items",
+          "type": "array",
+          "default": []
+        },
         {
           "title": "filed",
           "type": "integer",
@@ -1278,12 +1894,156 @@
           "default": false
         }
       ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def notrail: explode as $e | (first(range(($e | length) - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | ($e[0:$b + 1] | implode); def trimmed: if type == \"string\" and (jstrim != \"\") then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def truthy: . != null and . != false and . != 0 and . != \"\"; def contactkey: if type == \"object\" then ((.contactId | trimmed) // (.recipientId | trimmed)) else null end; def rows: if (.data.confirmedRecipients | type) == \"array\" then .data.confirmedRecipients elif (.data.recipients | type) == \"array\" then .data.recipients else [] end; def addresskey: explode as $e | ([range(0; $e | length) | select($e[.] == 64)] | last) as $at | if $at == null then . else ($e[0:$at] | implode) + \"@\" + ($e[$at + 1:] | implode | ascii_downcase) end; def row: if type != \"object\" then {bad: \"not\"} else ((.contactId | trimmed) // (.recipientId | trimmed)) as $c | ((if .email == null then .recipientEmail else .email end) | trimmed) as $a | if $c == null and $a == null then {bad: \"none\"} elif $c != null then {key: (\"contact:\" + $c), email: $a} else {key: (\"email:\" + ($a | addresskey)), email: $a} end end; def result: (.campaignId | trimmed) as $camp | if .type != \"@cinatra-ai/campaigns:recipients\" or (.data | type) != \"object\" then {sentence: \"The confirmed recipient list of this run is not a recipient list.\"} else rows as $R | if ($R | length) > 50 then {sentence: \"TOO_MANY_RECIPIENTS: The run hands in \\($R | length) confirmed recipients; one send takes at most 50.\"} else [$R | to_entries[] | {pos: (.key + 1), r: (.value | row)}] as $W | ([$W[] | select(.r.bad != null)] | .[0]) as $B | if $B != null then {sentence: (if $B.r.bad == \"not\" then \"Confirmed recipient \\($B.pos) of this run is not a recipient row, so no recipient record is filed for this run.\" else \"Confirmed recipient \\($B.pos) of this run names neither a contact nor an address, so no recipient record is filed for this run.\" end)} else (reduce $W[] as $w ({seen: {}, items: [], skipped: 0}; if .seen[$w.r.key] then .skipped += 1 else .seen[$w.r.key] = true | .items += [{runId: {boundRun: true}, contactKey: $w.r.key} + (if $w.r.email != null then {email: $w.r.email} else {} end) + (if $camp != null then {campaignId: $camp} else {} end) + {confirmed: true}] end)) as $D | {verdict: (if ($D.items | length) == 0 then \"none\" else \"ok\" end), items: $D.items, filed: ($D.items | length), skipped: $D.skipped} end end end; result | if .verdict == \"ok\" or .verdict == \"none\" then .verdict else \"refused\" end",
+        "sentence": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def notrail: explode as $e | (first(range(($e | length) - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | ($e[0:$b + 1] | implode); def trimmed: if type == \"string\" and (jstrim != \"\") then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def truthy: . != null and . != false and . != 0 and . != \"\"; def contactkey: if type == \"object\" then ((.contactId | trimmed) // (.recipientId | trimmed)) else null end; def rows: if (.data.confirmedRecipients | type) == \"array\" then .data.confirmedRecipients elif (.data.recipients | type) == \"array\" then .data.recipients else [] end; def addresskey: explode as $e | ([range(0; $e | length) | select($e[.] == 64)] | last) as $at | if $at == null then . else ($e[0:$at] | implode) + \"@\" + ($e[$at + 1:] | implode | ascii_downcase) end; def row: if type != \"object\" then {bad: \"not\"} else ((.contactId | trimmed) // (.recipientId | trimmed)) as $c | ((if .email == null then .recipientEmail else .email end) | trimmed) as $a | if $c == null and $a == null then {bad: \"none\"} elif $c != null then {key: (\"contact:\" + $c), email: $a} else {key: (\"email:\" + ($a | addresskey)), email: $a} end end; def result: (.campaignId | trimmed) as $camp | if .type != \"@cinatra-ai/campaigns:recipients\" or (.data | type) != \"object\" then {sentence: \"The confirmed recipient list of this run is not a recipient list.\"} else rows as $R | if ($R | length) > 50 then {sentence: \"TOO_MANY_RECIPIENTS: The run hands in \\($R | length) confirmed recipients; one send takes at most 50.\"} else [$R | to_entries[] | {pos: (.key + 1), r: (.value | row)}] as $W | ([$W[] | select(.r.bad != null)] | .[0]) as $B | if $B != null then {sentence: (if $B.r.bad == \"not\" then \"Confirmed recipient \\($B.pos) of this run is not a recipient row, so no recipient record is filed for this run.\" else \"Confirmed recipient \\($B.pos) of this run names neither a contact nor an address, so no recipient record is filed for this run.\" end)} else (reduce $W[] as $w ({seen: {}, items: [], skipped: 0}; if .seen[$w.r.key] then .skipped += 1 else .seen[$w.r.key] = true | .items += [{runId: {boundRun: true}, contactKey: $w.r.key} + (if $w.r.email != null then {email: $w.r.email} else {} end) + (if $camp != null then {campaignId: $camp} else {} end) + {confirmed: true}] end)) as $D | {verdict: (if ($D.items | length) == 0 then \"none\" else \"ok\" end), items: $D.items, filed: ($D.items | length), skipped: $D.skipped} end end end; result | .sentence // \"\"",
+        "items": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def notrail: explode as $e | (first(range(($e | length) - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | ($e[0:$b + 1] | implode); def trimmed: if type == \"string\" and (jstrim != \"\") then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def truthy: . != null and . != false and . != 0 and . != \"\"; def contactkey: if type == \"object\" then ((.contactId | trimmed) // (.recipientId | trimmed)) else null end; def rows: if (.data.confirmedRecipients | type) == \"array\" then .data.confirmedRecipients elif (.data.recipients | type) == \"array\" then .data.recipients else [] end; def addresskey: explode as $e | ([range(0; $e | length) | select($e[.] == 64)] | last) as $at | if $at == null then . else ($e[0:$at] | implode) + \"@\" + ($e[$at + 1:] | implode | ascii_downcase) end; def row: if type != \"object\" then {bad: \"not\"} else ((.contactId | trimmed) // (.recipientId | trimmed)) as $c | ((if .email == null then .recipientEmail else .email end) | trimmed) as $a | if $c == null and $a == null then {bad: \"none\"} elif $c != null then {key: (\"contact:\" + $c), email: $a} else {key: (\"email:\" + ($a | addresskey)), email: $a} end end; def result: (.campaignId | trimmed) as $camp | if .type != \"@cinatra-ai/campaigns:recipients\" or (.data | type) != \"object\" then {sentence: \"The confirmed recipient list of this run is not a recipient list.\"} else rows as $R | if ($R | length) > 50 then {sentence: \"TOO_MANY_RECIPIENTS: The run hands in \\($R | length) confirmed recipients; one send takes at most 50.\"} else [$R | to_entries[] | {pos: (.key + 1), r: (.value | row)}] as $W | ([$W[] | select(.r.bad != null)] | .[0]) as $B | if $B != null then {sentence: (if $B.r.bad == \"not\" then \"Confirmed recipient \\($B.pos) of this run is not a recipient row, so no recipient record is filed for this run.\" else \"Confirmed recipient \\($B.pos) of this run names neither a contact nor an address, so no recipient record is filed for this run.\" end)} else (reduce $W[] as $w ({seen: {}, items: [], skipped: 0}; if .seen[$w.r.key] then .skipped += 1 else .seen[$w.r.key] = true | .items += [{runId: {boundRun: true}, contactKey: $w.r.key} + (if $w.r.email != null then {email: $w.r.email} else {} end) + (if $camp != null then {campaignId: $camp} else {} end) + {confirmed: true}] end)) as $D | {verdict: (if ($D.items | length) == 0 then \"none\" else \"ok\" end), items: $D.items, filed: ($D.items | length), skipped: $D.skipped} end end end; result | .items",
+        "filed": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def notrail: explode as $e | (first(range(($e | length) - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | ($e[0:$b + 1] | implode); def trimmed: if type == \"string\" and (jstrim != \"\") then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def truthy: . != null and . != false and . != 0 and . != \"\"; def contactkey: if type == \"object\" then ((.contactId | trimmed) // (.recipientId | trimmed)) else null end; def rows: if (.data.confirmedRecipients | type) == \"array\" then .data.confirmedRecipients elif (.data.recipients | type) == \"array\" then .data.recipients else [] end; def addresskey: explode as $e | ([range(0; $e | length) | select($e[.] == 64)] | last) as $at | if $at == null then . else ($e[0:$at] | implode) + \"@\" + ($e[$at + 1:] | implode | ascii_downcase) end; def row: if type != \"object\" then {bad: \"not\"} else ((.contactId | trimmed) // (.recipientId | trimmed)) as $c | ((if .email == null then .recipientEmail else .email end) | trimmed) as $a | if $c == null and $a == null then {bad: \"none\"} elif $c != null then {key: (\"contact:\" + $c), email: $a} else {key: (\"email:\" + ($a | addresskey)), email: $a} end end; def result: (.campaignId | trimmed) as $camp | if .type != \"@cinatra-ai/campaigns:recipients\" or (.data | type) != \"object\" then {sentence: \"The confirmed recipient list of this run is not a recipient list.\"} else rows as $R | if ($R | length) > 50 then {sentence: \"TOO_MANY_RECIPIENTS: The run hands in \\($R | length) confirmed recipients; one send takes at most 50.\"} else [$R | to_entries[] | {pos: (.key + 1), r: (.value | row)}] as $W | ([$W[] | select(.r.bad != null)] | .[0]) as $B | if $B != null then {sentence: (if $B.r.bad == \"not\" then \"Confirmed recipient \\($B.pos) of this run is not a recipient row, so no recipient record is filed for this run.\" else \"Confirmed recipient \\($B.pos) of this run names neither a contact nor an address, so no recipient record is filed for this run.\" end)} else (reduce $W[] as $w ({seen: {}, items: [], skipped: 0}; if .seen[$w.r.key] then .skipped += 1 else .seen[$w.r.key] = true | .items += [{runId: {boundRun: true}, contactKey: $w.r.key} + (if $w.r.email != null then {email: $w.r.email} else {} end) + (if $camp != null then {campaignId: $camp} else {} end) + {confirmed: true}] end)) as $D | {verdict: (if ($D.items | length) == 0 then \"none\" else \"ok\" end), items: $D.items, filed: ($D.items | length), skipped: $D.skipped} end end end; result | .filed",
+        "skipped": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def notrail: explode as $e | (first(range(($e | length) - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | ($e[0:$b + 1] | implode); def trimmed: if type == \"string\" and (jstrim != \"\") then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def truthy: . != null and . != false and . != 0 and . != \"\"; def contactkey: if type == \"object\" then ((.contactId | trimmed) // (.recipientId | trimmed)) else null end; def rows: if (.data.confirmedRecipients | type) == \"array\" then .data.confirmedRecipients elif (.data.recipients | type) == \"array\" then .data.recipients else [] end; def addresskey: explode as $e | ([range(0; $e | length) | select($e[.] == 64)] | last) as $at | if $at == null then . else ($e[0:$at] | implode) + \"@\" + ($e[$at + 1:] | implode | ascii_downcase) end; def row: if type != \"object\" then {bad: \"not\"} else ((.contactId | trimmed) // (.recipientId | trimmed)) as $c | ((if .email == null then .recipientEmail else .email end) | trimmed) as $a | if $c == null and $a == null then {bad: \"none\"} elif $c != null then {key: (\"contact:\" + $c), email: $a} else {key: (\"email:\" + ($a | addresskey)), email: $a} end end; def result: (.campaignId | trimmed) as $camp | if .type != \"@cinatra-ai/campaigns:recipients\" or (.data | type) != \"object\" then {sentence: \"The confirmed recipient list of this run is not a recipient list.\"} else rows as $R | if ($R | length) > 50 then {sentence: \"TOO_MANY_RECIPIENTS: The run hands in \\($R | length) confirmed recipients; one send takes at most 50.\"} else [$R | to_entries[] | {pos: (.key + 1), r: (.value | row)}] as $W | ([$W[] | select(.r.bad != null)] | .[0]) as $B | if $B != null then {sentence: (if $B.r.bad == \"not\" then \"Confirmed recipient \\($B.pos) of this run is not a recipient row, so no recipient record is filed for this run.\" else \"Confirmed recipient \\($B.pos) of this run names neither a contact nor an address, so no recipient record is filed for this run.\" end)} else (reduce $W[] as $w ({seen: {}, items: [], skipped: 0}; if .seen[$w.r.key] then .skipped += 1 else .seen[$w.r.key] = true | .items += [{runId: {boundRun: true}, contactKey: $w.r.key} + (if $w.r.email != null then {email: $w.r.email} else {} end) + (if $camp != null then {campaignId: $camp} else {} end) + {confirmed: true}] end)) as $D | {verdict: (if ($D.items | length) == 0 then \"none\" else \"ok\" end), items: $D.items, filed: ($D.items | length), skipped: $D.skipped} end end end; result | .skipped",
+        "ok": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def notrail: explode as $e | (first(range(($e | length) - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | ($e[0:$b + 1] | implode); def trimmed: if type == \"string\" and (jstrim != \"\") then jstrim else null end; def textor: if type == \"string\" then jstrim else \"\" end; def truthy: . != null and . != false and . != 0 and . != \"\"; def contactkey: if type == \"object\" then ((.contactId | trimmed) // (.recipientId | trimmed)) else null end; def rows: if (.data.confirmedRecipients | type) == \"array\" then .data.confirmedRecipients elif (.data.recipients | type) == \"array\" then .data.recipients else [] end; def addresskey: explode as $e | ([range(0; $e | length) | select($e[.] == 64)] | last) as $at | if $at == null then . else ($e[0:$at] | implode) + \"@\" + ($e[$at + 1:] | implode | ascii_downcase) end; def row: if type != \"object\" then {bad: \"not\"} else ((.contactId | trimmed) // (.recipientId | trimmed)) as $c | ((if .email == null then .recipientEmail else .email end) | trimmed) as $a | if $c == null and $a == null then {bad: \"none\"} elif $c != null then {key: (\"contact:\" + $c), email: $a} else {key: (\"email:\" + ($a | addresskey)), email: $a} end end; def result: (.campaignId | trimmed) as $camp | if .type != \"@cinatra-ai/campaigns:recipients\" or (.data | type) != \"object\" then {sentence: \"The confirmed recipient list of this run is not a recipient list.\"} else rows as $R | if ($R | length) > 50 then {sentence: \"TOO_MANY_RECIPIENTS: The run hands in \\($R | length) confirmed recipients; one send takes at most 50.\"} else [$R | to_entries[] | {pos: (.key + 1), r: (.value | row)}] as $W | ([$W[] | select(.r.bad != null)] | .[0]) as $B | if $B != null then {sentence: (if $B.r.bad == \"not\" then \"Confirmed recipient \\($B.pos) of this run is not a recipient row, so no recipient record is filed for this run.\" else \"Confirmed recipient \\($B.pos) of this run names neither a contact nor an address, so no recipient record is filed for this run.\" end)} else (reduce $W[] as $w ({seen: {}, items: [], skipped: 0}; if .seen[$w.r.key] then .skipped += 1 else .seen[$w.r.key] = true | .items += [{runId: {boundRun: true}, contactKey: $w.r.key} + (if $w.r.email != null then {email: $w.r.email} else {} end) + (if $camp != null then {campaignId: $camp} else {} end) + {confirmed: true}] end)) as $D | {verdict: (if ($D.items | length) == 0 then \"none\" else \"ok\" end), items: $D.items, filed: ($D.items | length), skipped: $D.skipped} end end end; result | .verdict == \"ok\" or .verdict == \"none\""
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "file_list_branch": {
+      "component_type": "BranchingNode",
+      "id": "file_list_branch",
+      "name": "Save the records only for a checked list",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "ok goes on to file_recipients; none (an empty list) goes on to send_inputs_wrap with no record to save; every other verdict goes to file_list_refuse, which fails the run with the check's sentence."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "none",
+        "ok"
+      ],
+      "mapping": {
+        "none": "none",
+        "ok": "ok"
+      }
+    },
+    "file_list_refuse": {
+      "component_type": "ApiNode",
+      "id": "file_list_refuse",
+      "name": "Fail the run with the sentence of file_list",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "run_refuse",
+        "input": {
+          "sentence": "{{ sentence }}"
+        },
+        "agent_run_id": "{{ agent_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "The recipients of this run could not be filed, so nothing is sent."
+        },
+        {
+          "title": "agent_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "ok",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/email-delivery-agent",
+          "description": "Calls the application's run_refuse with the sentence of file_list. The application answers run_refuse as it answers a tool module's refusal, so this step fails and the run ends as failed with that sentence, before any recipient record is saved. It reads and writes nothing."
+        }
+      }
+    },
+    "file_list_refused": {
+      "component_type": "OutputMessageNode",
+      "id": "file_list_refused",
+      "name": "Nothing is sent",
+      "inputs": [
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "The recipients of this run could not be filed, so nothing is sent."
+        }
+      ],
+      "message": "{{ sentence }}",
+      "metadata": {
+        "cinatra": {
+          "purpose": "plain-language-ending-of-a-refused-recipient-filing",
+          "description": "Reached only if the run_refuse step before it does not fail the run: the same sentence as the closing message, then the end. Nothing is saved and the send is never reached from here."
+        }
+      }
+    },
+    "file_recipients": {
+      "component_type": "ApiNode",
+      "id": "file_recipients",
+      "name": "File one record per confirmed recipient",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "objects_save_many",
+        "input": {
+          "type": "@cinatra-ai/email:recipient",
+          "items": "{# pyagentspec-input-hint (do not remove): {{ items }} #}{{ items | tojson }}"
+        },
+        "agent_run_id": "{{ agent_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "items",
+          "type": "array",
+          "default": []
+        },
+        {
+          "title": "agent_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "type",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "saved",
+          "type": "array",
+          "default": []
+        }
+      ],
       "metadata": {
         "cinatra": {
           "riskClass": "write",
           "requiresApproval": false,
           "packageName": "@cinatra-ai/email-delivery-agent",
-          "description": "The agent files one recipient record per confirmed recipient of this run, keyed by the run and the contact, with the address only where one exists, before the send. The records are kept inside Cinatra, so this step makes no external write. A record that is refused ends the run before the send.",
+          "description": "Saves the records file_list built, one recipient record per confirmed recipient of this run, through the host's objects_save_many: every record passes the host's checks before the first is written, and the host turns each record's run marker into the run it bound. The records are kept inside Cinatra, so this step makes no external write. A record that is refused ends the run before the send.",
           "publishes": false
         }
       }
