@@ -4,9 +4,9 @@
     "prefix": "recipients-",
     "package": "@cinatra-ai/email-recipient-selection-agent",
     "repository": "cinatra-ai/email-recipient-selection-agent",
-    "commit": "0c0517fbb4855f23f24f23fe0f094d9026b99a41",
+    "commit": "dac0a65f1876ee7083f8b78c3c5c42e7b0e7bcba",
     "snapshot": "scripts/children/email-recipient-selection-agent.oas.json",
-    "blob": "ef97fd6d8ee35378920a134493426423b824048d",
+    "blob": "0824d0474903f932a32b08dd80daff884cfbb056",
     "declared": [
       {
         "child": "cinatra-ai/email-recipient-selection-agent",
@@ -19,6 +19,36 @@
         "kind": "omit-flow-key",
         "key": "metadata",
         "reason": "The child's own package metadata; the parent declares the run's screens and package once."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "fetch_lists",
+        "reason": "The list read feeds the list step its rows, and a data edge reaches a gate only inside its own flow; the group's hoist carries it unchanged to the outreach flow's top level, in front of the hoisted list step."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "read_branch",
+        "reason": "It sends a failed list read to the refusal and an ok read to the list step; the group's hoist carries it unchanged to the outreach flow's top level, between the hoisted read and the hoisted list step."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "lists_refuse",
+        "reason": "It ends the run with its sentence when the lists could not be read; the group's hoist carries it unchanged to the outreach flow's top level, on the failed branch of the hoisted read check."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "lists_refused",
+        "reason": "The plain ending of a failed list read; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted refusal."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "scope_gate",
+        "reason": "The application draws a choice only on a gate of the root flow, so the list step is not nested in the copy; the group's hoist carries it to the outreach flow's top level, in front of the copy."
       },
       {
         "child": "cinatra-ai/email-recipient-selection-agent",
@@ -74,44 +104,65 @@
       {
         "child": "cinatra-ai/email-recipient-selection-agent",
         "kind": "omit-key",
-        "step": "scope_gate",
-        "path": "metadata.cinatra.riskClass",
-        "reason": "The outreach's account scope pause keeps what it shows today."
-      },
-      {
-        "child": "cinatra-ai/email-recipient-selection-agent",
-        "kind": "omit-key",
-        "step": "scope_gate",
-        "path": "metadata.cinatra.requiresApproval",
-        "reason": "The outreach's account scope pause keeps what it shows today."
-      },
-      {
-        "child": "cinatra-ai/email-recipient-selection-agent",
-        "kind": "omit-key",
-        "step": "scope_gate",
-        "path": "metadata.cinatra.renderer",
-        "reason": "The outreach's account scope pause keeps what it shows today."
-      },
-      {
-        "child": "cinatra-ai/email-recipient-selection-agent",
-        "kind": "omit-key",
-        "step": "scope_gate",
-        "path": "metadata.cinatra.a2uiSurfaceId",
-        "reason": "The outreach's account scope pause keeps what it shows today."
-      },
-      {
-        "child": "cinatra-ai/email-recipient-selection-agent",
-        "kind": "omit-key",
         "step": "generate",
         "path": "data.cinatra_llm",
         "reason": "The outreach's steps keep the model preference they have today."
       },
       {
         "child": "cinatra-ai/email-recipient-selection-agent",
-        "kind": "omit-key",
+        "kind": "control-edge",
+        "from": "start",
+        "to": "generate",
+        "reason": "The copy starts after the list step, which the outreach runs at its top level before the copy, so the start goes straight to the recipient fetch."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "data-edge",
+        "from": "start",
+        "to": "generate",
+        "output": "accountScope",
+        "input": "accountScope",
+        "reason": "The recipient fetch reads the person's answer at the list step, which the outreach hands the copy as its accountScope input."
+      }
+    ],
+    "hoist": [
+      {
         "step": "fetch_lists",
-        "path": "data.cinatra_llm",
-        "reason": "The outreach's steps keep the model preference they have today: none of them declares one, and the new list read declares none either."
+        "as": "fetch_lists",
+        "declared": [
+          {
+            "child": "cinatra-ai/email-recipient-selection-agent",
+            "kind": "omit-key",
+            "step": "fetch_lists",
+            "path": "data.cinatra_llm",
+            "reason": "The outreach's steps keep the model preference they have today: none of them declares one, and the list read declares none either."
+          }
+        ],
+        "blob": "ab1963e770df1b076c6320de44f6d6fe755be2c3"
+      },
+      {
+        "step": "read_branch",
+        "as": "read_branch",
+        "declared": [],
+        "blob": "4c4d32191fd81261a2d1d3e85d6f9915b2e528c0"
+      },
+      {
+        "step": "lists_refuse",
+        "as": "lists_refuse",
+        "declared": [],
+        "blob": "e62b87b99ad77ea4a76a6cd6ab4e6094d3ac12b9"
+      },
+      {
+        "step": "lists_refused",
+        "as": "lists_refused",
+        "declared": [],
+        "blob": "0a4cacc576aaae83866c9d6898510f00c3813f80"
+      },
+      {
+        "step": "scope_gate",
+        "as": "scope_gate",
+        "declared": [],
+        "blob": "18109ed8b9b6fa13ac4fe559e77b0e3e88737cb7"
       }
     ]
   },

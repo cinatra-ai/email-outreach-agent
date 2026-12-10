@@ -31,6 +31,13 @@
 // records as last written (its `blob`, which --write keeps in the list and
 // --check verifies); any other component under that id is refused.
 //
+// A group may hoist a gate from the middle of its child, together with the
+// steps that feed it: the copy then starts after the gate, and a control-edge
+// and a data-edge entry join the copy's start to the step after it (a data edge
+// may leave a start through one of its inputs, and may reach a step that
+// declares no inputs through a name its templates render). The parent passes the gate's
+// answer into the copy through that input.
+//
 // A generated copy, and a hoisted step, whose steps name an input or an output
 // they do not have (a dangling reference) THROWS as well; see danglingNames.
 
@@ -432,12 +439,17 @@ function applyEntry(flow, entry, fail) {
       return;
     }
     case "data-edge": {
+      // A start gives its inputs, an end takes its outputs (as danglingNames reads them).
       const source = stepOf(flow, entry.from, fail);
       const destination = stepOf(flow, entry.to, fail);
-      if (titled(source.outputs, entry.output) < 0) fail(`output '${entry.from}.${entry.output}' is absent`);
+      const gives = source.component_type === "StartNode" ? source.inputs : source.outputs;
+      if (titled(gives, entry.output) < 0) fail(`output '${entry.from}.${entry.output}' is absent`);
+      // A step that declares no inputs takes the names its templates render (inputNames).
       const takes =
-        destination.component_type === "EndNode" ? destination.outputs : destination.inputs;
-      if (titled(takes, entry.input) < 0) fail(`input '${entry.to}.${entry.input}' is absent`);
+        destination.component_type === "EndNode"
+          ? new Set((destination.outputs ?? []).map((output) => output.title))
+          : inputNames(destination);
+      if (!takes || !takes.has(entry.input)) fail(`input '${entry.to}.${entry.input}' is absent`);
       if (
         flow.data_flow_connections.some(
           (e) => refOf(e.destination_node) === entry.to && e.destination_input === entry.input,

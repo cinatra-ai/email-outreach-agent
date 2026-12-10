@@ -1018,3 +1018,37 @@ test("(3089) a copy whose steps refer to a component it does not carry is refuse
   // A reference to a step the copy keeps is prefixed and resolves.
   assert.deepEqual(generateCopy(source, group([])).$referenced_components["p-work"].probe, { $component_ref: "p-pub" });
 });
+
+// --- a data edge from a start's input to a step that declares no inputs --------
+//
+// cinatra-ai/cinatra#5291: the recipient selection group hoists its list step out
+// of the middle of its child, so its copy starts after the step and the parent
+// hands the person's answer to the copy's start. A data-edge entry joins the
+// start's input to the step that reads it: a start gives its inputs (it may
+// declare no outputs), and a step that declares no inputs takes the names its
+// templates render, as danglingNames reads them.
+
+/** The small child with no start outputs, no inputs list on `work`, and no edge into `work`. */
+function undeclaredChild() {
+  const source = child();
+  delete source.$referenced_components.start.outputs;
+  delete source.$referenced_components.work.inputs;
+  source.data_flow_connections = source.data_flow_connections.filter((e) => refOf(e.destination_node) !== "work");
+  return source;
+}
+
+test("(5291) a data-edge leaves a start through its input and reaches a step through a name it renders", () => {
+  const made = generateCopy(undeclaredChild(), group([entry("data-edge", { from: "start", to: "work", output: "a", input: "a" })]));
+  const edge = made.data_flow_connections.find((e) => refOf(e.destination_node) === "p-work");
+  assert.deepEqual(
+    [edge.name, refOf(edge.source_node), edge.source_output, edge.destination_input],
+    ["p-start_to_work_a", "p-start", "a", "a"],
+  );
+});
+
+test("(5291) a data-edge refuses an input the start does not have and a name the step does not render", () => {
+  const make = (fields) => () =>
+    generateCopy(undeclaredChild(), group([entry("data-edge", { from: "start", to: "work", output: "a", input: "a", ...fields })]));
+  refused(make({ output: "zz" }), "org/child", "entry 1 (data-edge)", "output 'start.zz' is absent");
+  refused(make({ input: "zz" }), "org/child", "entry 1 (data-edge)", "input 'work.zz' is absent");
+});

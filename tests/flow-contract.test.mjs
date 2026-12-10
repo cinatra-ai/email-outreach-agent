@@ -135,7 +135,9 @@ test("every human hold the flow used to park at is still present", () => {
   // and the drafts review are the two the reviewer agent used to RENDER; they
   // are this flow's own nodes and must outlive the dependency. The drafts review
   // was `drafts-approval_gate` inside the drafting copy; it is now the top-level
-  // `drafts_review_gate`, hoisted from the drafting pack's own step.
+  // `drafts_review_gate`, hoisted from the drafting pack's own step. The list
+  // step was `recipients-scope_gate` inside the recipients copy; it is now the
+  // top-level `scope_gate`, hoisted from the recipient selection pack's own step.
   //
   // The setup hold is no longer one of them: W8 (cinatra#3096 item 1) folded it
   // into the start form, so the same three fields are asked BEFORE the run
@@ -146,7 +148,7 @@ test("every human hold the flow used to park at is still present", () => {
   // the send is the flow's one top-level publishing step, and the application
   // stops the run in front of it on its publish card.
   for (const id of [
-    "recipients-scope_gate",
+    "scope_gate",
     "recipients-review_gate",
     "drafts_review_gate",
   ]) {
@@ -227,35 +229,92 @@ test("the recipients review renderer is advertised as a HITL screen, and no scre
 });
 
 // ---------------------------------------------------------------------------
-// 4. Account scope — the step takes one or more of the connected CRM's views
-//    or lists, at least one of them, and offers no road out to another agent
-//    (cinatra#3562, the half this repository owns: the DECLARATION).
+// 4. Account scope — the list step takes one or more of the connected CRM's
+//    views or lists, at least one of them, and offers no road out to another
+//    agent (cinatra#3562). It is drawn by the application from the choice its
+//    gate declares (cinatra#5291): the gate is a step of the root flow, its
+//    rows are the lists the read in front of it returns, a failed read ends
+//    the run before the step, and no screen code of this package draws it.
 // ---------------------------------------------------------------------------
 
-const LIST_PICKER_ID = "@cinatra-ai/email-outreach-agent:list-picker";
-const listPicker = pkg.cinatra.fieldRenderers.find((r) => r.id === LIST_PICKER_ID);
-const recipientsGenerate =
-  refs["email-recipient-selection-subflow"].$referenced_components["recipients-generate"];
+const scopeGate = refs.scope_gate;
+const recipientsCopy = refs["email-recipient-selection-subflow"];
+const recipientsGenerate = recipientsCopy.$referenced_components["recipients-generate"];
 const generatePrompt = recipientsGenerate.data.system;
+const controlOf = (flow) => flow.control_flow_connections.map((e) => [e.from_node.$component_ref, e.to_node.$component_ref, e.from_branch]);
+const dataOf = (flow) =>
+  flow.data_flow_connections.map((e) => `${e.source_node.$component_ref}.${e.source_output} -> ${e.destination_node.$component_ref}.${e.destination_input}`);
 
 /** `name` as a whole word — so `sourceListId` never matches on `sourceListIds`. */
 const namesExactly = (text, name) => new RegExp(`${name}(?![A-Za-z0-9_])`).test(text);
 
 test("the account scope step declares no road out to a list-building run", () => {
-  assert.ok(listPicker, `the manifest stopped declaring the "${LIST_PICKER_ID}" renderer`);
   assert.ok(
     !pkgRaw.includes("listBuilderPackage"),
     "the manifest still declares listBuilderPackage — the road out of the step is still there",
   );
 });
 
-test("the account scope binding declares a multi-select with a floor of one", () => {
-  assert.equal(listPicker.params.selection, "multiple");
-  assert.equal(listPicker.params.minSelected, 1);
+test("the list step is a gate of the root flow that declares a choice of several lists, at least one", () => {
+  assert.equal(scopeGate?.component_type, "InputMessageNode");
+  assert.ok(oas.nodes.some((n) => n.$component_ref === "scope_gate"), "the list step is not a top-level step");
+  assert.equal(inputMessageNodes.get("recipients-scope_gate"), undefined, "the list step is also nested in the copy");
+  const cinatra = scopeGate.metadata.cinatra;
+  assert.equal(cinatra.surfaceGateInputs, true);
+  assert.equal(cinatra.choice.rowsFrom, "lists");
+  assert.equal(cinatra.choice.selection, "several");
+  assert.equal(cinatra.choice.minSelected, 1);
+  assert.ok(scopeGate.inputs.some((i) => i.title === "lists"), "the gate takes no lists input");
+});
+
+test("no screen code draws the list step: no renderer, no binding, no gate step entry", () => {
+  const cinatra = scopeGate.metadata.cinatra;
+  assert.equal(cinatra.renderer, undefined);
+  assert.equal(cinatra.inputRenderers, undefined);
+  assert.ok(!pkg.cinatra.fieldRenderers.some((r) => r.kind === "list-picker"), "the manifest still binds a list picker");
+  assert.ok(!refs.recipients_flow.metadata.cinatra.gateSteps.some((s) => s.name === "Account scope"));
+  for (const id of rendererIds) assert.ok(!id.endsWith(":list-picker"), `the flow still names ${id}`);
+  assert.ok(!pkg.files.includes("src/renderers"), "the package still ships screen code");
+});
+
+test("the rows come from the list read in front of the gate, and a failed read ends the run before it", () => {
+  const control = controlOf(oas);
+  assert.deepEqual(control.filter(([f]) => f === "context_setup").map(([, t]) => t), ["fetch_lists"]);
+  assert.deepEqual(control.filter(([f]) => f === "fetch_lists").map(([, t]) => t), ["read_branch"]);
+  assert.deepEqual(
+    control.filter(([f]) => f === "read_branch").map(([, t, b]) => [b, t]).sort(),
+    [["default", "lists_refuse"], ["ok", "scope_gate"]],
+  );
+  assert.deepEqual(control.filter(([, t]) => t === "scope_gate").map(([f, , b]) => [f, b]), [["read_branch", "ok"]]);
+  assert.deepEqual(control.filter(([f]) => f === "lists_refuse").map(([, t]) => t), ["lists_refused"]);
+  assert.deepEqual(control.filter(([f]) => f === "lists_refused").map(([, t]) => t), ["end"]);
+  assert.equal(refs.lists_refuse.data.tool, "run_refuse");
+  const data = dataOf(oas);
+  for (const edge of [
+    "start.cinatra_run_id -> fetch_lists.agent_run_id",
+    "fetch_lists.listsRead -> read_branch.listsRead",
+    "fetch_lists.lists -> scope_gate.lists",
+    "start.cinatra_run_id -> lists_refuse.agent_run_id",
+  ]) {
+    assert.ok(data.includes(edge), `no data edge ${edge}`);
+  }
+});
+
+test("the person's answer reaches the recipient fetch inside the copy, which starts after the list step", () => {
+  assert.deepEqual(controlOf(oas).filter(([, t]) => t === "recipients_flow").map(([f]) => f), ["scope_gate"]);
+  assert.ok(dataOf(oas).includes("scope_gate.accountScope -> recipients_flow.accountScope"));
+  assert.deepEqual(
+    controlOf(recipientsCopy).filter(([f]) => f === "recipients-start").map(([, t]) => t),
+    ["recipients-generate"],
+  );
+  assert.ok(dataOf(recipientsCopy).includes("recipients-start.accountScope -> recipients-generate.accountScope"));
+  const outputs = scopeGate.outputs;
+  assert.equal(outputs.length, 1, "the list step no longer takes exactly one answer");
+  assert.equal(outputs[0].title, "accountScope");
+  assert.equal(outputs[0].type, "string");
 });
 
 test("the generate step resolves every ticked list, not only the first", () => {
-  assert.ok(namesExactly(generatePrompt, "listIds"), "the prompt never names listIds");
   assert.match(generatePrompt, /MUST pick one or more saved CRM lists/);
   assert.match(generatePrompt, /For EACH id in selectedListIds/);
   assert.match(generatePrompt, /crm_list_get\(\{ id \}\)/);
@@ -263,8 +322,10 @@ test("the generate step resolves every ticked list, not only the first", () => {
   assert.match(generatePrompt, /UNION the per-list contactIds into one array in first-seen order/);
 });
 
-test("a scope carrying only the legacy single listId is still read as one list", () => {
-  assert.match(generatePrompt, /bare `listId`[\s\S]{0,160}one-element list/);
+test("the generate step reads the ticked lists from the picked rows of the answer", () => {
+  assert.match(generatePrompt, /\{"selected":\[\{"id":"<list id>","title":"<list name>"\}\]\}/);
+  assert.match(generatePrompt, /selectedListIds = the `id` of each entry/);
+  assert.match(generatePrompt, /selectedListTitles = the `title` of the entry/);
 });
 
 test("the generate step no longer reads a single identifier off the scope", () => {
@@ -283,21 +344,6 @@ test("the saved bundle keeps its first-list provenance and gains the ticked-orde
       `the objects_save contract no longer names ${field}`,
     );
   }
-});
-
-test("the account scope hold is still one gate this flow owns, answered as a string", () => {
-  const steps = refs.recipients_flow.metadata.cinatra.gateSteps.filter(
-    (s) => s.name === "Account scope",
-  );
-  assert.equal(steps.length, 1, "the flow no longer declares exactly one Account scope gate step");
-  assert.equal(steps[0].renderer, LIST_PICKER_ID);
-  assert.equal(steps[0].gateCount, 1);
-  assert.equal(steps[0].hitlOwnedBy, "self");
-
-  const outputs = inputMessageNodes.get("recipients-scope_gate").outputs;
-  assert.equal(outputs.length, 1, "the scope gate no longer takes exactly one answer");
-  assert.equal(outputs[0].title, "accountScope");
-  assert.equal(outputs[0].type, "string");
 });
 
 // ---------------------------------------------------------------------------
