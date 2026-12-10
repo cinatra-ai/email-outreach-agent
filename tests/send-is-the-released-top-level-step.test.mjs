@@ -32,7 +32,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { serialize } from "../scripts/embedded-copies.mjs";
+import { serialize, templateReading } from "../scripts/embedded-copies.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const oas = JSON.parse(readFileSync(path.join(root, "cinatra/oas.json"), "utf8"));
@@ -70,7 +70,9 @@ function takes(id) {
   if (!node) return null;
   if (node.component_type === "EndNode") return node.outputs.map((o) => o.title);
   if (node.component_type === "FlowNode") return refs[refOf(node.subflow)].inputs.map((i) => i.title);
-  return (node.inputs ?? []).map((i) => i.title);
+  // A step that declares no inputs takes the names its templates render.
+  if (!Array.isArray(node.inputs)) return [...templateReading(node).names];
+  return node.inputs.map((i) => i.title);
 }
 
 const edgesInto = (id, input) =>
@@ -145,6 +147,11 @@ test("the send follows the prepared send and the person's release, and the run e
     "context_setup_name_wrap",
     "context_setup_name",
     "context_setup",
+    "fetch_lists",
+    "read_branch",
+    "lists_refuse",
+    "lists_refused",
+    "scope_gate",
     "recipients_flow",
     "recipient_limit_check",
     "recipient_limit_branch",

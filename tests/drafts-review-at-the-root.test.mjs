@@ -138,10 +138,14 @@ test("the generator's --check passes on the committed flow", () => {
 // 35d4a7b): the git blob of each one's serialization. The delivery copy is the
 // one the delivery pack expects since its read became generic flow steps
 // (cinatra-ai/email-delivery-agent cdfb6a5, cinatra-ai/cinatra#5107); before, its
-// blob was 50c5781ef06b95e5e09157a7197b206d3068c333.
+// blob was 50c5781ef06b95e5e09157a7197b206d3068c333. The recipients copy is the
+// one that starts after the list step, which moved to the root to be drawn from
+// its declared choice (cinatra-ai/email-recipient-selection-agent dac0a65,
+// cinatra-ai/cinatra#5291); before, its blob was
+// 19de8608a18f30a89b66b84fad3f903ef38d849a.
 test("moving the review changed no other copy and no other hoisted step", () => {
   const before = {
-    "email-recipient-selection-subflow": "19de8608a18f30a89b66b84fad3f903ef38d849a",
+    "email-recipient-selection-subflow": "e53906d0f1a5d197588322df1ef35c3d4afd0f04",
     "context-offeringContext-subflow": "4ccb7f2b6b5d4e9111208023fd683fa29f774414",
     "email-delivery-subflow": "bc79b1975e7182bed9f4f151346ed2223d1cf386",
     send: "8870ec595b1451ddd999648fd8ed6bb8941a34f6",

@@ -367,7 +367,8 @@ test("(7) the committed flow is exactly what the generator writes", () => {
   // Every $component_ref of a copy carries the prefix once, the ones inside its steps included.
   const [group] = list;
   const nested = JSON.parse(JSON.stringify(children[0]));
-  const [firstStep, secondStep] = Object.keys(nested.$referenced_components);
+  const omitted = new Set(group.declared.filter((e) => e.kind === "omit-step").map((e) => e.step));
+  const [firstStep, secondStep] = Object.keys(nested.$referenced_components).filter((id) => !omitted.has(id));
   nested.$referenced_components[firstStep].probe = { $component_ref: secondStep };
   const copy = generateCopy(nested, group);
   const renamed = (id) => group.declared.find((e) => e.kind === "rename-step" && e.step === id)?.to ?? id;
