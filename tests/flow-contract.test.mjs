@@ -23,6 +23,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { loadList } from "../scripts/embedded-copies.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (rel) => JSON.parse(readFileSync(path.join(root, rel), "utf8"));
@@ -221,15 +222,65 @@ test("every renderer the flow names is served by this package or a declared depe
 });
 
 test("the manifest declares no screen binding of its own, and the flow names none of the removed ones", () => {
-  // The last one, the call to action field (`:cta`), is gone (cinatra#5291): the flow asks for the call to action
-  // with a declared choice of booking pages and a plain text field.
+  // The call to action field (`:cta`) is gone (cinatra#5291): the flow asks for the call to action with a declared
+  // choice of booking pages and a plain text field. The sender field (`:gmail-sender`) is gone too (cinatra#5649):
+  // the sender address is a plain start input, as in the delivery agent.
   assert.equal(pkg.cinatra.fieldRenderers, undefined, "the manifest still declares screen bindings");
+  assert.equal(pkg.cinatra.inputRenderers, undefined, "the manifest still names input screens");
   for (const id of rendererIds) {
-    assert.ok(!/:(setup-form|email-drafts-review|campaign-recipients-review|cta)$/.test(id), `the flow still names ${id}`);
-    assert.ok(!id.startsWith(`${pkg.name}:`) || id === `${pkg.name}:gmail-sender`, `the flow names ${id}, which this package no longer declares`);
+    assert.ok(!/:(setup-form|email-drafts-review|campaign-recipients-review|cta|gmail-sender)$/.test(id), `the flow still names ${id}`);
+    assert.ok(!id.startsWith(`${pkg.name}:`), `the flow names ${id}, which this package does not declare`);
   }
   assert.equal(refs.start.metadata.cinatra.renderer, undefined, "the start node still names a renderer of its own");
-  assert.deepEqual(Object.keys(refs.start.metadata.cinatra.inputRenderers), ["senderEmail"]);
+  assert.equal(refs.start.metadata.cinatra.inputRenderers, undefined, "the start node still names an input screen");
+});
+
+// The screen bindings the email artifacts pack declares at its main (`cinatra.fieldRenderers` of
+// @cinatra-ai/email-artifacts); the suffixes also cover those it declared before and removed. Each is a screen drawn
+// by the pack's own code for a step of another package; an agent step is drawn by the application from the step's
+// own data instead (cinatra-ai/cinatra#5649).
+const PACK_SCREENS = new Set([
+  "@cinatra-ai/email-recipient-selection-agent:campaign-recipients-review",
+  "@cinatra-ai/email-follow-up-agent:follow-up-cadence",
+  "@cinatra-ai/email-outreach-agent:gmail-sender",
+  "@cinatra-ai/email-test-delivery-agent:input",
+  "@cinatra-ai/email-delivery-agent:output",
+]);
+const PACK_SCREEN_SUFFIX = /:(gmail-sender|campaign-recipients-review|follow-up-cadence|email-drafts-review|list-picker|setup-form|cta)$/;
+
+/** Every screen id a value names: renderer, x-renderer, inputRenderers, fieldRenderer(s), rendererBindingId. */
+function namedScreens(node, where, out = []) {
+  if (node === null || typeof node !== "object") return out;
+  if (Array.isArray(node)) {
+    node.forEach((v, i) => namedScreens(v, `${where}[${i}]`, out));
+    return out;
+  }
+  for (const [k, v] of Object.entries(node)) {
+    const at = `${where}.${k}`;
+    if (["renderer", "x-renderer", "fieldRenderer", "rendererBindingId"].includes(k) && typeof v === "string") out.push([at, v]);
+    else if (["inputRenderers", "fieldRenderers"].includes(k) && v && typeof v === "object") {
+      for (const [name, id] of Object.entries(v)) {
+        if (typeof id === "string") out.push([`${at}.${name}`, id]);
+        else namedScreens(id, `${at}.${name}`, out);
+      }
+    } else namedScreens(v, at, out);
+  }
+  return out;
+}
+
+test("no step of the flow, of an embedded copy or of a child snapshot names a screen binding of the email artifacts pack", () => {
+  const children = loadList().map((group) => [group.snapshot, JSON.parse(readFileSync(path.join(root, group.snapshot), "utf8"))]);
+  const sources = [["cinatra/oas.json", oas], ["package.json", pkg], ...children];
+  for (const [file, value] of sources) {
+    for (const [at, id] of namedScreens(value, file)) {
+      assert.ok(!PACK_SCREENS.has(id) && !PACK_SCREEN_SUFFIX.test(id), `${at} names the pack screen ${id}`);
+    }
+  }
+  // The text of every source, too: no pack screen is named anywhere, under any key.
+  for (const [file] of sources) {
+    const text = readFileSync(path.join(root, file), "utf8");
+    for (const id of PACK_SCREENS) assert.ok(!text.includes(`"${id}"`), `${file} names the pack screen ${id}`);
+  }
 });
 
 test("every advertised HITL screen is served by this package or a declared dependency", () => {

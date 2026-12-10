@@ -1507,10 +1507,7 @@
             "approvedDraftBundleRef",
             "campaignId",
             "emailBodies"
-          ],
-          "inputRenderers": {
-            "senderEmail": "@cinatra-ai/email-outreach-agent:gmail-sender"
-          }
+          ]
         }
       },
       "inputs": [
@@ -3176,8 +3173,6 @@
             "email_send"
           ],
           "packageName": "@cinatra-ai/email-delivery-agent",
-          "renderer": "@cinatra-ai/email-delivery-agent:output",
-          "a2uiSurfaceId": "email-delivery:step-1:output",
           "description": "The flow's one publishing step: a model step on the model bridge (/api/llm-bridge) that calls the email connector's email_send once for each approved email. Sending an email is an external write, so the application stops the run in front of this step and shows its publish card with the four rows declared here (From, Recipients, Emails, Call to action); the run reaches the step only after the person chose to send, and a decline ends the run before this step, so nothing is sent. The step's inputs all come by data edges from the start node (the sender) and from the read step (the recipients, the emails, the call to action), and the application copies every input into the publish decision. The model is given only the artifact id and the revision id of each approved email (the user text renders those two members of each entry of emailBodies and nothing else), and it passes only those two to email_send. The host fills each call's address and subject from the Recipients line that carries the call's artifact id and its text from that revision, all from the released decision; it refuses a call that carries a recipient, a subject or a body, a call for an item the card did not show, and a second call for one item. The step declares its one tool in metadata.cinatra.tools: the model is offered email_send and no other tool, and the application uses the person's released decision only for a step that declares the tool it calls. The step's answer is one neutral line; the step after it reads from the host which items were handed to the mail connector."
         }
       }
