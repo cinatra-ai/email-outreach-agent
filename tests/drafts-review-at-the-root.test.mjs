@@ -136,7 +136,8 @@ test("the generator's --check passes on the committed flow", () => {
 // The other copies and the other hoisted steps are byte for byte what they were
 // before the review moved to the root (cinatra-ai/email-outreach-agent main at
 // 35d4a7b): the git blob of each one's serialization. The delivery copy is the
-// one the delivery pack expects since its read became generic flow steps
+// one the delivery pack expects since its call to action is a hidden input with an empty default
+// (cinatra-ai/email-delivery-agent 103bc7b, cinatra-ai/cinatra#5291); before that, its read became generic flow steps
 // (cinatra-ai/email-delivery-agent cdfb6a5, cinatra-ai/cinatra#5107), and its filing
 // became generic flow steps (cinatra-ai/email-delivery-agent eb87f0d,
 // cinatra-ai/cinatra#5278); before, its blob was bc79b1975e7182bed9f4f151346ed2223d1cf386. The recipients copy is the
@@ -150,7 +151,7 @@ test("moving the review changed no other copy and no other hoisted step", () => 
   const before = {
     "email-recipient-selection-subflow": "f39e9a42afe99f6d0fa4dad56cc5b598eba8d74b",
     "context-offeringContext-subflow": "4ccb7f2b6b5d4e9111208023fd683fa29f774414",
-    "email-delivery-subflow": "ecd22ddc7c39cc003cd6dddcfd49c53a5df9c890",
+    "email-delivery-subflow": "6d2c1746b93f8f545eef57dd9f7d48fddd8631fa",
     send: "5a8eb0b15acf5dea5485e94e49e0dbf8c497689a",
     read_items_used: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32",
   };

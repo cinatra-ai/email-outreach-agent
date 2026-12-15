@@ -247,7 +247,7 @@ test("the sender mailbox is asked on the start form and is no longer an input of
 });
 
 // cinatra-ai/cinatra#5649: the sender address is a plain start input, as in the delivery agent's own flow at its
-// main (cinatra-ai/email-delivery-agent 242bdf9): a string of format email, required and shown on the start form,
+// main (cinatra-ai/email-delivery-agent 103bc7b): a string of format email, required and shown on the start form,
 // with no screen of a package. The application offers a field of that name as a select of the workspace's sender
 // addresses when it has any, and as a plain email box when it has none.
 const DELIVERY_SNAPSHOT = JSON.parse(readFileSync(path.join(root, "scripts/children/email-delivery-agent.oas.json"), "utf8"));
@@ -284,7 +284,7 @@ test("the publishing step, its card rows and its one email_send call per item ar
   const group = JSON.parse(readFileSync(path.join(root, "scripts/embedded-copies.json"), "utf8")).find(
     (g) => g.copyId === "email-delivery-subflow",
   );
-  assert.equal(group.commit, "242bdf90b1ad55a3f06d96aa819019326ce07f74", "the delivery copy is not taken from the delivery agent's main");
+  assert.equal(group.commit, "103bc7b13afee3ef9ee172e0ca855495e9792cd0", "the delivery copy is not taken from the delivery agent's main");
   const theirs = deliveryRefs.send;
   assert.equal(serialize(send), serialize(theirs), "the publishing step differs from the delivery agent's send step");
   assert.deepEqual(send.metadata.cinatra.publishRows, theirs.metadata.cinatra.publishRows);
