@@ -310,6 +310,26 @@ test("no recipients review screen is advertised, and no screen the flow no longe
 //    the run before the step, and no screen code of this package draws it.
 // ---------------------------------------------------------------------------
 
+// The application refuses a flow with a model step that names no agent (its flow validation,
+// llm_bridge_missing_agent_id): the bridge finds the calling agent's tools by that name.
+test("every model step of the flow and of its embedded copies names its agent", () => {
+  const found = {};
+  const visit = (components) => {
+    for (const [id, step] of Object.entries(components)) {
+      if (step.component_type === "Flow") visit(step.$referenced_components);
+      else if (step.component_type === "ApiNode" && step.url.endsWith("/api/llm-bridge")) found[id] = step.data.agent_id;
+    }
+  };
+  visit(refs);
+  assert.deepEqual(found, {
+    cta_pages: "email-outreach-agent",
+    fetch_lists: "email-recipient-selection",
+    "recipients-generate": "email-recipient-selection",
+    "drafts-draft": "email-drafting",
+    send: "email-delivery-agent",
+  });
+});
+
 const scopeGate = refs.scope_gate;
 const recipientsCopy = refs["email-recipient-selection-subflow"];
 const recipientsGenerate = recipientsCopy.$referenced_components["recipients-generate"];
