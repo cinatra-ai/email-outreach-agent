@@ -76,7 +76,8 @@
       "type": "string",
       "description": "Sender email address",
       "json_schema": {
-        "format": "email"
+        "format": "email",
+        "x-data-source": "@cinatra-ai/email:send-as-aliases"
       }
     }
   ],
@@ -2194,7 +2195,8 @@
           "type": "string",
           "description": "Sender email address",
           "json_schema": {
-            "format": "email"
+            "format": "email",
+            "x-data-source": "@cinatra-ai/email:send-as-aliases"
           }
         }
       ]
