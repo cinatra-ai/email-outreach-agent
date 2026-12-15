@@ -363,6 +363,36 @@ test("on every road the setup is given a call to action that is not empty", () =
   }
 });
 
+// --- the steps that prepare the send -----------------------------------------
+
+test("the delivery copy never asks for the call to action, and a blank one is refused before the send, nothing read", () => {
+  const copy = refs["email-delivery-subflow"];
+  const steps = copy.$referenced_components;
+  const start = steps["sender-start"];
+  const declared = start.inputs.find((i) => i.title === "callToAction");
+  assert.ok(!(start.metadata.cinatra.required ?? []).includes("callToAction"), "the copy asks the person for it again");
+  assert.ok(start.metadata.cinatra.hidden.includes("callToAction"));
+  assert.equal(declared.default, "");
+  assert.equal(copy.inputs.find((i) => i.title === "callToAction").default, "");
+  // What the copy does with each value, from its check to the next step.
+  const check = steps["sender-send_inputs"];
+  const branch = steps["sender-send_inputs_branch"];
+  const next = (from, on) => copy.control_flow_connections.filter((e) => refOf(e.from_node) === from && (e.from_branch ?? undefined) === on).map((e) => refOf(e.to_node));
+  const judged = (callToAction) => {
+    const bodies = [{ artifactId: "a-1", representationRevisionId: "r-1" }];
+    const given = { confirmedRecipientsRef: "list-1", approvedDraftBundleRef: "bundle-1", emailBodies: bodies, callToAction };
+    const { verdict, sentence } = extract(check, renderTemplate(steps["sender-send_inputs_wrap"], given));
+    return { sentence, next: next(branch.id, Object.hasOwn(branch.mapping, verdict) ? branch.mapping[verdict] : "default") };
+  };
+  for (const blank of [declared.default, " \t\n ", null]) {
+    const { sentence, next: to } = judged(blank);
+    assert.match(sentence, /^CALL_TO_ACTION_MISSING: /, JSON.stringify(blank));
+    assert.deepEqual(to, ["sender-send_inputs_refuse"]);
+  }
+  assert.equal(steps["sender-send_inputs_refuse"].data.tool, "run_refuse");
+  assert.deepEqual(judged("Reply to this email").next, ["sender-read_send_list"]);
+});
+
 // --- what the steps declare --------------------------------------------------
 
 test("the booking pages are read by the one model step, which declares only the application's read-only tool", () => {

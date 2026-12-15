@@ -64,7 +64,8 @@
     {
       "title": "callToAction",
       "type": "string",
-      "description": "The call to action of the emails. A run without it does not start. The read step hands it on to the publish card only when the text of every body the send mails carries it, and ends the run before the card otherwise."
+      "default": "",
+      "description": "The call to action of the emails. The calling agent hands it in; a run with a blank one ends with a plain refusal before the publish card, and nothing is sent. The read step hands it on to the publish card only when the text of every body the send mails carries it, and ends the run before the card otherwise."
     }
   ],
   "outputs": [
@@ -1435,15 +1436,13 @@
       "name": "Inputs",
       "metadata": {
         "cinatra": {
-          "required": [
-            "callToAction"
-          ],
           "hidden": [
             "agent_run_id",
             "confirmedRecipientsRef",
             "approvedDraftBundleRef",
             "campaignId",
-            "emailBodies"
+            "emailBodies",
+            "callToAction"
           ]
         }
       },
@@ -1507,7 +1506,8 @@
         {
           "title": "callToAction",
           "type": "string",
-          "description": "The call to action of the emails. A run without it does not start. The read step hands it on to the publish card only when the text of every body the send mails carries it, and ends the run before the card otherwise."
+          "default": "",
+          "description": "The call to action of the emails. The calling agent hands it in; a run with a blank one ends with a plain refusal before the publish card, and nothing is sent. The read step hands it on to the publish card only when the text of every body the send mails carries it, and ends the run before the card otherwise."
         }
       ]
     },
