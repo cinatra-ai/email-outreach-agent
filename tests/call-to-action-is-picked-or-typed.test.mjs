@@ -406,6 +406,14 @@ test("the booking pages are read by the one model step, which declares only the 
   assert.deepEqual(Object.keys(read.outputs[0].json_schema.items.properties), ["id", "title", "detail"]);
 });
 
+test("every step that calls the model bridge names the calling agent, as the application's flow check requires", () => {
+  // The bridge resolves the calling agent by the bare agent_id; a bridge step without one is refused when the flow is checked.
+  const bridgeSteps = Object.entries(refs).filter(([, c]) => c?.component_type === "ApiNode" && /\/api\/llm-bridge$/.test(c.url ?? ""));
+  assert.ok(bridgeSteps.length > 0);
+  for (const [id, c] of bridgeSteps) assert.ok(typeof c.data?.agent_id === "string" && c.data.agent_id.length > 0, `${id} names no agent_id`);
+  assert.equal(refs.cta_pages.data.agent_id, "email-outreach");
+});
+
 test("the choice declares one booking page, none required, and the text field only a schema", () => {
   const gate = refs.cta_gate.metadata.cinatra;
   assert.ok(oas.nodes.some((n) => refOf(n) === "cta_gate"), "the choice is not a step of the root flow");
