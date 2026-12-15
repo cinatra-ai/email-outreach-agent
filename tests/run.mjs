@@ -28,3 +28,4 @@ import "./send-is-the-released-top-level-step.test.mjs";
 import "./context-setup-builds-the-record.test.mjs";
 import "./drafts-review-at-the-root.test.mjs";
 import "./call-to-action-is-picked-or-typed.test.mjs";
+import "./sender-addresses-by-data-source.test.mjs";
