@@ -406,12 +406,26 @@ test("the booking pages are read by the one model step, which declares only the 
   assert.deepEqual(Object.keys(read.outputs[0].json_schema.items.properties), ["id", "title", "detail"]);
 });
 
-test("every step that calls the model bridge names the calling agent, as the application's flow check requires", () => {
+/** Every ApiNode at any depth of the flow (embedded copies included) that targets the model bridge, by its id. */
+function bridgeSteps(node, out = new Map()) {
+  if (node === null || typeof node !== "object") return out;
+  if (Array.isArray(node)) {
+    for (const v of node) bridgeSteps(v, out);
+    return out;
+  }
+  if (node.component_type === "ApiNode" && typeof node.url === "string" && node.url.includes("/api/llm-bridge")) {
+    out.set(String(node.id ?? node.name), node);
+  }
+  for (const v of Object.values(node)) bridgeSteps(v, out);
+  return out;
+}
+
+test("every step that calls the model bridge, at any depth, names the calling agent, as the application's flow check requires", () => {
   // The bridge resolves the calling agent by the bare agent_id; a bridge step without one is refused when the flow is checked.
-  const bridgeSteps = Object.entries(refs).filter(([, c]) => c?.component_type === "ApiNode" && /\/api\/llm-bridge$/.test(c.url ?? ""));
-  assert.ok(bridgeSteps.length > 0);
-  for (const [id, c] of bridgeSteps) assert.ok(typeof c.data?.agent_id === "string" && c.data.agent_id.length > 0, `${id} names no agent_id`);
-  assert.equal(refs.cta_pages.data.agent_id, "email-outreach");
+  const steps = bridgeSteps(oas);
+  for (const id of ["cta_pages", "recipients-generate", "drafts-draft"]) assert.ok(steps.has(id), `the bridge step ${id} is read`);
+  for (const [id, c] of steps) assert.ok(typeof c.data?.agent_id === "string" && c.data.agent_id.length > 0, `${id} names no agent_id`);
+  assert.equal(steps.get("cta_pages").data.agent_id, "email-outreach");
 });
 
 test("the choice declares one booking page, none required, and the text field only a schema", () => {
