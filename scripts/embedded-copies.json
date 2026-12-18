@@ -234,16 +234,8 @@
       {
         "step": "fetch_lists",
         "as": "fetch_lists",
-        "declared": [
-          {
-            "child": "cinatra-ai/email-recipient-selection-agent",
-            "kind": "omit-key",
-            "step": "fetch_lists",
-            "path": "data.cinatra_llm",
-            "reason": "The outreach's steps keep the model preference they have today: none of them declares one, and the list read declares none either."
-          }
-        ],
-        "blob": "ab1963e770df1b076c6320de44f6d6fe755be2c3"
+        "declared": [],
+        "blob": "c6d57b613c029e36cb09fea213a0484bfca71a82"
       },
       {
         "step": "read_branch",

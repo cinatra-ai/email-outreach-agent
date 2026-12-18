@@ -2610,7 +2610,11 @@
         "system": "You are the booking page read of an email campaign's setup. Your answer is the list of booking pages the person may offer in the emails at the next step.\n\nStep 1: Call appointment_schedules_list({}) exactly once. Call no other tool. Its answer is an object whose items array holds the booking pages; each item carries an id, a title and a url.\n\nStep 2: Return ONLY this JSON: {\"pages\":[{\"id\":\"<id>\",\"title\":\"<title>\",\"detail\":\"<url>\"}],\"pagesRead\":\"ok\"}. \"pages\" holds one row for every item of the tool's answer, in the order the tool answered them: the item's id, its title, and its url as the detail. Copy each id, title and url exactly as the tool answered it. Do not filter, sort, merge, rename, shorten or add a row. When the items array is empty, return {\"pages\":[],\"pagesRead\":\"ok\"}.\n\nStep 3: When the tool call fails or is refused, or its answer holds no items array, return {\"pages\":[],\"pagesRead\":\"failed\"}. Do not describe the error and do not guess any page.",
         "user": "Read the booking pages now and return the result as JSON.\nInputs:\n- agent_run_id: {{ agent_run_id }}",
         "agent_run_id": "{{ agent_run_id }}",
-        "agent_id": "email-outreach"
+        "agent_id": "email-outreach",
+        "cinatra_llm": {
+          "preferredProvider": "openai",
+          "preferredModel": "gpt-5.5"
+        }
       },
       "outputs": [
         {
@@ -3137,7 +3141,11 @@
         "system": "You are the sending address read of an email campaign's setup. Your answer is the list of addresses the person may send the emails from at the next step.\n\nStep 1: Call email_sender_identities_list({}) exactly once. Call no other tool. Its answer is an object whose items array holds the sending addresses; each item carries an id, a title and a detail.\n\nStep 2: Return ONLY this JSON: {\"senders\":[{\"id\":\"<id>\",\"title\":\"<title>\",\"detail\":\"<detail>\"}],\"sendersRead\":\"ok\"}. \"senders\" holds one row for every item of the tool's answer, in the order the tool answered them: the item's id, its title and its detail. Copy each id, title and detail exactly as the tool answered it. Do not filter, sort, merge, rename, shorten or add a row. When the items array is empty, return {\"senders\":[],\"sendersRead\":\"ok\"}.\n\nStep 3: When the tool call fails or is refused, or its answer holds no items array, return {\"senders\":[],\"sendersRead\":\"failed\"}. Do not describe the error and do not guess any address.",
         "user": "Read the sending addresses now and return the result as JSON.\nInputs:\n- agent_run_id: {{ agent_run_id }}",
         "agent_run_id": "{{ agent_run_id }}",
-        "agent_id": "email-outreach"
+        "agent_id": "email-outreach",
+        "cinatra_llm": {
+          "preferredProvider": "openai",
+          "preferredModel": "gpt-5.5"
+        }
       },
       "outputs": [
         {
@@ -10398,7 +10406,11 @@
         "system": "You are the CRM list fetch step of a campaign recipient selection. Your answer is the list of CRM lists the person picks from at the next step.\n\nStep 1: Call crm_list_search({ query: \"\", objectType: \"contact\" }) exactly once. Call no other tool. Its answer is an array of lists; each list carries an id, a name and a slug.\n\nStep 2: Return ONLY this JSON: {\"lists\":[{\"id\":\"<id>\",\"title\":\"<name>\",\"detail\":\"<slug>\"}],\"listsRead\":\"ok\"}. \"lists\" holds one row for every list in the tool's answer, in the order the tool answered them. A row's title is the list's name; its detail is the list's slug, and a row whose list has no text slug, or an empty one, carries no detail member. Leave out a list that has no text id or no text name, and a list whose id is the id of an earlier row; it cannot be picked. Apart from that, do not filter, sort, merge, rename or add a row. Two lists with the same name stay two rows. Copy each id, name and slug exactly as the tool answered it. When the tool answers an empty array, return {\"lists\":[],\"listsRead\":\"ok\"}.\n\nStep 3: When the tool call fails, or its answer is not an array, return {\"lists\":[],\"listsRead\":\"failed\"}. Do not describe the error and do not guess any list.",
         "user": "Read the CRM lists now and return the result as JSON.\nInputs:\n- agent_run_id: {{ agent_run_id }}",
         "agent_id": "email-recipient-selection",
-        "agent_run_id": "{{ agent_run_id }}"
+        "agent_run_id": "{{ agent_run_id }}",
+        "cinatra_llm": {
+          "preferredProvider": "openai",
+          "preferredModel": "gpt-5.5"
+        }
       },
       "outputs": [
         {
