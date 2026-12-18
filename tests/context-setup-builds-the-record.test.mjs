@@ -50,6 +50,9 @@ const node = (id) => {
 const SETUP = "context_setup";
 const RUN_ID = "11111111-2222-4333-8444-555555555555";
 const SAVED_ID = "99999999-8888-4777-8666-555555555555";
+const SENDER = "sender@example.com";
+// The sender's read and its choice: the only steps in front of the setup call that read or ask anything.
+const SENDER_STEPS = ["from_list", "from_gate"];
 
 // --- the platform's shaper, copied from cinatra-ai/cinatra@4fe118f4a ---------------
 // src/app/api/agents/passthrough/route.ts, TOOL_INPUT_SHAPERS.objects_save.
@@ -169,7 +172,6 @@ function runSetup(form) {
       contextParentPackageName: "@cinatra-ai/email-outreach-agent",
       offeringContextSlotId: "offeringContext",
       contextProjectId: "",
-      senderEmail: "sender@example.com",
       ...form,
     },
   };
@@ -211,6 +213,16 @@ function runSetup(form) {
       outputs[id] = extract(step, inputs.text);
       continue;
     }
+    // The sender is read and picked before the setup (tests/sender-is-picked-from-the-sending-addresses.test.mjs):
+    // the read answers one address and the person picks it.
+    if (id === "from_list") {
+      outputs[id] = { senders: [{ id: SENDER, title: SENDER, detail: SENDER }], sendersRead: "ok" };
+      continue;
+    }
+    if (id === "from_gate") {
+      outputs[id] = { senderAnswer: JSON.stringify({ selected: [{ id: SENDER, title: SENDER }] }) };
+      continue;
+    }
     assert.equal(step.component_type, "ApiNode", `${id} is a step this trace does not run`);
     // A run started without a call to action asks for it first (tests/call-to-action-is-picked-or-typed.test.mjs).
     if (id !== SETUP) return { steps, asked: id };
@@ -242,10 +254,11 @@ test("the setup step calls plain objects_save: no shape marker, the record's typ
   assert.equal(JSON.stringify(oas).includes("email_outreach_context_setup"), false, "the flow still names the shape");
 });
 
-test("a run started with a call to action reaches the setup call through template, extract and branch steps only, with no pause", () => {
+test("a run started with a call to action reaches the setup call through template, extract and branch steps only, and the sender's read and choice", () => {
   const { steps } = runSetup(FORM);
   assert.equal(steps[steps.length - 1], SETUP);
-  for (const id of steps.slice(0, -1)) {
+  for (const id of SENDER_STEPS) assert.ok(steps.includes(id), `${id} does not run before the setup call`);
+  for (const id of steps.slice(0, -1).filter((s) => !SENDER_STEPS.includes(s))) {
     assert.ok(
       ["PluginTemplateNode", "PluginExtractNode", "BranchingNode"].includes(node(id).component_type),
       `${id} runs before the setup call`,
@@ -367,9 +380,11 @@ test("the next steps are given the saved id and the three values the person type
   });
 });
 
-test("the steps in front of the call read only the start form and call nothing", () => {
+test("the steps in front of the call read only the start form and call nothing, but the read of the sending addresses", () => {
   const { steps } = runSetup(FORM);
-  for (const id of steps.slice(0, -1)) {
+  assert.deepEqual(refs.from_list.metadata.cinatra.tools, ["email_sender_identities_list"]);
+  assert.equal(refs.from_list.metadata.cinatra.riskClass, "read_only");
+  for (const id of steps.slice(0, -1).filter((s) => s !== "from_list")) {
     const step = node(id);
     assert.equal(step.metadata?.cinatra?.riskClass, "read_only", `${id} is not read-only`);
     assert.equal(Object.hasOwn(step, "data"), false, `${id} calls something`);

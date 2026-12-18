@@ -109,7 +109,8 @@ test("the send is a model step on the model bridge that names only email_send an
   for (const node of everyNode(oas)) {
     if (node.id === "send") continue;
     const text = JSON.stringify({ data: node.data ?? {}, tools: node.metadata?.cinatra?.tools ?? [] });
-    assert.ok(!text.includes("email_send") && !text.includes("email_outreach_send_"), `${node.id} names a send tool`);
+    // A whole name: email_sender_identities_list, the read of the sending addresses, is no send tool.
+    assert.ok(!/\bemail_send\b/.test(text) && !text.includes("email_outreach_send_"), `${node.id} names a send tool`);
   }
 });
 
@@ -161,6 +162,16 @@ test("the send follows the prepared send and the person's release, and the run e
     "cta_branch",
     "cta_refuse",
     "cta_refused",
+    "from_list",
+    "from_rows_wrap",
+    "from_rows",
+    "from_rows_branch",
+    "from_gate",
+    "from_picked_wrap",
+    "from_picked",
+    "from_picked_branch",
+    "from_refuse",
+    "from_refused",
     "context_setup_name_wrap",
     "context_setup_name",
     "context_setup",
@@ -220,7 +231,7 @@ const INTO = {
     ["sender_flow.recipients", "recipients"],
     ["sender_flow.emailBodies", "emailBodies"],
     ["sender_flow.callToAction", "callToAction"],
-    ["start.senderEmail", "senderEmail"],
+    ["from_picked.senderEmail", "senderEmail"],
   ],
   read_items_used: [["start.cinatra_run_id", "agent_run_id"]],
 };
@@ -238,22 +249,23 @@ test("every input of the send and of the read step is fed by exactly one data ed
   }
 });
 
-test("the sender mailbox is asked on the start form and is no longer an input of the delivery copy", () => {
+test("the sender mailbox is picked in the flow, is no start input and is no input of the delivery copy", () => {
   const start = refs.start;
-  assert.ok(start.inputs.some((i) => i.title === "senderEmail" && i.json_schema?.format === "email"));
-  assert.ok(start.metadata.cinatra.required.includes("senderEmail"));
+  assert.ok(!start.inputs.some((i) => i.title === "senderEmail"), "the start form still asks for the sender");
+  assert.ok(!start.metadata.cinatra.required.includes("senderEmail"));
+  assert.ok(!oas.inputs.some((i) => i.title === "senderEmail"));
   assert.ok(!refs["email-delivery-subflow"].inputs.some((i) => i.title === "senderEmail"));
   assert.deepEqual(edgesInto("sender_flow", "senderEmail"), []);
 });
 
-// cinatra-ai/cinatra#5649: the sender address is a plain start input, as in the delivery agent's own flow at its
-// main (cinatra-ai/email-delivery-agent 103bc7b): a string of format email, required and shown on the start form,
-// with no screen of a package. The application offers a field of that name as a select of the workspace's sender
-// addresses when it has any, and as a plain email box when it has none.
+// cinatra-ai/cinatra#3828: the delivery agent's own flow (cinatra-ai/email-delivery-agent 103bc7b) takes the sender
+// address as a plain start input. Here it is no start input: the person picks it in the flow's declared choice
+// (from_gate), from the sending addresses of the connected mailboxes, and the picked address reaches the same
+// send step.
 const DELIVERY_SNAPSHOT = JSON.parse(readFileSync(path.join(root, "scripts/children/email-delivery-agent.oas.json"), "utf8"));
 const deliveryRefs = DELIVERY_SNAPSHOT.$referenced_components;
 
-test("the sender address is a plain start input as in the delivery agent, and it reaches the delivery agent's send step", () => {
+test("the delivery agent's sender is a start input; here the picked address reaches the delivery agent's send step", () => {
   const plain = (start) => {
     const input = start.inputs.find((i) => i.title === "senderEmail");
     const meta = start.metadata.cinatra;
@@ -266,16 +278,14 @@ test("the sender address is a plain start input as in the delivery agent, and it
   };
   const expected = { input: { type: "string", format: "email", default: undefined }, required: true, hidden: false, inputRenderers: undefined };
   assert.deepEqual(plain(deliveryRefs.start), expected, "the delivery agent's sender field is no longer a plain input");
-  assert.deepEqual(plain(refs.start), expected, "the outreach start form does not ask for the sender as the delivery agent does");
-  assert.equal(oas.inputs.find((i) => i.title === "senderEmail")?.type, "string");
-  // The delivery agent's send step takes the sender from its start; here the same step takes it from the outreach
-  // start, by exactly one data edge, and shows it on the card's From row.
+  // The delivery agent's send step takes the sender from its start; here the same step takes it from the check of
+  // the picked address, by exactly one data edge, and shows it on the card's From row.
   const deliveryFed = DELIVERY_SNAPSHOT.data_flow_connections.filter(
     (e) => refOf(e.destination_node) === "send" && e.destination_input === "senderEmail",
   );
   assert.deepEqual(deliveryFed.map((e) => `${refOf(e.source_node)}.${e.source_output}`), ["start.senderEmail"]);
   const fed = edgesInto("send", "senderEmail");
-  assert.deepEqual(fed.map((e) => `${refOf(e.source_node)}.${e.source_output}`), ["start.senderEmail"]);
+  assert.deepEqual(fed.map((e) => `${refOf(e.source_node)}.${e.source_output}`), ["from_picked.senderEmail"]);
   assert.ok(send.inputs.some((i) => i.title === "senderEmail"));
   assert.equal(send.metadata.cinatra.publishRows.find((row) => row.label === "From").input, "senderEmail");
 });
