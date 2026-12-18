@@ -1,18 +1,18 @@
 # Email Outreach Agent
 
-Run an outbound email campaign from scratch in one guided flow. The agent walks you through setting up the campaign, confirming recipients, picking drafting context, generating and reviewing personalized emails, choosing the sender, and configuring the trigger — pausing at every consequential step so nothing advances without your sign-off.
+Run an outbound email campaign from scratch in one guided flow. The agent walks you through setting up the campaign, confirming recipients, picking drafting context, generating and reviewing personalized emails, choosing the sender, and configuring the trigger — pausing at every consequential step for your sign-off.
 
-**Install:** find Email Outreach Agent in the Cinatra marketplace and add it to your workspace. It pulls in all required sub-agents automatically.
+**Install:** find Email Outreach Agent in the Cinatra marketplace and add it to your workspace. It adds the required sub-agents.
 
-**Prerequisites:** connect a Gmail account via the Connections settings page before starting a campaign. You also need at least one saved contact list (use List Curator Agent or import from a CRM connector) so the recipient step has a source to pick from.
+**Prerequisites:** connect a Gmail account via the Connections settings page before starting a campaign. You also need at least one saved contact list (use List Curator Agent or import from a CRM connector) for the recipient step.
 
 **Configuration:** when you launch a run, you supply a target company website URL, an optional sender name and a call-to-action string. The drafting agent uses these to personalize each email. Before the campaign is set up, you pick the sending address from the addresses of your connected mailboxes; a run with no such address ends before anything is saved.
 
-**Artifact context (optional):** attach marketing ICP, strategy, or product portfolio artifacts to the offering context slot before drafting. The drafting agent reads them to ground emails in your actual positioning.
+**Artifact context (optional):** attach marketing ICP, strategy, or product portfolio artifacts to the offering context slot before drafting. The drafting agent reads them to ground emails in your positioning.
 
-**Troubleshooting:** if the recipient step returns zero contacts, verify that the selected list is non-empty and that the CRM connector is authorized. If delivery fails, check that the Gmail sender is connected and that the confirmed sender address matches an authorized Gmail account.
+**Troubleshooting:** if the recipient step returns zero contacts, check that the list is non-empty and the CRM connector is authorized. If delivery fails, check that the confirmed sender address matches a connected Gmail account.
 
-**Development:** the agent flow is defined in `cinatra/oas.json`. Run `node extension-kind-gate.mjs` at the repo root to validate the manifest and README locally before publishing.
+**Development:** the agent flow is defined in `cinatra/oas.json`. Run `node extension-kind-gate.mjs` at the repo root to validate it before publishing.
 
 ## Works with
 
