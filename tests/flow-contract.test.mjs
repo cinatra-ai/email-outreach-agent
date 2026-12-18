@@ -169,13 +169,16 @@ test("the setup hold survives as the start form the run opens with, and the call
   for (const field of ["offeringCompanyWebsite", "callToAction", "senderName"]) {
     assert.ok(titles.includes(field), `the run can no longer be started with ${field}`);
   }
-  assert.deepEqual(start.metadata.cinatra.required, ["offeringCompanyWebsite", "senderName", "senderEmail"]);
+  assert.deepEqual(start.metadata.cinatra.required, ["offeringCompanyWebsite", "senderName"]);
+  // The sender is no start input (cinatra#3828): the person picks it in the flow's declared choice (from_gate).
+  assert.equal(titles.includes("senderEmail"), false, "the start form still asks for the sender");
+  assert.equal(oas.inputs.some((i) => i.title === "senderEmail"), false, "the flow still takes the sender as an input");
   // The call to action stays an input a caller may start the run with (cinatra#5291); the start form no longer
   // draws it, and a run started without one asks for it in its first steps (tests/call-to-action-is-picked-or-typed.test.mjs).
   assert.ok(start.metadata.cinatra.hidden.includes("callToAction"), "the start form still draws the call to action");
   assert.equal(start.inputs.find((i) => i.title === "callToAction").default, "");
   assert.equal(oas.inputs.find((i) => i.title === "callToAction").default, "");
-  for (const id of ["cta_gate", "cta_text_gate"]) {
+  for (const id of ["cta_gate", "cta_text_gate", "from_gate"]) {
     assert.ok(inputMessageNodes.get(id), `the "${id}" hold is missing`);
     assert.equal(inputMessageNodes.get(id).metadata.cinatra.requiresApproval, true);
   }

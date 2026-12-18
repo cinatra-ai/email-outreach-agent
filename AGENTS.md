@@ -26,7 +26,7 @@ Call `objects_save` with:
   - `offeringCompanyWebsite=input.offeringCompanyWebsite`
   - `senderName=input.senderName` (if provided; omit if not)
   - `callToAction=<the call to action the flow settled before this step>`: the start input `callToAction` when the run was started with one; otherwise the person picks one of their booking pages (the call to action is then `Book a meeting: <booking page url>`) or, when there is none to pick or none was picked, types it in a plain text field (`cta_*` steps in `cinatra/oas.json`). A run never reaches this step without one.
-Do NOT include `senderEmail` — the run's start form collects it and hands it only to the send step.
+Do NOT include `senderEmail` — the person picks it in the flow's declared choice of the sending addresses (`from_*` steps in `cinatra/oas.json`), and the flow hands it only to the send step.
 
 The response has shape `{ objectId, type, isNew, wasMerged, confidence }`.
 Save the returned `objectId` as `campaignId` for downstream steps.

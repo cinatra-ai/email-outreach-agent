@@ -47,6 +47,7 @@ const refs = oas.$referenced_components;
 const refOf = (n) => n?.$component_ref;
 
 const RUN_ID = "run-1";
+const SENDER = "sender@example.test";
 const SETUP = "context_setup";
 const STOPS = [SETUP, "end"];
 const URL_ONE = "https://booking.example.test/pages/intro";
@@ -140,6 +141,12 @@ function run({ start = {}, model, choice, field } = {}) {
     if (step.component_type === "StartNode") {
       outputs = Object.fromEntries(step.inputs.map((i) => [i.title, Object.hasOwn(start, i.title) ? start[i.title] : i.default ?? null]));
       outputs.cinatra_run_id = RUN_ID;
+    } else if (id === "from_list") {
+      // The sender is picked after the call to action is settled (tests/sender-is-picked-from-the-sending-addresses.test.mjs):
+      // here the read answers one address, and the choice below picks it.
+      outputs = { senders: [{ id: SENDER, title: SENDER, detail: SENDER }], sendersRead: "ok" };
+    } else if (id === "from_gate") {
+      outputs = { senderAnswer: picked([SENDER, SENDER]) };
     } else if (step.component_type === "ApiNode" && step.url.endsWith("/api/llm-bridge")) {
       assert.equal(id, "cta_pages", `the run calls the model at ${id}`);
       assert.equal(fill(step.data.agent_run_id, inputs), RUN_ID);
@@ -318,12 +325,17 @@ test("an empty answer of the text field ends the run before the setup, with its 
 
 test("no road reaches the setup, drafting or the send without the settled call to action", () => {
   const start = refOf(oas.start_node);
-  // Every road to the setup passes the check's ok branch: without that edge, the setup is not reachable.
+  // Every road to the setup passes the check's ok branch: without that edge, the setup is not reachable. The ok
+  // branch leads to the choice of the sender (cinatra#3828), whose picked branch leads to the setup.
   const okEdge = oas.control_flow_connections.find((e) => refOf(e.from_node) === "cta_branch" && e.from_branch === "ok");
-  assert.equal(refOf(okEdge.to_node), "context_setup_name_wrap");
+  assert.equal(refOf(okEdge.to_node), "from_list");
+  assert.deepEqual(
+    oas.control_flow_connections.filter((e) => refOf(e.to_node) === "from_list").map((e) => `${refOf(e.from_node)}:${e.from_branch}`),
+    ["cta_branch:ok"],
+  );
   assert.deepEqual(
     oas.control_flow_connections.filter((e) => refOf(e.to_node) === "context_setup_name_wrap").map((e) => `${refOf(e.from_node)}:${e.from_branch}`),
-    ["cta_branch:ok"],
+    ["from_picked_branch:picked"],
   );
   for (const step of [SETUP, "drafts_flow", "sender_flow", "send"]) {
     assert.ok(reachable(start).has(step));
@@ -458,9 +470,9 @@ test("the choice declares one booking page, none required, and the text field on
 test("each human-input step of the root flow can be placed by its node: its id is its name, written once, and referred to only from the root flow", () => {
   // The application places a pause by the node that paused the run when the step's node id is the name the root
   // flow lists it by, is the value of no other "id" key in the document, and is named by a "$component_ref" only
-  // in the root flow's own nodes and edges. These are the five human-input steps of the root flow.
+  // in the root flow's own nodes and edges. These are the six human-input steps of the root flow.
   const gates = oas.nodes.map(refOf).filter((id) => refs[id]?.component_type === "InputMessageNode");
-  assert.deepEqual(gates, ["cta_gate", "cta_text_gate", "scope_gate", "review_gate", "drafts_review_gate"]);
+  assert.deepEqual(gates, ["cta_gate", "cta_text_gate", "from_gate", "scope_gate", "review_gate", "drafts_review_gate"]);
   const ids = new Map();
   const named = new Map();
   const walk = (value) => {
@@ -513,6 +525,7 @@ test("the compiled steps of the root flow, in the compiler's order, with their n
     [
       ["cta_gate", "InputMessageNode"],
       ["cta_text_gate", "InputMessageNode"],
+      ["from_gate", "InputMessageNode"],
       ["scope_gate", "InputMessageNode"],
       ["recipients_flow", "FlowNode"],
       ["context_offeringContext", "FlowNode"],
