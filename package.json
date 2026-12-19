@@ -1,6 +1,6 @@
 {
   "name": "@cinatra-ai/email-outreach-agent",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "license": "Apache-2.0",
   "files": [
     "cinatra"
@@ -24,6 +24,16 @@
         },
         "requirement": "required",
         "kind": "agent"
+      },
+      {
+        "packageName": "@cinatra-ai/crm-connector",
+        "edgeType": "runtime",
+        "versionConstraint": {
+          "kind": "semver-range",
+          "range": "^0.1.4"
+        },
+        "requirement": "required",
+        "kind": "connector"
       },
       {
         "packageName": "@cinatra-ai/email-artifacts",
@@ -93,6 +103,10 @@
       }
     ],
     "consumes": [
+      {
+        "primitive": "crm_list_search",
+        "requirement": "required"
+      },
       {
         "primitive": "email_send",
         "requirement": "required"
