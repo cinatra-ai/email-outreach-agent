@@ -15,8 +15,11 @@
 //     answer's title; it reaches the send step's `senderEmail`, which the
 //     publish card shows as From and the host fills each email_send call's
 //     sender from,
-//   - a run with no address to offer, an answer that is not a list or no valid
-//     pick ends with a plain sentence before anything is saved.
+//   - an answer without an items list ends with the sentence that the
+//     addresses could not be read, an empty list with the sentence that there
+//     is no sending address, no valid pick with its own sentence, each before
+//     anything is saved; a call the application rejects stops the run at the
+//     read.
 //
 // The runner follows cinatra/oas.json from the ok branch of the call to action
 // check to the setup or to the refusal (each step's inputs from its data edges,
@@ -57,6 +60,8 @@ const ITEMS = [
 
 /** The email connector's answer to email_sender_addresses_list. */
 const toolAnswer = (items) => ({ items, total: items.length });
+/** A call of the read that the application rejects (an error answer of the passthrough road). */
+const REJECTED = Symbol("rejected");
 /** The answer the application sends for the choice: the picked rows. */
 const picked = (...rows) => JSON.stringify({ selected: rows.map(([id, title]) => ({ id, title })) });
 
@@ -131,6 +136,8 @@ function run({ answer, choice } = {}) {
       assert.equal(data.agent_run_id, RUN_ID);
       assert.deepEqual(data.input, {});
       world.reads.push(id);
+      // A rejected call raises in the runtime: no output is written and no later step runs.
+      if (answer === REJECTED) return { at: id, rejected: true, world };
       for (const o of step.outputs) outputs[o.title] = Object.hasOwn(answer, o.title) ? answer[o.title] : o.default;
     } else if (step.component_type === "ApiNode") {
       assert.ok(!step.url.endsWith("/api/llm-bridge"), `the run calls the model at ${id}`);
@@ -207,12 +214,14 @@ test("a pick the choice did not offer, several picks, no pick or an answer that 
   }
 });
 
-test("no address to offer or an answer of the wrong shape: the choice is not shown and the run ends with its sentence", () => {
+test("an empty list says there is no sending address, an answer without an items list says the addresses could not be read", () => {
   for (const [label, answer, sentence] of [
     ["empty", toolAnswer([]), SENTENCE.empty],
     ["no valid row", toolAnswer([{ id: "not an address", title: "x", detail: "x" }, { id: "no-at-sign", title: "y", detail: "y" }]), SENTENCE.empty],
-    ["no items", {}, SENTENCE.empty],
+    ["no items", {}, SENTENCE.failed],
+    ["only a total", { total: 2 }, SENTENCE.failed],
     ["not a list", { items: { id: "ada@example.test" }, total: 1 }, SENTENCE.failed],
+    ["a text", { items: "ada@example.test", total: 1 }, SENTENCE.failed],
     ["null", { items: null, total: 0 }, SENTENCE.failed],
   ]) {
     const { at, refused, world } = run({ answer });
@@ -221,6 +230,16 @@ test("no address to offer or an answer of the wrong shape: the choice is not sho
     assert.equal(refused, sentence, label);
   }
   assert.deepEqual([...reachable("from_refuse")].sort(), ["end", "from_refuse", "from_refused"]);
+});
+
+test("a call of the read that the application rejects stops the run at the read: no choice, no setup", () => {
+  const { at, rejected, world } = run({ answer: REJECTED });
+  assert.equal(at, "from_list");
+  assert.equal(rejected, true);
+  assert.deepEqual(world.reads, ["from_list"]);
+  assert.equal(world.shown.from_gate, undefined);
+  // The read is a plain step: it declares no tolerated failure, so the runtime does not go on past it.
+  assert.equal(refs.from_list.metadata.cinatra.optional, undefined);
 });
 
 test("rows the choice can offer are kept, each address once and in the read's order, the others are left out", () => {
@@ -256,7 +275,7 @@ test("the addresses are read without a model through the email connector's read 
   assert.equal(read.metadata.cinatra.tools, undefined);
   assert.equal(read.metadata.cinatra.riskClass, "read_only");
   assert.equal(read.metadata.cinatra.requiresApproval, false);
-  assert.deepEqual(read.outputs.map((o) => o.title), ["items", "total"]);
+  assert.deepEqual(read.outputs.map((o) => [o.title, o.default]), [["items", null]]);
   const manifest = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")).cinatra;
   assert.ok(manifest.consumes.some((c) => c.primitive === "email_sender_addresses_list" && c.requirement === "required"));
   assert.ok(manifest.dependencies.some((d) => d.packageName === "@cinatra-ai/email-connector" && d.kind === "connector" && d.requirement === "required"));

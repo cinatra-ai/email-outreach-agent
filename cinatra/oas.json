@@ -3140,14 +3140,8 @@
       "outputs": [
         {
           "title": "items",
-          "type": "array",
-          "default": [],
-          "description": "One row for every address the person may send from, as the email connector answered them: the address as the id, the title (\"Name <address>\" or the address) and the address as the detail."
-        },
-        {
-          "title": "total",
-          "type": "integer",
-          "default": 0
+          "default": null,
+          "description": "One row for every address the person may send from, as the email connector answered them: the address as the id, the title (\"Name <address>\" or the address) and the address as the detail. An answer without an items list leaves null, which the row check reads as a failed read."
         }
       ],
       "metadata": {
@@ -3155,7 +3149,7 @@
           "riskClass": "read_only",
           "requiresApproval": false,
           "packageName": "@cinatra-ai/email-outreach-agent",
-          "description": "Reads the addresses the person may send from through the email connector's read tool email_sender_addresses_list, called by this step without a model. It writes nothing. Its rows are checked by from_rows; an answer that is not a list ends the run with a plain sentence (from_picked)."
+          "description": "Reads the addresses the person may send from through the email connector's read tool email_sender_addresses_list, called by this step without a model. It writes nothing. Its rows are checked by from_rows: an answer without an items list ends the run with the sentence that the sending addresses could not be read, an empty list with the sentence that there is no sending address (from_picked). A call the application rejects stops the run at this step, before anything is saved or asked."
         }
       }
     },
@@ -3167,7 +3161,7 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "Hands the rows of from_list to from_rows as ONE JSON object, every backtick written as \\u0060, with the most rows the choice offers (cap, the application's row bound of a choice screen). It reads nothing and calls nothing."
+          "description": "Hands the rows of from_list to from_rows as ONE JSON object, every backtick written as \\u0060, with the most rows the choice offers (cap, the application's row bound of a choice screen). The read flag is ok because from_list answered; whether it answered a list is judged by from_rows on the rows themselves (null or anything but a list is a failed read). It reads nothing and calls nothing."
         }
       },
       "inputs": [
@@ -3199,7 +3193,7 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "Keeps the rows of a read that answered ok whose id is one address (text with no white space and exactly one @ between two parts that are not empty), whose title is text that is not empty and whose detail is text, each address once (compared without case), in the read's order, as {id, title, detail}. At least one such row, and no more than the cap, answers pick with the rows. An answer that is not a list answers failed, no such row answers empty, more rows than the cap answers toomany; each of these ends the run with its own sentence (from_picked). A program error or null leaves the outputs at their defaults, which end the run as a failed read."
+          "description": "Keeps the rows of a read that answered ok whose id is one address (text with no white space and exactly one @ between two parts that are not empty), whose title is text that is not empty and whose detail is text, each address once (compared without case), in the read's order, as {id, title, detail}. At least one such row, and no more than the cap, answers pick with the rows. Rows that are not a list (an answer without an items list gives null) answer failed, no such row answers empty, more rows than the cap answers toomany; each of these ends the run with its own sentence (from_picked). A program error or null leaves the outputs at their defaults, which end the run as a failed read."
         }
       },
       "inputs": [
