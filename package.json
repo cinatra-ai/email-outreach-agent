@@ -1,6 +1,6 @@
 {
   "name": "@cinatra-ai/email-outreach-agent",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "license": "Apache-2.0",
   "files": [
     "cinatra"
@@ -113,6 +113,10 @@
       },
       {
         "primitive": "run_decision_items_used",
+        "requirement": "required"
+      },
+      {
+        "primitive": "email_sender_addresses_list",
         "requirement": "required"
       }
     ]
