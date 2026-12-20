@@ -5,9 +5,9 @@
 //
 // The sender address is no start input. Once the call to action is settled,
 // and before the campaign is set up:
-//   - one model step reads the sending addresses of the person's connected
-//     mailboxes through the application's read-only
-//     `email_sender_identities_list` and copies them as rows,
+//   - one step reads the sending addresses of the person's connected
+//     mailboxes through the email connector's read tool
+//     `email_sender_addresses_list`, called without a model,
 //   - a jq step keeps the rows whose id is one address; with at least one, a
 //     gate of the root flow that declares a choice of one address (one
 //     required) is shown, and the application draws it,
@@ -15,16 +15,17 @@
 //     answer's title; it reaches the send step's `senderEmail`, which the
 //     publish card shows as From and the host fills each email_send call's
 //     sender from,
-//   - a run with no address to offer, a failed read or no valid pick ends with
-//     a plain sentence before anything is saved.
+//   - a run with no address to offer, an answer that is not a list or no valid
+//     pick ends with a plain sentence before anything is saved.
 //
 // The runner follows cinatra/oas.json from the ok branch of the call to action
 // check to the setup or to the refusal (each step's inputs from its data edges,
 // a declared default where no step on the path wrote the value): the template
 // steps rendered in the one slot form they use, the extract steps' jq programs
 // run with the jq command line tool (a program error or null leaves the output
-// at its default), the model step answered with what its prompt asks for, the
-// choice answered as the application sends it ({"selected":[{"id","title"}]}).
+// at its default), the read answered as the connector answers it
+// ({"items":[{"id","title","detail"}],"total"}), the choice answered as the
+// application sends it ({"selected":[{"id","title"}]}).
 // ---------------------------------------------------------------------------
 
 import { test } from "node:test";
@@ -54,8 +55,8 @@ const ITEMS = [
   { id: "team@example.test", title: "team@example.test", detail: "team@example.test" },
 ];
 
-/** What the model step's prompt asks it to return for the tool's answer (null: the call failed or was refused). */
-const modelAnswer = (items) => (items === null ? { senders: [], sendersRead: "failed" } : { senders: items, sendersRead: "ok" });
+/** The email connector's answer to email_sender_addresses_list. */
+const toolAnswer = (items) => ({ items, total: items.length });
 /** The answer the application sends for the choice: the picked rows. */
 const picked = (...rows) => JSON.stringify({ selected: rows.map(([id, title]) => ({ id, title })) });
 
@@ -98,8 +99,8 @@ function fill(value, inputs) {
 }
 
 /** Runs the root flow from the ok branch of the call to action check until a step of STOPS or a refusal. */
-function run({ model, choice } = {}) {
-  const world = { shown: {}, model: [] };
+function run({ answer, choice } = {}) {
+  const world = { shown: {}, reads: [] };
   const values = new Map([["start.cinatra_run_id", RUN_ID]]);
   const inputsOf = (id) => {
     const out = {};
@@ -124,12 +125,15 @@ function run({ model, choice } = {}) {
     const step = refs[id];
     const inputs = inputsOf(id);
     let outputs = {};
-    if (step.component_type === "ApiNode" && step.url.endsWith("/api/llm-bridge")) {
-      assert.equal(id, "from_list", `the run calls the model at ${id}`);
-      assert.equal(fill(step.data.agent_run_id, inputs), RUN_ID);
-      world.model.push(id);
-      for (const o of step.outputs) outputs[o.title] = Object.hasOwn(model, o.title) ? model[o.title] : o.default;
+    if (step.component_type === "ApiNode" && step.data?.tool === "email_sender_addresses_list") {
+      assert.equal(id, "from_list", `the run reads the sending addresses at ${id}`);
+      const data = fill(step.data, inputs);
+      assert.equal(data.agent_run_id, RUN_ID);
+      assert.deepEqual(data.input, {});
+      world.reads.push(id);
+      for (const o of step.outputs) outputs[o.title] = Object.hasOwn(answer, o.title) ? answer[o.title] : o.default;
     } else if (step.component_type === "ApiNode") {
+      assert.ok(!step.url.endsWith("/api/llm-bridge"), `the run calls the model at ${id}`);
       const data = fill(step.data, inputs);
       assert.equal(data.tool, "run_refuse", `the run calls ${data.tool} before the setup`);
       assert.equal(data.agent_run_id, RUN_ID);
@@ -176,15 +180,15 @@ function reachable(from, without) {
 // --- the roads ---------------------------------------------------------------
 
 test("the choice offers the sending addresses the read found, and the picked address is the sender", () => {
-  const { at, world, sender } = run({ model: modelAnswer(ITEMS), choice: picked([ITEMS[1].id, ITEMS[1].title]) });
+  const { at, world, sender } = run({ answer: toolAnswer(ITEMS), choice: picked([ITEMS[1].id, ITEMS[1].title]) });
   assert.equal(at, "context_setup_name_wrap");
-  assert.deepEqual(world.model, ["from_list"]);
+  assert.deepEqual(world.reads, ["from_list"]);
   assert.deepEqual(world.shown.from_gate.senders, ITEMS);
   assert.equal(sender, "team@example.test");
 });
 
 test("the address comes from the offered rows, never from the title the answer carries", () => {
-  const { sender } = run({ model: modelAnswer(ITEMS), choice: picked([ITEMS[0].id, "evil@attacker.test"]) });
+  const { sender } = run({ answer: toolAnswer(ITEMS), choice: picked([ITEMS[0].id, "evil@attacker.test"]) });
   assert.equal(sender, "ada@example.test");
 });
 
@@ -197,21 +201,21 @@ test("a pick the choice did not offer, several picks, no pick or an answer that 
     "not json",
     JSON.stringify({ selected: "ada@example.test" }),
   ]) {
-    const { at, refused } = run({ model: modelAnswer(ITEMS), choice });
+    const { at, refused } = run({ answer: toolAnswer(ITEMS), choice });
     assert.equal(at, "from_refuse", choice);
     assert.equal(refused, SENTENCE.none, choice);
   }
 });
 
-test("no address to offer, a failed read or an answer of the wrong shape: the choice is not shown and the run ends with its sentence", () => {
-  for (const [label, model, sentence] of [
-    ["empty", modelAnswer([]), SENTENCE.empty],
-    ["no valid row", modelAnswer([{ id: "not an address", title: "x", detail: "x" }, { id: "no-at-sign", title: "y", detail: "y" }]), SENTENCE.empty],
-    ["failed", modelAnswer(null), SENTENCE.failed],
-    ["no answer", {}, SENTENCE.failed],
-    ["not a list", { senders: { id: "ada@example.test" }, sendersRead: "ok" }, SENTENCE.failed],
+test("no address to offer or an answer of the wrong shape: the choice is not shown and the run ends with its sentence", () => {
+  for (const [label, answer, sentence] of [
+    ["empty", toolAnswer([]), SENTENCE.empty],
+    ["no valid row", toolAnswer([{ id: "not an address", title: "x", detail: "x" }, { id: "no-at-sign", title: "y", detail: "y" }]), SENTENCE.empty],
+    ["no items", {}, SENTENCE.empty],
+    ["not a list", { items: { id: "ada@example.test" }, total: 1 }, SENTENCE.failed],
+    ["null", { items: null, total: 0 }, SENTENCE.failed],
   ]) {
-    const { at, refused, world } = run({ model });
+    const { at, refused, world } = run({ answer });
     assert.equal(world.shown.from_gate, undefined, `${label}: the choice is shown`);
     assert.equal(at, "from_refuse", label);
     assert.equal(refused, sentence, label);
@@ -231,30 +235,33 @@ test("rows the choice can offer are kept, each address once and in the read's or
     "ada@example.test",
     { id: "sales@example.test", title: "Sales <sales@example.test>", detail: "sales@example.test" },
   ];
-  const { world } = run({ model: modelAnswer(rows), choice: FIRST });
+  const { world } = run({ answer: toolAnswer(rows), choice: FIRST });
   assert.deepEqual(world.shown.from_gate.senders.map((r) => r.id), ["ada@example.test", "sales@example.test"]);
 });
 
 test("more addresses than the choice can show end the run with their sentence", () => {
   const many = Array.from({ length: 201 }, (_, n) => ({ id: `a${n}@example.test`, title: `a${n}@example.test`, detail: `a${n}@example.test` }));
-  const { at, refused } = run({ model: modelAnswer(many) });
+  const { at, refused } = run({ answer: toolAnswer(many) });
   assert.equal(at, "from_refuse");
   assert.equal(refused, SENTENCE.toomany);
-  assert.equal(run({ model: modelAnswer(many.slice(0, 200)), choice: FIRST }).sender, "a0@example.test");
+  assert.equal(run({ answer: toolAnswer(many.slice(0, 200)), choice: FIRST }).sender, "a0@example.test");
 });
 
 // --- what the steps declare --------------------------------------------------
 
-test("the addresses are read by the one model step, which declares only the application's read-only tool", () => {
+test("the addresses are read without a model through the email connector's read tool, which the manifest declares", () => {
   const read = refs.from_list;
-  assert.equal(read.url, "{{CINATRA_BASE_URL}}/api/llm-bridge");
-  assert.equal(read.data.agent_id, "email-outreach");
-  assert.deepEqual(read.metadata.cinatra.tools, ["email_sender_identities_list"]);
+  assert.equal(read.url, "{{CINATRA_BASE_URL}}/api/agents/passthrough");
+  assert.deepEqual(read.data, { tool: "email_sender_addresses_list", input: {}, agent_run_id: "{{ agent_run_id }}" });
+  assert.equal(read.metadata.cinatra.tools, undefined);
   assert.equal(read.metadata.cinatra.riskClass, "read_only");
-  assert.match(read.data.system, /Call email_sender_identities_list\(\{\}\) exactly once\. Call no other tool\./);
-  assert.match(read.data.system, /\{"senders":\[\],"sendersRead":"failed"\}/);
-  assert.deepEqual(read.outputs.map((o) => o.title), ["senders", "sendersRead"]);
-  assert.deepEqual(Object.keys(read.outputs[0].json_schema.items.properties), ["id", "title", "detail"]);
+  assert.equal(read.metadata.cinatra.requiresApproval, false);
+  assert.deepEqual(read.outputs.map((o) => o.title), ["items", "total"]);
+  const manifest = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")).cinatra;
+  assert.ok(manifest.consumes.some((c) => c.primitive === "email_sender_addresses_list" && c.requirement === "required"));
+  assert.ok(manifest.dependencies.some((d) => d.packageName === "@cinatra-ai/email-connector" && d.kind === "connector" && d.requirement === "required"));
+  // The application's former host read of the same addresses is named nowhere in the flow.
+  assert.ok(!JSON.stringify(oas).includes("email_sender_identities_list"));
 });
 
 test("the choice is a gate of the root flow that declares one address, one required, and no field schema", () => {

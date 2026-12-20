@@ -144,7 +144,7 @@ function run({ start = {}, model, choice, field } = {}) {
     } else if (id === "from_list") {
       // The sender is picked after the call to action is settled (tests/sender-is-picked-from-the-sending-addresses.test.mjs):
       // here the read answers one address, and the choice below picks it.
-      outputs = { senders: [{ id: SENDER, title: SENDER, detail: SENDER }], sendersRead: "ok" };
+      outputs = { items: [{ id: SENDER, title: SENDER, detail: SENDER }], total: 1 };
     } else if (id === "from_gate") {
       outputs = { senderAnswer: picked([SENDER, SENDER]) };
     } else if (step.component_type === "ApiNode" && step.url.endsWith("/api/llm-bridge")) {

@@ -1612,27 +1612,15 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "from_list_to_from_rows_wrap_senders",
+      "name": "from_list_to_from_rows_wrap_items",
       "source_node": {
         "$component_ref": "from_list"
       },
-      "source_output": "senders",
+      "source_output": "items",
       "destination_node": {
         "$component_ref": "from_rows_wrap"
       },
-      "destination_input": "senders"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "from_list_to_from_rows_wrap_sendersRead",
-      "source_node": {
-        "$component_ref": "from_list"
-      },
-      "source_output": "sendersRead",
-      "destination_node": {
-        "$component_ref": "from_rows_wrap"
-      },
-      "destination_input": "sendersRead"
+      "destination_input": "items"
     },
     {
       "component_type": "DataFlowEdge",
@@ -3135,66 +3123,39 @@
       "component_type": "ApiNode",
       "id": "from_list",
       "name": "Read the sending addresses",
-      "url": "{{CINATRA_BASE_URL}}/api/llm-bridge",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
       "data": {
-        "system": "You are the sending address read of an email campaign's setup. Your answer is the list of addresses the person may send the emails from at the next step.\n\nStep 1: Call email_sender_identities_list({}) exactly once. Call no other tool. Its answer is an object whose items array holds the sending addresses; each item carries an id, a title and a detail.\n\nStep 2: Return ONLY this JSON: {\"senders\":[{\"id\":\"<id>\",\"title\":\"<title>\",\"detail\":\"<detail>\"}],\"sendersRead\":\"ok\"}. \"senders\" holds one row for every item of the tool's answer, in the order the tool answered them: the item's id, its title and its detail. Copy each id, title and detail exactly as the tool answered it. Do not filter, sort, merge, rename, shorten or add a row. When the items array is empty, return {\"senders\":[],\"sendersRead\":\"ok\"}.\n\nStep 3: When the tool call fails or is refused, or its answer holds no items array, return {\"senders\":[],\"sendersRead\":\"failed\"}. Do not describe the error and do not guess any address.",
-        "user": "Read the sending addresses now and return the result as JSON.\nInputs:\n- agent_run_id: {{ agent_run_id }}",
-        "agent_run_id": "{{ agent_run_id }}",
-        "agent_id": "email-outreach",
-        "cinatra_llm": {
-          "preferredProvider": "openai",
-          "preferredModel": "gpt-5.5"
-        }
+        "tool": "email_sender_addresses_list",
+        "input": {},
+        "agent_run_id": "{{ agent_run_id }}"
       },
+      "inputs": [
+        {
+          "title": "agent_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
       "outputs": [
         {
-          "title": "senders",
+          "title": "items",
           "type": "array",
-          "description": "One row for every sending address email_sender_identities_list answered, in its order: the address as the id, the title (\"Name <address>\" or the address) and the address as the detail.",
-          "json_schema": {
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "detail": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "id",
-                "title",
-                "detail"
-              ],
-              "additionalProperties": false
-            }
-          }
+          "default": [],
+          "description": "One row for every address the person may send from, as the email connector answered them: the address as the id, the title (\"Name <address>\" or the address) and the address as the detail."
         },
         {
-          "title": "sendersRead",
-          "type": "string",
-          "description": "\"ok\" when email_sender_identities_list answered its items, \"failed\" when it did not.",
-          "json_schema": {
-            "enum": [
-              "ok",
-              "failed"
-            ]
-          }
+          "title": "total",
+          "type": "integer",
+          "default": 0
         }
       ],
       "metadata": {
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "tools": [
-            "email_sender_identities_list"
-          ],
-          "description": "The one model step of the sender: it calls the application's read-only email_sender_identities_list once and copies its items as rows. Nothing it answers is used unchecked: from_rows keeps only rows whose id is one address, and a failed or empty read ends the run with a plain sentence before the campaign is set up."
+          "packageName": "@cinatra-ai/email-outreach-agent",
+          "description": "Reads the addresses the person may send from through the email connector's read tool email_sender_addresses_list, called by this step without a model. It writes nothing. Its rows are checked by from_rows; an answer that is not a list ends the run with a plain sentence (from_picked)."
         }
       }
     },
@@ -3206,18 +3167,13 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "Hands the rows and the read flag of from_list to from_rows as ONE JSON object, every backtick written as \\u0060, with the most rows the choice offers (cap, the application's row bound of a choice screen). It reads nothing and calls nothing."
+          "description": "Hands the rows of from_list to from_rows as ONE JSON object, every backtick written as \\u0060, with the most rows the choice offers (cap, the application's row bound of a choice screen). It reads nothing and calls nothing."
         }
       },
       "inputs": [
         {
-          "title": "senders",
+          "title": "items",
           "default": null
-        },
-        {
-          "title": "sendersRead",
-          "type": "string",
-          "default": ""
         }
       ],
       "outputs": [
@@ -3231,7 +3187,7 @@
       ],
       "input_mapping": {},
       "output_mapping": {},
-      "template": "{\"senders\": {{ senders | tojson | replace('`', '\\\\u0060') }}, \"read\": {{ sendersRead | tojson | replace('`', '\\\\u0060') }}, \"cap\": 200}",
+      "template": "{\"senders\": {{ items | tojson | replace('`', '\\\\u0060') }}, \"read\": \"ok\", \"cap\": 200}",
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
@@ -3243,7 +3199,7 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "Keeps the rows of a read that answered ok whose id is one address (text with no white space and exactly one @ between two parts that are not empty), whose title is text that is not empty and whose detail is text, each address once (compared without case), in the read's order, as {id, title, detail}. At least one such row, and no more than the cap, answers pick with the rows. A failed read or an answer that is not a list answers failed, no such row answers empty, more rows than the cap answers toomany; each of these ends the run with its own sentence (from_picked). A program error or null leaves the outputs at their defaults, which end the run as a failed read."
+          "description": "Keeps the rows of a read that answered ok whose id is one address (text with no white space and exactly one @ between two parts that are not empty), whose title is text that is not empty and whose detail is text, each address once (compared without case), in the read's order, as {id, title, detail}. At least one such row, and no more than the cap, answers pick with the rows. An answer that is not a list answers failed, no such row answers empty, more rows than the cap answers toomany; each of these ends the run with its own sentence (from_picked). A program error or null leaves the outputs at their defaults, which end the run as a failed read."
         }
       },
       "inputs": [

@@ -109,7 +109,7 @@ test("the send is a model step on the model bridge that names only email_send an
   for (const node of everyNode(oas)) {
     if (node.id === "send") continue;
     const text = JSON.stringify({ data: node.data ?? {}, tools: node.metadata?.cinatra?.tools ?? [] });
-    // A whole name: email_sender_identities_list, the read of the sending addresses, is no send tool.
+    // A whole name: email_sender_addresses_list, the read of the sending addresses, is no send tool.
     assert.ok(!/\bemail_send\b/.test(text) && !text.includes("email_outreach_send_"), `${node.id} names a send tool`);
   }
 });

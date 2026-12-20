@@ -216,7 +216,7 @@ function runSetup(form) {
     // The sender is read and picked before the setup (tests/sender-is-picked-from-the-sending-addresses.test.mjs):
     // the read answers one address and the person picks it.
     if (id === "from_list") {
-      outputs[id] = { senders: [{ id: SENDER, title: SENDER, detail: SENDER }], sendersRead: "ok" };
+      outputs[id] = { items: [{ id: SENDER, title: SENDER, detail: SENDER }], total: 1 };
       continue;
     }
     if (id === "from_gate") {
@@ -382,7 +382,8 @@ test("the next steps are given the saved id and the three values the person type
 
 test("the steps in front of the call read only the start form and call nothing, but the read of the sending addresses", () => {
   const { steps } = runSetup(FORM);
-  assert.deepEqual(refs.from_list.metadata.cinatra.tools, ["email_sender_identities_list"]);
+  assert.equal(refs.from_list.url, "{{CINATRA_BASE_URL}}/api/agents/passthrough");
+  assert.equal(refs.from_list.data.tool, "email_sender_addresses_list");
   assert.equal(refs.from_list.metadata.cinatra.riskClass, "read_only");
   for (const id of steps.slice(0, -1).filter((s) => s !== "from_list")) {
     const step = node(id);
