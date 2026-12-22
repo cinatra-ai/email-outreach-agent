@@ -18,8 +18,9 @@
 //   - an answer without an items list ends with the sentence that the
 //     addresses could not be read, an empty list with the sentence that there
 //     is no sending address, no valid pick with its own sentence, each before
-//     anything is saved; a call the application rejects stops the run at the
-//     read.
+//     anything is saved; a call that could not run is tolerated (the read
+//     declares metadata.cinatra.optional): the run goes on with no items list,
+//     which is a failed read.
 //
 // The runner follows cinatra/oas.json from the ok branch of the call to action
 // check to the setup or to the refusal (each step's inputs from its data edges,
@@ -60,7 +61,7 @@ const ITEMS = [
 
 /** The email connector's answer to email_sender_addresses_list. */
 const toolAnswer = (items) => ({ items, total: items.length });
-/** A call of the read that the application rejects (an error answer of the passthrough road). */
+/** A call of the read that could not run (the passthrough road did not answer, or answered an error). */
 const REJECTED = Symbol("rejected");
 /** The answer the application sends for the choice: the picked rows. */
 const picked = (...rows) => JSON.stringify({ selected: rows.map(([id, title]) => ({ id, title })) });
@@ -136,9 +137,16 @@ function run({ answer, choice } = {}) {
       assert.equal(data.agent_run_id, RUN_ID);
       assert.deepEqual(data.input, {});
       world.reads.push(id);
-      // A rejected call raises in the runtime: no output is written and no later step runs.
-      if (answer === REJECTED) return { at: id, rejected: true, world };
-      for (const o of step.outputs) outputs[o.title] = Object.hasOwn(answer, o.title) ? answer[o.title] : o.default;
+      // A call that could not run raises in the runtime. A step its agent declared optional (metadata.cinatra.optional,
+      // cinatra-ai/cinatra#6415) is wrapped by the application at load time: the run goes on with the declared
+      // defaults. Any other step ends the run at the call.
+      let given = answer;
+      if (answer === REJECTED) {
+        const declared = step.metadata?.cinatra?.optional;
+        if (!declared?.tolerates?.includes("could_not_run")) return { at: id, rejected: true, world };
+        given = { ...declared.defaults };
+      }
+      for (const o of step.outputs) outputs[o.title] = Object.hasOwn(given, o.title) ? given[o.title] : o.default;
     } else if (step.component_type === "ApiNode") {
       assert.ok(!step.url.endsWith("/api/llm-bridge"), `the run calls the model at ${id}`);
       const data = fill(step.data, inputs);
@@ -232,14 +240,26 @@ test("an empty list says there is no sending address, an answer without an items
   assert.deepEqual([...reachable("from_refuse")].sort(), ["end", "from_refuse", "from_refused"]);
 });
 
-test("a call of the read that the application rejects stops the run at the read: no choice, no setup", () => {
-  const { at, rejected, world } = run({ answer: REJECTED });
-  assert.equal(at, "from_list");
-  assert.equal(rejected, true);
+test("a call of the read that could not run is tolerated: the run goes on with no items list and ends with the failed-read sentence, before the choice and the setup", () => {
+  const { at, refused, rejected, world } = run({ answer: REJECTED });
+  assert.equal(rejected, undefined);
+  assert.equal(at, "from_refuse");
+  assert.equal(refused, SENTENCE.failed);
   assert.deepEqual(world.reads, ["from_list"]);
   assert.equal(world.shown.from_gate, undefined);
-  // The read is a plain step: it declares no tolerated failure, so the runtime does not go on past it.
-  assert.equal(refs.from_list.metadata.cinatra.optional, undefined);
+  // What the read declares (metadata.cinatra.optional, the agent's own statement for its own step): the one kind
+  // of failure it tolerates and the default the next step receives, which that step reads as a failed read.
+  const declared = refs.from_list.metadata.cinatra.optional;
+  assert.deepEqual(declared.tolerates, ["could_not_run"]);
+  assert.deepEqual(declared.defaults, { items: null });
+  assert.equal(typeof declared.reason, "string");
+  assert.ok(declared.reason.length >= 1 && declared.reason.length <= 200);
+  assert.deepEqual(Object.keys(declared).sort(), ["defaults", "reason", "tolerates"]);
+  assert.equal(refs.from_list.metadata.cinatra.riskClass, "read_only");
+  assert.notEqual(refs.from_list.metadata.cinatra.publishes, true);
+  assert.deepEqual(oas.control_flow_connections.filter((e) => refOf(e.from_node) === "from_list").map((e) => [e.from_branch ?? null, refOf(e.to_node)]), [[null, "from_rows_wrap"]]);
+  // It is the only step that may fail without stopping the run.
+  assert.deepEqual(Object.entries(refs).filter(([, step]) => step.metadata?.cinatra?.optional !== undefined).map(([id]) => id), ["from_list"]);
 });
 
 test("rows the choice can offer are kept, each address once and in the read's order, the others are left out", () => {

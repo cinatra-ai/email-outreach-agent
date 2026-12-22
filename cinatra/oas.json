@@ -3148,8 +3148,17 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
+          "optional": {
+            "tolerates": [
+              "could_not_run"
+            ],
+            "defaults": {
+              "items": null
+            },
+            "reason": "A read of the sending addresses that could not run leaves no items list, which the row check reads as a failed read; the run then ends with that sentence."
+          },
           "packageName": "@cinatra-ai/email-outreach-agent",
-          "description": "Reads the addresses the person may send from through the email connector's read tool email_sender_addresses_list, called by this step without a model. It writes nothing. Its rows are checked by from_rows: an answer without an items list ends the run with the sentence that the sending addresses could not be read, an empty list with the sentence that there is no sending address (from_picked). A call the application rejects stops the run at this step, before anything is saved or asked."
+          "description": "Reads the addresses the person may send from through the email connector's read tool email_sender_addresses_list, called by this step without a model. It writes nothing. Its rows are checked by from_rows: an answer without an items list ends the run with the sentence that the sending addresses could not be read, an empty list with the sentence that there is no sending address (from_picked). A call that could not run is tolerated (metadata.cinatra.optional): the run goes on with no items list, which the row check reads as a failed read."
         }
       }
     },
