@@ -146,10 +146,12 @@ test("the generator's --check passes on the committed flow", () => {
 // dac0a65 and 5d8ce5c, cinatra-ai/cinatra#5291); before, its blobs were
 // 19de8608a18f30a89b66b84fad3f903ef38d849a and e53906d0f1a5d197588322df1ef35c3d4afd0f04. The send is the delivery
 // agent's send step at 242bdf9, which names no screen (cinatra-ai/cinatra#5649); before, its blob was
-// 8870ec595b1451ddd999648fd8ed6bb8941a34f6.
+// 8870ec595b1451ddd999648fd8ed6bb8941a34f6. The recipients copy then took the declared agent id of its generate
+// step, the agent's package slug (cinatra-ai/cinatra#6799); before, its blob was
+// f39e9a42afe99f6d0fa4dad56cc5b598eba8d74b.
 test("moving the review changed no other copy and no other hoisted step", () => {
   const before = {
-    "email-recipient-selection-subflow": "f39e9a42afe99f6d0fa4dad56cc5b598eba8d74b",
+    "email-recipient-selection-subflow": "ac21c878a7957de1ff95c72062610407749f9f9d",
     "context-offeringContext-subflow": "4ccb7f2b6b5d4e9111208023fd683fa29f774414",
     "email-delivery-subflow": "6d2c1746b93f8f545eef57dd9f7d48fddd8631fa",
     send: "5a8eb0b15acf5dea5485e94e49e0dbf8c497689a",

@@ -437,7 +437,7 @@ test("every step that calls the model bridge, at any depth, names the calling ag
   const steps = bridgeSteps(oas);
   for (const id of ["cta_pages", "recipients-generate", "drafts-draft"]) assert.ok(steps.has(id), `the bridge step ${id} is read`);
   for (const [id, c] of steps) assert.ok(typeof c.data?.agent_id === "string" && c.data.agent_id.length > 0, `${id} names no agent_id`);
-  assert.equal(steps.get("cta_pages").data.agent_id, "email-outreach");
+  assert.equal(steps.get("cta_pages").data.agent_id, "email-outreach-agent");
 });
 
 test("the choice declares one booking page, none required, and the text field only a schema", () => {
