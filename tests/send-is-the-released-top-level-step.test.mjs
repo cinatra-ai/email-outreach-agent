@@ -126,7 +126,7 @@ test("the read step is a fixed call of run_decision_items_used with the send ste
 test("the send is the delivery agent's own send step, carried to the top level unchanged", () => {
   const fixture = readFileSync(path.join(root, "tests/fixtures/email-outreach-delivery-send.json"), "utf8");
   assert.equal(serialize(send), fixture, "the top-level send differs from the delivery agent's send step");
-  assert.equal(refs["email-delivery-subflow"].$referenced_components["sender-send"], undefined, "the send is also nested in the copy");
+  assert.equal(refs["email-delivery-subflow"].$referenced_components["email-delivery-agent__send"], undefined, "the send is also nested in the copy");
 });
 
 test("the send follows the prepared send and the person's release, and the run ends through the closing statement", () => {
@@ -258,32 +258,32 @@ test("the sender mailbox is picked in the flow, is no start input and is no inpu
   assert.deepEqual(edgesInto("sender_flow", "senderEmail"), []);
 });
 
-// cinatra-ai/cinatra#3828: the delivery agent's own flow (cinatra-ai/email-delivery-agent 103bc7b) takes the sender
-// address as a plain start input. Here it is no start input: the person picks it in the flow's declared choice
+// cinatra-ai/cinatra#3828: the delivery agent's own flow (cinatra-ai/email-delivery-agent 3759766) takes the sender
+// address from its caller, and picks one itself when it is handed none. Here it is no start input: the person picks it in the flow's declared choice
 // (from_gate), from the sending addresses of the connected mailboxes, and the picked address reaches the same
 // send step.
 const DELIVERY_SNAPSHOT = JSON.parse(readFileSync(path.join(root, "scripts/children/email-delivery-agent.oas.json"), "utf8"));
 const deliveryRefs = DELIVERY_SNAPSHOT.$referenced_components;
 
-test("the delivery agent's sender is a start input; here the picked address reaches the delivery agent's send step", () => {
+test("the delivery agent settles its own sender; here the picked address reaches the delivery agent's send step", () => {
   const plain = (start) => {
     const input = start.inputs.find((i) => i.title === "senderEmail");
     const meta = start.metadata.cinatra;
     return {
       input: { type: input.type, format: input.json_schema?.format, default: input.default },
-      required: meta.required.includes("senderEmail"),
+      required: (meta.required ?? []).includes("senderEmail"),
       hidden: (meta.hidden ?? []).includes("senderEmail"),
       inputRenderers: meta.inputRenderers,
     };
   };
-  const expected = { input: { type: "string", format: "email", default: undefined }, required: true, hidden: false, inputRenderers: undefined };
-  assert.deepEqual(plain(deliveryRefs.start), expected, "the delivery agent's sender field is no longer a plain input");
-  // The delivery agent's send step takes the sender from its start; here the same step takes it from the check of
-  // the picked address, by exactly one data edge, and shows it on the card's From row.
+  const expected = { input: { type: "string", format: undefined, default: "" }, required: false, hidden: true, inputRenderers: undefined };
+  assert.deepEqual(plain(deliveryRefs.start), expected, "the delivery agent's sender is no longer handed in by its caller");
+  // The delivery agent's send step takes the sender from the check of the one it settled itself; here the same step
+  // takes it from the check of the picked address, by exactly one data edge, and shows it on the card's From row.
   const deliveryFed = DELIVERY_SNAPSHOT.data_flow_connections.filter(
     (e) => refOf(e.destination_node) === "send" && e.destination_input === "senderEmail",
   );
-  assert.deepEqual(deliveryFed.map((e) => `${refOf(e.source_node)}.${e.source_output}`), ["start.senderEmail"]);
+  assert.deepEqual(deliveryFed.map((e) => `${refOf(e.source_node)}.${e.source_output}`), ["sender_value.senderEmail"]);
   const fed = edgesInto("send", "senderEmail");
   assert.deepEqual(fed.map((e) => `${refOf(e.source_node)}.${e.source_output}`), ["from_picked.senderEmail"]);
   assert.ok(send.inputs.some((i) => i.title === "senderEmail"));
@@ -294,7 +294,7 @@ test("the publishing step, its card rows and its one email_send call per item ar
   const group = JSON.parse(readFileSync(path.join(root, "scripts/embedded-copies.json"), "utf8")).find(
     (g) => g.copyId === "email-delivery-subflow",
   );
-  assert.equal(group.commit, "103bc7b13afee3ef9ee172e0ca855495e9792cd0", "the delivery copy is not taken from the delivery agent's main");
+  assert.equal(group.commit, "3759766124465c980afe284cbe7c103c56a40a78", "the delivery copy is not taken from the delivery agent's main");
   const theirs = deliveryRefs.send;
   assert.equal(serialize(send), serialize(theirs), "the publishing step differs from the delivery agent's send step");
   assert.deepEqual(send.metadata.cinatra.publishRows, theirs.metadata.cinatra.publishRows);

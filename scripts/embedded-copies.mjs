@@ -14,6 +14,14 @@
 //   node scripts/embedded-copies.mjs --check   exits 1 naming each copy that
 //                                               differs from what --write writes
 //
+// Each copy also carries its source record in metadata.cinatra: the child's
+// package (`package`), the version the copy was taken from (`version`) and each
+// place a step of the copy differs from the child's (`differences`, a list of
+// { step, path, reason }, `path` a JSON Pointer inside the step, "" the whole
+// step). The application's extension check reads the record; it names the copy's
+// steps by the child's package name without its scope, followed by two
+// underscores, which is why each group's `prefix` is written that way.
+//
 // A declared entry that no longer applies to its child (a step, key, input,
 // output, text or edge endpoint the child does not have) THROWS, naming the
 // child and the entry, so a stale declaration fails the suite as well.
@@ -935,6 +943,15 @@ export function generateCopy(child, group) {
     throw new Error(`${group.repository}: ${why}`);
   });
   flow.id = group.copyId;
+  // The copy's source record, which the application's extension check reads: the child's package and
+  // version the copy was taken from, and each place a step of the copy differs from the child's.
+  // The record never takes the place of metadata the child's flow carries unnamed: an omit-flow-key entry leaves it out.
+  if (group.version !== undefined) {
+    if (Object.hasOwn(flow, "metadata")) throw new Error(`${group.repository}: the copy still carries the child's metadata, where its source record goes`);
+    setOwn(flow, "metadata", {
+      cinatra: { packageName: group.package, packageVersion: group.version, embeddedDifferences: clone(group.differences ?? []) },
+    });
+  }
   const found = danglingNames(flow);
   if (found.length > 0) {
     throw new Error(`${group.repository}: the generated copy names what its steps do not have: ${found.join("; ")}`);

@@ -37,6 +37,9 @@ const flowText = readFileSync(path.join(ROOT, FLOW_PATH), "utf8");
 const flow = JSON.parse(flowText);
 const groupFor = (copyId) => list.findIndex((group) => group.copyId === copyId);
 
+/** A copy without its source record, the one member the outreach adds to what the child's pack expects. */
+const withoutRecord = ({ metadata, ...copy }) => copy;
+
 /** Every path at which two JSON values differ (object key order aside). */
 function differingPaths(a, b, at = "", out = []) {
   const bothObjects =
@@ -428,7 +431,7 @@ test("(7) the recipient fetch prompt names no recipient limit that the copy omit
   const generated = generateCopy(children[index], group);
   const committed = flow.$referenced_components["email-recipient-selection-subflow"];
   for (const [label, copy] of [["generated", generated], ["committed", committed]]) {
-    const system = copy.$referenced_components["recipients-generate"]?.data?.system;
+    const system = copy.$referenced_components["email-recipient-selection-agent__generate"]?.data?.system;
     assert.equal(typeof system, "string", `the ${label} copy has no recipient fetch prompt`);
     assert.ok(!/recipient limit|maxRecipients/i.test(system), `the ${label} recipient fetch prompt still names the recipient limit`);
     assert.ok(system.includes("except an error JSON of Step 1"), `the ${label} prompt lost the Step 1 error exception`);
@@ -438,7 +441,8 @@ test("(7) the recipient fetch prompt names no recipient limit that the copy omit
 // The drafting pack ships the copy it expects the outreach to carry, taken whole
 // (cinatra-ai/email-drafting-agent 29e4210c75342dad039370e732df34777c5b09e9,
 // tests/fixtures/email-outreach-drafting-subflow.json, blob
-// 5cf314ec14b63de6dc38e6f5f05711cc33154662, copied here under the same name).
+// 5cf314ec14b63de6dc38e6f5f05711cc33154662, copied here under the same name with
+// its step prefix written as the drafting agent's package name).
 // The outreach carries that copy but for one change: its review is hoisted to
 // the outreach's top level as drafts_review_gate, because the application opens
 // a review with its artifacts only at a review step of the root flow
@@ -449,14 +453,14 @@ test("(7) the drafting copy is exactly the copy the drafting pack expects at the
   const index = groupFor("email-drafting-subflow");
   assert.equal(list[index].commit, "29e4210c75342dad039370e732df34777c5b09e9");
   const expectedText = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-drafting-subflow.json"));
-  assert.equal(gitBlobSha(expectedText), "5cf314ec14b63de6dc38e6f5f05711cc33154662");
+  assert.equal(gitBlobSha(expectedText), "5457f881bc651c78684f984c09507116627e7cba");
   const expected = JSON.parse(expectedText.toString("utf8"));
   const committed = flow.$referenced_components["email-drafting-subflow"];
   assert.equal(serialize(generateCopy(children[index], list[index])), serialize(committed));
 
   // The hoisted review is the pack's own review step, byte for byte but for its id and for its description, which
   // keeps the text the outreach showed for this review before (the drafting step's former gate step description).
-  const gate = expected.$referenced_components["drafts-approval_gate"];
+  const gate = expected.$referenced_components["email-drafting-agent__approval_gate"];
   const description = "Review and approve initial email drafts before they are sent.";
   assert.equal(
     serialize(flow.$referenced_components.drafts_review_gate),
@@ -464,28 +468,28 @@ test("(7) the drafting copy is exactly the copy the drafting pack expects at the
   );
 
   // Every other step is the pack's own, byte for byte; the end trades the note for the two outputs it hands out.
-  const keep = (id) => id !== "drafts-approval_gate";
+  const keep = (id) => id !== "email-drafting-agent__approval_gate";
   assert.deepEqual(Object.keys(committed.$referenced_components), Object.keys(expected.$referenced_components).filter(keep));
   for (const id of Object.keys(committed.$referenced_components)) {
-    if (id === "drafts-end") continue;
+    if (id === "email-drafting-agent__end") continue;
     // The draft step differs by its declared agent id alone: the pinned fixture still names the older short name.
     const want = expected.$referenced_components[id];
-    const declared = id === "drafts-draft" ? { ...want, data: { ...want.data, agent_id: "email-drafting-agent" } } : want;
+    const declared = id === "email-drafting-agent__draft" ? { ...want, data: { ...want.data, agent_id: "email-drafting-agent" } } : want;
     assert.equal(serialize(committed.$referenced_components[id]), serialize(declared), id);
   }
-  const predicateOutput = expected.$referenced_components["drafts-check_inputs_predicate"].outputs.find((o) => o.title === "output");
-  const filedTargets = expected.$referenced_components["drafts-file_drafts"].outputs.find((o) => o.title === "reviewTargets");
+  const predicateOutput = expected.$referenced_components["email-drafting-agent__check_inputs_predicate"].outputs.find((o) => o.title === "output");
+  const filedTargets = expected.$referenced_components["email-drafting-agent__file_drafts"].outputs.find((o) => o.title === "reviewTargets");
   const endOutputs = (outputs) => [...outputs.filter((o) => o.title !== "userResponse"), filedTargets, predicateOutput];
   assert.equal(
-    serialize(committed.$referenced_components["drafts-end"]),
-    serialize({ ...expected.$referenced_components["drafts-end"], outputs: endOutputs(expected.$referenced_components["drafts-end"].outputs) }),
+    serialize(committed.$referenced_components["email-drafting-agent__end"]),
+    serialize({ ...expected.$referenced_components["email-drafting-agent__end"], outputs: endOutputs(expected.$referenced_components["email-drafting-agent__end"].outputs) }),
   );
   assert.deepEqual(committed.outputs, endOutputs(expected.outputs));
   assert.deepEqual(committed.nodes, expected.nodes.filter((n) => keep(n.$component_ref)));
 
   // The edges: the pack's own, less every edge of the review, plus the three that join the copy's end.
   const touchesGate = (e) =>
-    [e.from_node, e.to_node, e.source_node, e.destination_node].some((n) => n?.$component_ref === "drafts-approval_gate");
+    [e.from_node, e.to_node, e.source_node, e.destination_node].some((n) => n?.$component_ref === "email-drafting-agent__approval_gate");
   // The drafting pack's fixture lists the read's edges in another order than its flow (the generator copies the flow's
   // order); the order of edges carries no meaning, so the edges are compared by name.
   const byName = (edges) => [...edges].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
@@ -493,17 +497,17 @@ test("(7) the drafting copy is exactly the copy the drafting pack expects at the
     ...expected.control_flow_connections.filter((e) => !touchesGate(e)),
     {
       component_type: "ControlFlowEdge",
-      name: "drafts-file_drafts_to_end",
-      from_node: { $component_ref: "drafts-file_drafts" },
-      to_node: { $component_ref: "drafts-end" },
+      name: "email-drafting-agent__file_drafts_to_end",
+      from_node: { $component_ref: "email-drafting-agent__file_drafts" },
+      to_node: { $component_ref: "email-drafting-agent__end" },
     },
   ]));
   const dataEdge = (from, output) => ({
     component_type: "DataFlowEdge",
-    name: `drafts-${from}_to_end_${output}`,
-    source_node: { $component_ref: `drafts-${from}` },
+    name: `email-drafting-agent__${from}_to_end_${output}`,
+    source_node: { $component_ref: `email-drafting-agent__${from}` },
     source_output: output,
-    destination_node: { $component_ref: "drafts-end" },
+    destination_node: { $component_ref: "email-drafting-agent__end" },
     destination_input: output,
   });
   assert.deepEqual(byName(committed.data_flow_connections), byName([
@@ -511,8 +515,9 @@ test("(7) the drafting copy is exactly the copy the drafting pack expects at the
     dataEdge("file_drafts", "reviewTargets"),
     dataEdge("check_inputs_predicate", "output"),
   ]));
+  // The copy's metadata is the outreach's own source record, checked in the record test below.
   const rest = (copy) => {
-    const { $referenced_components, nodes, outputs, control_flow_connections, data_flow_connections, ...others } = copy;
+    const { $referenced_components, nodes, outputs, control_flow_connections, data_flow_connections, metadata, ...others } = copy;
     return others;
   };
   assert.deepEqual(rest(committed), rest(expected));
@@ -541,9 +546,9 @@ test("(3562) --check fails when the embedded drafting copy drifts from its pinne
   const index = groupFor("email-drafting-subflow");
   // The copy is edited in the flow: the regex pattern loses its white-space allowance.
   const editedCopy = JSON.parse(flowText);
-  const step = editedCopy.$referenced_components["email-drafting-subflow"].$referenced_components["drafts-campaign_match"];
+  const step = editedCopy.$referenced_components["email-drafting-subflow"].$referenced_components["email-drafting-agent__campaign_match"];
   step.regex_pattern = step.regex_pattern.replace("[ \\t\\r\\n]*", "");
-  assert.notEqual(step.regex_pattern, flow.$referenced_components["email-drafting-subflow"].$referenced_components["drafts-campaign_match"].regex_pattern);
+  assert.notEqual(step.regex_pattern, flow.$referenced_components["email-drafting-subflow"].$referenced_components["email-drafting-agent__campaign_match"].regex_pattern);
   assert.match(checkFlowText(serialize(editedCopy), list, children).join("\n"), /email-drafting-subflow differs from its child/);
   // The source moves under the committed copy: the snapshot's pattern is changed, the flow is not.
   const movedChild = JSON.parse(JSON.stringify(children[index]));
@@ -582,34 +587,34 @@ test("(3562) every tool step of a copy is the pinned child's own tool step, apar
 });
 
 const DRAFTS = flow.$referenced_components["email-drafting-subflow"].$referenced_components;
-const campaignPattern = DRAFTS["drafts-campaign_match"].regex_pattern;
+const campaignPattern = DRAFTS["email-drafting-agent__campaign_match"].regex_pattern;
 
 test("(3562) the embedded copy carries the campaign regex step with the drafting pack's exact pattern, and no older check", () => {
-  const step = DRAFTS["drafts-campaign_match"];
+  const step = DRAFTS["email-drafting-agent__campaign_match"];
   assert.equal(step.component_type, "PluginRegexNode");
   assert.equal(step.return_first_match_only, false);
   assert.equal(
     step.regex_pattern,
     "^[ \\t\\r\\n]*([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})[ \\t\\r\\n]*$",
   );
-  const predicate = DRAFTS["drafts-check_inputs_predicate"];
+  const predicate = DRAFTS["email-drafting-agent__check_inputs_predicate"];
   assert.deepEqual(predicate.inputs.map((i) => i.title), ["matches", "campaignMatches"]);
   assert.ok(!predicate.template.includes("{% set") && !predicate.template.includes("trim") && !predicate.template.includes("campaignId"));
   // The only model-driven step of the copy is the drafting step itself.
   const llmSteps = Object.values(DRAFTS).filter((s) => s.data && typeof s.data === "object" && (s.data.system !== undefined || s.data.cinatra_llm !== undefined));
-  assert.deepEqual(llmSteps.map((s) => s.id), ["drafts-draft"]);
+  assert.deepEqual(llmSteps.map((s) => s.id), ["email-drafting-agent__draft"]);
   const edge = (from, to) =>
     flow.$referenced_components["email-drafting-subflow"].control_flow_connections.some(
       (e) => e.from_node.$component_ref === from && e.to_node.$component_ref === to,
     );
-  assert.ok(edge("drafts-uuid_match", "drafts-campaign_match") && edge("drafts-campaign_match", "drafts-check_inputs_predicate"));
-  assert.ok(!edge("drafts-uuid_match", "drafts-check_inputs_predicate"));
+  assert.ok(edge("email-drafting-agent__uuid_match", "email-drafting-agent__campaign_match") && edge("email-drafting-agent__campaign_match", "email-drafting-agent__check_inputs_predicate"));
+  assert.ok(!edge("email-drafting-agent__uuid_match", "email-drafting-agent__check_inputs_predicate"));
   const data = flow.$referenced_components["email-drafting-subflow"].data_flow_connections.map(
     (e) => `${e.source_node.$component_ref}.${e.source_output} -> ${e.destination_node.$component_ref}.${e.destination_input}`,
   );
-  assert.ok(data.includes("drafts-start.campaignId -> drafts-campaign_match.text"));
-  assert.ok(data.includes("drafts-campaign_match.output -> drafts-check_inputs_predicate.campaignMatches"));
-  assert.ok(!data.some((e) => e.endsWith("drafts-check_inputs_predicate.campaignId")));
+  assert.ok(data.includes("email-drafting-agent__start.campaignId -> email-drafting-agent__campaign_match.text"));
+  assert.ok(data.includes("email-drafting-agent__campaign_match.output -> email-drafting-agent__check_inputs_predicate.campaignMatches"));
+  assert.ok(!data.some((e) => e.endsWith("email-drafting-agent__check_inputs_predicate.campaignId")));
 });
 
 /** Python's re.findall as the runtime's regex step calls it (no flags), empty matches dropped. */
@@ -662,43 +667,43 @@ function decide(template, lists) {
 test("(3562) the three outcomes of the embedded drafting decision run to their own steps; only the drafted one goes on to the review and the sender step, the two stops end the run", () => {
   const copy = flow.$referenced_components["email-drafting-subflow"];
   const U = "11111111-1111-4111-8111-111111111111";
-  const recipientPattern = DRAFTS["drafts-uuid_match"].regex_pattern;
+  const recipientPattern = DRAFTS["email-drafting-agent__uuid_match"].regex_pattern;
   const route = (recipients, campaign) => {
-    const verdict = decide(DRAFTS["drafts-check_inputs_predicate"].template, {
+    const verdict = decide(DRAFTS["email-drafting-agent__check_inputs_predicate"].template, {
       matches: findall(recipientPattern, recipients),
       campaignMatches: findall(campaignPattern, campaign),
     });
-    const branch = DRAFTS["drafts-check_inputs"].mapping[verdict] ?? "default";
-    const edge = copy.control_flow_connections.find((e) => e.from_node.$component_ref === "drafts-check_inputs" && e.from_branch === branch);
+    const branch = DRAFTS["email-drafting-agent__check_inputs"].mapping[verdict] ?? "default";
+    const edge = copy.control_flow_connections.find((e) => e.from_node.$component_ref === "email-drafting-agent__check_inputs" && e.from_branch === branch);
     return { verdict, to: edge.to_node.$component_ref };
   };
-  assert.deepEqual(DRAFTS["drafts-check_inputs"].branches, ["default", "skip", "no_campaign"]);
-  assert.deepEqual(route(U, U), { verdict: "present", to: "drafts-draft" });
-  assert.deepEqual(route(U, ` ${U}\n`), { verdict: "present", to: "drafts-draft" });
-  assert.deepEqual(route("", U), { verdict: "missing", to: "drafts-inputs_missing" });
-  assert.deepEqual(route("", ""), { verdict: "missing", to: "drafts-inputs_missing" }, "the recipient list is asked first");
+  assert.deepEqual(DRAFTS["email-drafting-agent__check_inputs"].branches, ["default", "skip", "no_campaign"]);
+  assert.deepEqual(route(U, U), { verdict: "present", to: "email-drafting-agent__draft" });
+  assert.deepEqual(route(U, ` ${U}\n`), { verdict: "present", to: "email-drafting-agent__draft" });
+  assert.deepEqual(route("", U), { verdict: "missing", to: "email-drafting-agent__inputs_missing" });
+  assert.deepEqual(route("", ""), { verdict: "missing", to: "email-drafting-agent__inputs_missing" }, "the recipient list is asked first");
   for (const campaign of ["", "\ufeff", "\u200b", `\ufeff${U}`, `${U}a`, U.slice(1), 12345]) {
-    assert.deepEqual(route(U, campaign), { verdict: "no_campaign", to: "drafts-campaign_missing" }, JSON.stringify(campaign));
+    assert.deepEqual(route(U, campaign), { verdict: "no_campaign", to: "email-drafting-agent__campaign_missing" }, JSON.stringify(campaign));
   }
   // The copy's own continuation: drafting runs on through its filing to the end, and the two stops go to the end at once.
   const next = (from) => copy.control_flow_connections.filter((e) => e.from_node.$component_ref === from).map((e) => e.to_node.$component_ref);
   // The drafts read is a stretch of generic steps (cinatra-ai/cinatra#5107): the filing follows its binding's ok branch,
   // and each of its refusals fails the run through run_refuse, a closing message behind it.
-  assert.deepEqual(next("drafts-draft"), ["drafts-read_drafts_refs_wrap"]);
-  assert.deepEqual(next("drafts-read_drafts"), ["drafts-read_drafts_branch"]);
+  assert.deepEqual(next("email-drafting-agent__draft"), ["email-drafting-agent__read_drafts_refs_wrap"]);
+  assert.deepEqual(next("email-drafting-agent__read_drafts"), ["email-drafting-agent__read_drafts_branch"]);
   assert.deepEqual(
-    copy.control_flow_connections.filter((e) => e.from_node.$component_ref === "drafts-read_drafts_branch").map((e) => [e.from_branch, e.to_node.$component_ref]).sort(),
-    [["default", "drafts-read_drafts_refuse"], ["ok", "drafts-file_drafts"]],
+    copy.control_flow_connections.filter((e) => e.from_node.$component_ref === "email-drafting-agent__read_drafts_branch").map((e) => [e.from_branch, e.to_node.$component_ref]).sort(),
+    [["default", "email-drafting-agent__read_drafts_refuse"], ["ok", "email-drafting-agent__file_drafts"]],
   );
-  assert.deepEqual(next("drafts-file_drafts"), ["drafts-end"]);
-  assert.deepEqual(next("drafts-inputs_missing"), ["drafts-end"]);
-  assert.deepEqual(next("drafts-campaign_missing"), ["drafts-end"]);
+  assert.deepEqual(next("email-drafting-agent__file_drafts"), ["email-drafting-agent__end"]);
+  assert.deepEqual(next("email-drafting-agent__inputs_missing"), ["email-drafting-agent__end"]);
+  assert.deepEqual(next("email-drafting-agent__campaign_missing"), ["email-drafting-agent__end"]);
   // Through the outreach: the copy hands its verdict out through its end, and the outreach branches on it. Only
   // the drafted outcome opens the review and goes on to the sender step; the two stops end the run after their
   // own plain ending, so the review never opens without bodies.
   assert.ok(
     copy.data_flow_connections.some(
-      (e) => e.source_node.$component_ref === "drafts-check_inputs_predicate" && e.source_output === "output" && e.destination_node.$component_ref === "drafts-end" && e.destination_input === "output",
+      (e) => e.source_node.$component_ref === "email-drafting-agent__check_inputs_predicate" && e.source_output === "output" && e.destination_node.$component_ref === "email-drafting-agent__end" && e.destination_input === "output",
     ),
     "the copy does not hand out its verdict",
   );
@@ -717,10 +722,10 @@ test("(3562) the three outcomes of the embedded drafting decision run to their o
 // generates both from the snapshot; here the committed flow is read).
 test("(7) the delivery copy, the hoisted send and the hoisted read step are exactly what the delivery pack expects at the pinned commit", () => {
   const index = groupFor("email-delivery-subflow");
-  assert.equal(list[index].commit, "103bc7b13afee3ef9ee172e0ca855495e9792cd0");
+  assert.equal(list[index].commit, "3759766124465c980afe284cbe7c103c56a40a78");
   const copy = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-delivery-subflow.json"), "utf8");
   const send = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-delivery-send.json"), "utf8");
-  assert.equal(serialize(flow.$referenced_components["email-delivery-subflow"]), copy);
+  assert.equal(serialize(withoutRecord(flow.$referenced_components["email-delivery-subflow"])), copy);
   assert.equal(serialize(flow.$referenced_components.send), send);
   const snapshot = JSON.parse(readFileSync(path.join(ROOT, list[index].snapshot), "utf8"));
   assert.equal(serialize(flow.$referenced_components.read_items_used), serialize(snapshot.$referenced_components.read_items_used));
@@ -728,4 +733,61 @@ test("(7) the delivery copy, the hoisted send and the hoisted read step are exac
     { step: "send", as: "send", declared: [], blob: "5a8eb0b15acf5dea5485e94e49e0dbf8c497689a" },
     { step: "read_items_used", as: "read_items_used", declared: [], blob: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32" },
   ]);
+});
+
+/** The first place two values differ on each branch, as JSON Pointers: an array of another length is one place. */
+function differingPlaces(a, b, at = "") {
+  if (JSON.stringify(a) === JSON.stringify(b)) return [];
+  const token = (key) => String(key).replaceAll("~", "~0").replaceAll("/", "~1");
+  const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  if (object(a) && object(b)) {
+    return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((key) =>
+      Object.hasOwn(a, key) && Object.hasOwn(b, key)
+        ? differingPlaces(a[key], b[key], `${at}/${token(key)}`)
+        : [`${at}/${token(key)}`],
+    );
+  }
+  if (Array.isArray(a) && Array.isArray(b) && a.length === b.length) {
+    return a.flatMap((value, index) => differingPlaces(value, b[index], `${at}/${index}`));
+  }
+  return [at];
+}
+
+test("each copy records its child, the child's version and exactly the places its steps differ, with a reason", () => {
+  for (const [index, group] of list.entries()) {
+    const copy = flow.$referenced_components[group.copyId];
+    const record = copy.metadata.cinatra;
+    assert.equal(record.packageName, group.package, group.copyId);
+    assert.match(record.packageVersion, /^\d+\.\d+\.\d+$/, group.copyId);
+    assert.equal(record.packageVersion, group.version, group.copyId);
+    assert.deepEqual(record.embeddedDifferences, group.differences, group.copyId);
+    assert.equal(group.prefix, `${group.package.split("/")[1]}__`, group.copyId);
+    for (const entry of record.embeddedDifferences) assert.ok(entry.reason.trim().length > 0, `${group.copyId} ${entry.step}`);
+
+    // The copy's steps with the child's ids read back, against the child's steps.
+    const childSteps = children[index].$referenced_components;
+    const ids = new Set([
+      ...Object.keys(childSteps),
+      ...Object.keys(copy.$referenced_components).map((key) => key.slice(group.prefix.length)),
+    ]);
+    const back = (text) =>
+      text.startsWith(group.prefix) && ids.has(text.slice(group.prefix.length)) ? text.slice(group.prefix.length) : text;
+    const readBack = (value) => {
+      if (typeof value === "string") return back(value);
+      if (Array.isArray(value)) return value.map(readBack);
+      if (value === null || typeof value !== "object") return value;
+      return Object.fromEntries(Object.entries(value).map(([key, entry]) => [back(key), readBack(entry)]));
+    };
+    const copySteps = readBack(copy.$referenced_components);
+    const found = [...new Set([...Object.keys(copySteps), ...Object.keys(childSteps)])].flatMap((step) =>
+      Object.hasOwn(copySteps, step) && Object.hasOwn(childSteps, step)
+        ? differingPlaces(copySteps[step], childSteps[step]).map((place) => `${step} ${place}`)
+        : [`${step} `],
+    );
+    assert.deepEqual(
+      found.sort(),
+      record.embeddedDifferences.map((entry) => `${entry.step} ${entry.path}`).sort(),
+      group.copyId,
+    );
+  }
 });

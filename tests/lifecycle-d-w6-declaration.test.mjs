@@ -20,7 +20,7 @@
 // promise the run never keeps.
 //
 // The typed produces entry: the embedded drafting copy files each drafted body
-// mid-run (its artifact_materialize step, drafts-file_drafts), and the
+// mid-run (its artifact_materialize step, email-drafting-agent__file_drafts), and the
 // application authorizes that write against the RUN package's
 // cinatra.produces, the outreach's own. So the manifest declares the email body
 // it files, the one entry its filing step names; the flow carries no binding
@@ -84,7 +84,7 @@ test("6a — the manifest produces exactly the email body the embedded filing st
     Object.values(node).forEach(walk);
   };
   walk(oas);
-  assert.deepEqual(filing.map((n) => n.id), ["drafts-file_drafts"]);
+  assert.deepEqual(filing.map((n) => n.id), ["email-drafting-agent__file_drafts"]);
   for (const node of filing) {
     assert.deepEqual(
       { extension: node.data.input.extension, objectTypeId: node.data.input.objectTypeId },

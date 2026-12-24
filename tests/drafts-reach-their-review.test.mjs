@@ -34,16 +34,16 @@ const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
 
 const FLOW = oas.$referenced_components["email-drafting-subflow"];
 const refs = FLOW.$referenced_components;
-const START = "drafts-start";
-const DRAFT = "drafts-draft";
-const READ = "drafts-read_drafts";
+const START = "email-drafting-agent__start";
+const DRAFT = "email-drafting-agent__draft";
+const READ = "email-drafting-agent__read_drafts";
 // The drafts read is a stretch of generic steps (cinatra-ai/cinatra#5107): its first step, the binding's branch, and
 // the closing messages behind its three run_refuse steps.
-const READ_FIRST = "drafts-read_drafts_refs_wrap";
-const READ_BRANCH = "drafts-read_drafts_branch";
-const REFUSED = ["drafts-read_drafts_refs_refused", "drafts-check_bundle_refused", "drafts-read_drafts_refused"];
-const FILE = "drafts-file_drafts";
-const END = "drafts-end";
+const READ_FIRST = "email-drafting-agent__read_drafts_refs_wrap";
+const READ_BRANCH = "email-drafting-agent__read_drafts_branch";
+const REFUSED = ["email-drafting-agent__read_drafts_refs_refused", "email-drafting-agent__check_bundle_refused", "email-drafting-agent__read_drafts_refused"];
+const FILE = "email-drafting-agent__file_drafts";
+const END = "email-drafting-agent__end";
 const COPY = "drafts_flow";
 const BRANCH = "drafts_outcome_branch";
 const GATE = "drafts_review_gate";
@@ -94,8 +94,8 @@ test("no path from the start reaches the review without passing the read step an
   // Inside the copy, "present" is the one verdict that leads to the draft step
   // (the skip branch), and every path from the draft step to the copy's end
   // passes the read step and the filing step.
-  assert.equal(refs["drafts-check_inputs"].mapping.present, "skip");
-  const skip = FLOW.control_flow_connections.find((e) => refOf(e.from_node) === "drafts-check_inputs" && e.from_branch === "skip");
+  assert.equal(refs["email-drafting-agent__check_inputs"].mapping.present, "skip");
+  const skip = FLOW.control_flow_connections.find((e) => refOf(e.from_node) === "email-drafting-agent__check_inputs" && e.from_branch === "skip");
   assert.equal(refOf(skip.to_node), DRAFT);
   // A refused read fails the run in its run_refuse step; the closing message behind it is not a drafted path.
   const fromDraft = (blocked) => {
@@ -114,23 +114,23 @@ test("no path from the start reaches the review without passing the read step an
   assert.ok(!fromDraft(FILE).has(END), "a drafted path reaches the copy's end without the filing step");
   // The copy's end is otherwise reached only by its two plain stops, whose verdicts end the run.
   const intoEnd = controlEdges().filter(([, t]) => t === END).map(([f]) => f).sort();
-  assert.deepEqual(intoEnd, [FILE, "drafts-campaign_missing", "drafts-inputs_missing", ...REFUSED].sort());
+  assert.deepEqual(intoEnd, [FILE, "email-drafting-agent__campaign_missing", "email-drafting-agent__inputs_missing", ...REFUSED].sort());
   assert.ok(!reach(READ).has(FILE), "the filing step runs without the read step");
 });
 
 test("the read step reads the saved bundle by its reference, against the approved recipient list", () => {
   // Generic steps, no declared tool: both objects are read through the host's objects_read, the bundle by the reference
   // the draft step answered, the list by the run's approved list reference, and the binding is a jq extract step.
-  for (const id of ["drafts-read_bundle", "drafts-read_list"]) {
+  for (const id of ["email-drafting-agent__read_bundle", "email-drafting-agent__read_list"]) {
     assert.equal(refs[id].url, "{{CINATRA_BASE_URL}}/api/agents/passthrough");
     assert.equal(refs[id].data.tool, "objects_read");
   }
-  assert.deepEqual(into("drafts-read_drafts_refs_wrap"), [`${DRAFT}.draftBundleRef -> draftBundleRef`]);
-  assert.deepEqual(into("drafts-read_bundle"), [`${START}.agent_run_id -> agent_run_id`, "drafts-read_drafts_refs.bundleRef -> bundleRef"].sort());
-  assert.ok(into("drafts-check_bundle_wrap").includes(`${START}.confirmedRecipientsRef -> confirmedRecipientsRef`));
-  assert.deepEqual(into("drafts-read_list"), [`${START}.agent_run_id -> agent_run_id`, "drafts-check_bundle.listRef -> listRef"].sort());
+  assert.deepEqual(into("email-drafting-agent__read_drafts_refs_wrap"), [`${DRAFT}.draftBundleRef -> draftBundleRef`]);
+  assert.deepEqual(into("email-drafting-agent__read_bundle"), [`${START}.agent_run_id -> agent_run_id`, "email-drafting-agent__read_drafts_refs.bundleRef -> bundleRef"].sort());
+  assert.ok(into("email-drafting-agent__check_bundle_wrap").includes(`${START}.confirmedRecipientsRef -> confirmedRecipientsRef`));
+  assert.deepEqual(into("email-drafting-agent__read_list"), [`${START}.agent_run_id -> agent_run_id`, "email-drafting-agent__check_bundle.listRef -> listRef"].sort());
   assert.equal(refs[READ].component_type, "PluginExtractNode");
-  assert.deepEqual(into(READ), ["drafts-read_drafts_wrap.output -> text"]);
+  assert.deepEqual(into(READ), ["email-drafting-agent__read_drafts_wrap.output -> text"]);
   assert.ok(!JSON.stringify(FLOW).includes("extension_tool"), "the drafting copy calls a declared tool");
   assert.equal(refs[READ].metadata.cinatra.requiresApproval, false);
   assert.equal(refs[READ].metadata.cinatra.riskClass, "read_only");

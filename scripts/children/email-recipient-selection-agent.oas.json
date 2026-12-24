@@ -1217,7 +1217,14 @@
           "riskClass": "read_only",
           "requiresApproval": true,
           "renderer": "@cinatra-ai/email-recipient-selection-agent:output",
-          "a2uiSurfaceId": "email-recipient-selection:step-1:output"
+          "a2uiSurfaceId": "email-recipient-selection:step-1:output",
+          "tools": [
+            "crm_list_get",
+            "crm_list_members_get",
+            "crm_contact_get",
+            "crm_account_get",
+            "objects_save"
+          ]
         }
       }
     },
@@ -1912,7 +1919,6 @@
         "cinatra": {
           "riskClass": "write",
           "requiresApproval": false,
-          "publishes": false,
           "description": "Writes the reviewed recipients onto the SAME recipient list object that generate saved, through the host's objects_update: the patch replaces the list's confirmedRecipients and recipientCount (a shallow merge at the top level, every other field kept), so the reference generate handed on names the reviewed list for every later reader. When no recipient was ticked the patch is empty and nothing is written. The patch travels as JSON text and the host's objects_update seam parses it. The list is kept inside Cinatra, so this step makes no external write."
         }
       }

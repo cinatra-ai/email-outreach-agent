@@ -18,7 +18,7 @@
 //     wayflowcore's `_resolve_inputs_and_outputs` (flow.py), which walks the
 //     control-flow graph and raises the error above for the first input it
 //     cannot source. The drafting subflow broke it when the "no recipients"
-//     branch started reaching `drafts-end` without passing `drafts-draft`,
+//     branch started reaching `email-drafting-agent__end` without passing `email-drafting-agent__draft`,
 //     which is what produces `draftBundleRef`.
 //
 // (B) Every input an OutputMessageNode declares must be referenced by the
@@ -133,7 +133,7 @@ test("every required step input has a source on every path that reaches it", () 
 
 test("the drafting subflow carries draftBundleRef past the branch that never drafts", () => {
   const drafts = oas.$referenced_components["email-drafting-subflow"];
-  const start = drafts.$referenced_components["drafts-start"];
+  const start = drafts.$referenced_components["email-drafting-agent__start"];
 
   const declared = start.inputs.find((i) => i.title === "draftBundleRef");
   assert.ok(declared, "the drafting StartStep does not declare draftBundleRef");

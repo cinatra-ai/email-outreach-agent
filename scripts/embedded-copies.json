@@ -1,12 +1,145 @@
 [
   {
     "copyId": "email-recipient-selection-subflow",
-    "prefix": "recipients-",
+    "prefix": "email-recipient-selection-agent__",
     "package": "@cinatra-ai/email-recipient-selection-agent",
+    "version": "0.1.9",
     "repository": "cinatra-ai/email-recipient-selection-agent",
-    "commit": "5d8ce5c24f673a8a8b98480855a6a05c24c1c5a2",
+    "commit": "239063c20d99400b231b2ef291eb12550e09f642",
     "snapshot": "scripts/children/email-recipient-selection-agent.oas.json",
-    "blob": "5d456fd9e8502ded44b876200f993b1a99a7e840",
+    "blob": "7fc87edb760e6bc8b05a1d1025c78f6670215bbb",
+    "differences": [
+      {
+        "step": "apply",
+        "path": "",
+        "reason": "The host's object update that writes the kept recipients onto the list generate saved; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted review, so drafting and delivery read the kept list."
+      },
+      {
+        "step": "apply_branch",
+        "path": "",
+        "reason": "It writes only a checked answer that leaves someone out; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted review."
+      },
+      {
+        "step": "apply_pick",
+        "path": "",
+        "reason": "It keeps the recipients the review did not tick; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted review."
+      },
+      {
+        "step": "apply_refuse",
+        "path": "",
+        "reason": "It ends the run with its sentence when the review's answer cannot be applied; the group's hoist carries it unchanged to the outreach flow's top level."
+      },
+      {
+        "step": "apply_refused",
+        "path": "",
+        "reason": "The plain ending of an answer that cannot be applied; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted refusal."
+      },
+      {
+        "step": "apply_wrap",
+        "path": "",
+        "reason": "It hands the list and the review's answer to the step that keeps the rows not ticked; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted review."
+      },
+      {
+        "step": "approval_gate",
+        "path": "",
+        "reason": "The recipients review declares a choice, and the application draws a choice only on a gate of the root flow, so the review is not nested in the copy; the group's hoist carries it to the outreach flow's top level, after the copy."
+      },
+      {
+        "step": "end",
+        "path": "/outputs",
+        "reason": "The outreach hands its drafting and delivery the recipients object by its reference, which the hoisted update writes in place; nothing in the outreach reads the list itself. The review's answer is the hoisted review's, not the copy's; the copy ends before the review."
+      },
+      {
+        "step": "fetch_lists",
+        "path": "",
+        "reason": "The list read feeds the list step its rows, and a data edge reaches a gate only inside its own flow; the group's hoist carries it unchanged to the outreach flow's top level, in front of the hoisted list step."
+      },
+      {
+        "step": "generate",
+        "path": "/data/agent_id",
+        "reason": "The step names the agent whose step it is by the bare package slug, so that a skill a person assigned to that agent reaches the step wherever the agent runs. The pinned commit of the child still sends an older short name."
+      },
+      {
+        "step": "generate",
+        "path": "/data/cinatra_llm",
+        "reason": "The outreach's steps keep the model preference they have today."
+      },
+      {
+        "step": "generate",
+        "path": "/data/system",
+        "reason": "The child's own limit of 200 recipients, which its model reads from a manifest key the outreach does not declare. The outreach bounds the confirmed recipients itself, at what one send takes (50), in its recipient_limit_check after the review, so a bound of 200 here would only let through runs that the send cannot deliver. Names the recipient limit that the entry above leaves out; the sentence keeps the Step 1 error as its only exception. Names the recipient limit that the entries above leave out; Step 5 keeps the Step 1 error as its only exception before objects_save."
+      },
+      {
+        "step": "lists_refuse",
+        "path": "",
+        "reason": "It ends the run with its sentence when the lists could not be read; the group's hoist carries it unchanged to the outreach flow's top level, on the failed branch of the hoisted read check."
+      },
+      {
+        "step": "lists_refused",
+        "path": "",
+        "reason": "The plain ending of a failed list read; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted refusal."
+      },
+      {
+        "step": "read_branch",
+        "path": "",
+        "reason": "It sends a failed list read to the refusal and an ok read to the list step; the group's hoist carries it unchanged to the outreach flow's top level, between the hoisted read and the hoisted list step."
+      },
+      {
+        "step": "read_recipients",
+        "path": "",
+        "reason": "The read of the saved list that feeds the review its rows; the group's hoist carries it unchanged to the outreach flow's top level, in front of the hoisted review."
+      },
+      {
+        "step": "review_ref",
+        "path": "",
+        "reason": "It checks that generate saved a list; the group's hoist carries it unchanged to the outreach flow's top level, with the review it feeds."
+      },
+      {
+        "step": "review_ref_branch",
+        "path": "",
+        "reason": "It reads the list only when generate saved one; the group's hoist carries it unchanged to the outreach flow's top level, with the review it leads to."
+      },
+      {
+        "step": "review_ref_wrap",
+        "path": "",
+        "reason": "The first step of the recipients review, which reads the list reference generate saved; the application draws a choice only on a gate of the root flow, and a data edge reaches a gate only inside its own flow, so the group's hoist carries the review and every step that feeds it or follows it unchanged to the outreach flow's top level, after the copy."
+      },
+      {
+        "step": "review_refuse",
+        "path": "",
+        "reason": "It ends the run with its sentence when the list cannot be read; the group's hoist carries it unchanged to the outreach flow's top level, on the refused branch of the hoisted rows check."
+      },
+      {
+        "step": "review_refused",
+        "path": "",
+        "reason": "The plain ending of a list that cannot be read; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted refusal."
+      },
+      {
+        "step": "review_rows",
+        "path": "",
+        "reason": "It builds the rows the review offers; the group's hoist carries it unchanged to the outreach flow's top level, where its data edge reaches the hoisted review."
+      },
+      {
+        "step": "review_rows_branch",
+        "path": "",
+        "reason": "It shows the review for a checked list, goes on without it for an empty list or one over the review's bound, and refuses a list that cannot be read; the group's hoist carries it unchanged to the outreach flow's top level."
+      },
+      {
+        "step": "review_rows_wrap",
+        "path": "",
+        "reason": "It hands the read list to the step that builds the rows; the group's hoist carries it unchanged to the outreach flow's top level, in front of the hoisted review."
+      },
+      {
+        "step": "scope_gate",
+        "path": "",
+        "reason": "The application draws a choice only on a gate of the root flow, so the list step is not nested in the copy; the group's hoist carries it to the outreach flow's top level, in front of the copy."
+      },
+      {
+        "step": "selection_summary",
+        "path": "",
+        "reason": "The child's sentence on what the review kept, which says when a list over the review's bound went on without it; the group's hoist carries it to the outreach flow's top level, after the hoisted review."
+      }
+    ],
     "declared": [
       {
         "child": "cinatra-ai/email-recipient-selection-agent",
@@ -372,7 +505,7 @@
         "step": "apply",
         "as": "apply",
         "declared": [],
-        "blob": "609f80b4c986a00a98b3a29c228c105e029f13cc"
+        "blob": "64f5e49585a05ab2e7ddbbb7638937597f80a5f8"
       },
       {
         "step": "selection_summary",
@@ -393,12 +526,60 @@
   },
   {
     "copyId": "email-drafting-subflow",
-    "prefix": "drafts-",
+    "prefix": "email-drafting-agent__",
     "package": "@cinatra-ai/email-drafting-agent",
+    "version": "0.1.9",
     "repository": "cinatra-ai/email-drafting-agent",
     "commit": "29e4210c75342dad039370e732df34777c5b09e9",
     "snapshot": "scripts/children/email-drafting-agent.oas.json",
     "blob": "14372a0061f03b8248998cf64122ba3a1640ae06",
+    "differences": [
+      {
+        "step": "approval_gate",
+        "path": "",
+        "reason": "The application opens a review with its artifacts only at a review step of the root flow, core's check that a review step with artifacts is a node of the top-level flow, so the review is not nested in the copy; the group hoist carries it unchanged to the outreach flow top level, right after the copy."
+      },
+      {
+        "step": "draft",
+        "path": "/data/agent_id",
+        "reason": "The step names the agent whose step it is by the bare package slug, so that a skill a person assigned to that agent reaches the step wherever the agent runs. The pinned commit of the child still sends an older short name."
+      },
+      {
+        "step": "draft",
+        "path": "/data/cinatra_llm",
+        "reason": "The outreach's steps keep the model preference they have today."
+      },
+      {
+        "step": "draft",
+        "path": "/data/system",
+        "reason": "Nothing in the outreach reads a bundle title: its delivery and its send take the saved bundle by its reference, so the drafting step neither writes a title nor hands one on."
+      },
+      {
+        "step": "draft",
+        "path": "/data/user",
+        "reason": "The drafting step does not use the campaign: its instructions name none, and the copy files each body with the campaign the start hands its filing step."
+      },
+      {
+        "step": "draft",
+        "path": "/inputs",
+        "reason": "The drafting step does not use the campaign: its instructions name none, and the copy files each body with the campaign the start hands its filing step."
+      },
+      {
+        "step": "draft",
+        "path": "/outputs",
+        "reason": "Nothing in the outreach reads a bundle title: its delivery and its send take the saved bundle by its reference, so the drafting step neither writes a title nor hands one on."
+      },
+      {
+        "step": "drafting_summary",
+        "path": "",
+        "reason": "The child's closing sentence; the outreach ends once, in its campaign summary."
+      },
+      {
+        "step": "end",
+        "path": "/outputs",
+        "reason": "The outreach hands its delivery the drafts by the saved bundle's reference and the reviewed bodies by their revisions; nothing in the outreach reads the bundle itself. The review note is the hoisted review step answer, not the copy answer; nothing in the outreach reads it from the copy. The copy hands on the filed bodies as the review targets, which the hoisted review takes as its input; the output declaration is the filing step's own. The copy hands on its input check's verdict (present, missing or no_campaign), so that the outreach opens the hoisted review only when the copy drafted, and ends the run after the copy's own plain ending when it had no recipient list or no campaign; the output declaration is the check step's own. Nothing in the outreach reads a bundle title: its delivery and its send take the saved bundle by its reference, so the drafting step neither writes a title nor hands one on."
+      }
+    ],
     "declared": [
       {
         "child": "cinatra-ai/email-drafting-agent",
@@ -552,12 +733,110 @@
   },
   {
     "copyId": "email-delivery-subflow",
-    "prefix": "sender-",
+    "prefix": "email-delivery-agent__",
     "package": "@cinatra-ai/email-delivery-agent",
+    "version": "0.1.9",
     "repository": "cinatra-ai/email-delivery-agent",
-    "commit": "103bc7b13afee3ef9ee172e0ca855495e9792cd0",
+    "commit": "3759766124465c980afe284cbe7c103c56a40a78",
     "snapshot": "scripts/children/email-delivery-agent.oas.json",
-    "blob": "cd6a7765949fc1e79dfb3670cb73f6e1e2e1d325",
+    "blob": "5b141820f03270fc1584b8da3c0be7edf382b7ae",
+    "differences": [
+      {
+        "step": "delivery_summary",
+        "path": "",
+        "reason": "The child's closing sentence; the outreach ends once, in its campaign summary."
+      },
+      {
+        "step": "end",
+        "path": "/outputs",
+        "reason": "The send's record is the hoisted read step's answer, not the copy's; the copy ends once the send is prepared, and the outreach reads the record from the hoisted read step. The copy hands on what the read step resolved, which the hoisted send takes as its inputs and its publish card shows; the output declaration is the read step's own."
+      },
+      {
+        "step": "read_items_used",
+        "path": "",
+        "reason": "The read step asks the host which emails of the send step's released decision were used; it follows the send, so the group's hoist carries it unchanged to the outreach flow's top level after the hoisted send."
+      },
+      {
+        "step": "send",
+        "path": "",
+        "reason": "The send is the child's one publishing step, and the application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the send is not nested in the copy; the group's hoist carries it unchanged to the outreach flow's top level."
+      },
+      {
+        "step": "sender_branch",
+        "path": "",
+        "reason": "It goes on only with a sender. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "step": "sender_gate",
+        "path": "",
+        "reason": "It is the pause at which the person picks the sending address. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "step": "sender_given",
+        "path": "",
+        "reason": "It checks whether the run was started with a sender. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "step": "sender_given_branch",
+        "path": "",
+        "reason": "It asks for the sender only when the run was started without one. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "step": "sender_given_wrap",
+        "path": "",
+        "reason": "It checks whether the run was started with a sender. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "step": "sender_list",
+        "path": "",
+        "reason": "It reads the addresses the person may send from. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "step": "sender_refuse",
+        "path": "",
+        "reason": "It fails the run when no sender is settled. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "step": "sender_refused",
+        "path": "",
+        "reason": "It is the plain ending of a run without a sender. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "step": "sender_rows",
+        "path": "",
+        "reason": "It checks the addresses and builds the rows of the choice. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "step": "sender_rows_branch",
+        "path": "",
+        "reason": "It offers the choice only when there are rows. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "step": "sender_rows_wrap",
+        "path": "",
+        "reason": "It hands those addresses to their check. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "step": "sender_value",
+        "path": "",
+        "reason": "It settles the one sender of the send. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "step": "sender_wrap",
+        "path": "",
+        "reason": "It hands every answer for the sender to its check. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "step": "start",
+        "path": "/inputs",
+        "reason": "Only the send takes the sender, and the outreach has the person pick it in its own declared choice of the sending addresses and hands it to the hoisted send; the copy prepares the recipients and the emails and needs none."
+      },
+      {
+        "step": "start",
+        "path": "/metadata/cinatra/hidden",
+        "reason": "Only the send takes the sender, and the outreach has the person pick it in its own declared choice of the sending addresses and hands it to the hoisted send; the copy prepares the recipients and the emails and needs none."
+      }
+    ],
     "declared": [
       {
         "child": "cinatra-ai/email-delivery-agent",
@@ -660,6 +939,91 @@
         "output": "callToAction",
         "input": "callToAction",
         "reason": "Feeds the copy's end output from the read step."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "sender_given_wrap",
+        "reason": "It checks whether the run was started with a sender. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "sender_given",
+        "reason": "It checks whether the run was started with a sender. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "sender_given_branch",
+        "reason": "It asks for the sender only when the run was started without one. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "sender_list",
+        "reason": "It reads the addresses the person may send from. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "sender_rows_wrap",
+        "reason": "It hands those addresses to their check. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "sender_rows",
+        "reason": "It checks the addresses and builds the rows of the choice. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "sender_rows_branch",
+        "reason": "It offers the choice only when there are rows. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "sender_gate",
+        "reason": "It is the pause at which the person picks the sending address. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "sender_wrap",
+        "reason": "It hands every answer for the sender to its check. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "sender_value",
+        "reason": "It settles the one sender of the send. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "sender_branch",
+        "reason": "It goes on only with a sender. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "sender_refuse",
+        "reason": "It fails the run when no sender is settled. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "sender_refused",
+        "reason": "It is the plain ending of a run without a sender. The outreach has the person pick the sending address in its own declared choice and check it at its top level (from_list to from_picked), in front of the send it runs there, so the copy settles no sender."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "control-edge",
+        "from": "start",
+        "to": "file_ref_wrap",
+        "reason": "Joins the start to the filing of the recipients: the child's steps that settle the sender stand between them, and the outreach settles the sender at its top level."
       },
       {
         "child": "cinatra-ai/email-delivery-agent",

@@ -226,7 +226,7 @@ test("the declared list does not take the surfacing flag off the recipients revi
 // ---------------------------------------------------------------------------
 
 test("the send confirmation is no gate of the outreach: the publish card stands in front of the send", () => {
-  assert.equal(pauses.get("sender-approval_gate"), undefined, "a confirmation gate is still a pause of the outreach");
+  assert.equal(pauses.get("email-delivery-agent__approval_gate"), undefined, "a confirmation gate is still a pause of the outreach");
   assert.equal(oas.$referenced_components.send.metadata.cinatra.publishes, true);
 });
 

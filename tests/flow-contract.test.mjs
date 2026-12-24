@@ -133,11 +133,11 @@ test("every human hold the flow used to park at is still present", () => {
   // The moments a run stops and waits for the operator. The recipients review
   // and the drafts review are the two the reviewer agent used to RENDER; they
   // are this flow's own nodes and must outlive the dependency. The drafts review
-  // was `drafts-approval_gate` inside the drafting copy; it is now the top-level
+  // was `email-drafting-agent__approval_gate` inside the drafting copy; it is now the top-level
   // `drafts_review_gate`, hoisted from the drafting pack's own step. The list
-  // step was `recipients-scope_gate` inside the recipients copy; it is now the
+  // step was `email-recipient-selection-agent__scope_gate` inside the recipients copy; it is now the
   // top-level `scope_gate`, hoisted from the recipient selection pack's own step.
-  // The recipients review was `recipients-review_gate` inside the recipients
+  // The recipients review was `email-recipient-selection-agent__review_gate` inside the recipients
   // copy; it is now the top-level `review_gate`, hoisted the same way.
   //
   // The setup hold is no longer one of them: W8 (cinatra#3096 item 1) folded it
@@ -155,9 +155,9 @@ test("every human hold the flow used to park at is still present", () => {
   ]) {
     assert.ok(inputMessageNodes.get(id), `the "${id}" hold is gone`);
   }
-  assert.equal(inputMessageNodes.get("recipients-review_gate"), undefined, "the recipients review is held twice");
-  assert.equal(inputMessageNodes.get("drafts-approval_gate"), undefined, "the drafts review is held twice");
-  assert.equal(inputMessageNodes.get("sender-approval_gate"), undefined, "a second confirmation stands beside the publish card");
+  assert.equal(inputMessageNodes.get("email-recipient-selection-agent__review_gate"), undefined, "the recipients review is held twice");
+  assert.equal(inputMessageNodes.get("email-drafting-agent__approval_gate"), undefined, "the drafts review is held twice");
+  assert.equal(inputMessageNodes.get("email-delivery-agent__approval_gate"), undefined, "a second confirmation stands beside the publish card");
   assert.equal(refs.send.metadata.cinatra.publishes, true, "the publish stop in front of the send is gone");
   assert.ok(oas.nodes.some((n) => n.$component_ref === "send"), "the send is not a top-level step");
 });
@@ -315,7 +315,7 @@ test("no recipients review screen is advertised, and no screen the flow no longe
 
 const scopeGate = refs.scope_gate;
 const recipientsCopy = refs["email-recipient-selection-subflow"];
-const recipientsGenerate = recipientsCopy.$referenced_components["recipients-generate"];
+const recipientsGenerate = recipientsCopy.$referenced_components["email-recipient-selection-agent__generate"];
 const generatePrompt = recipientsGenerate.data.system;
 const controlOf = (flow) => flow.control_flow_connections.map((e) => [e.from_node.$component_ref, e.to_node.$component_ref, e.from_branch]);
 const dataOf = (flow) =>
@@ -334,7 +334,7 @@ test("the account scope step declares no road out to a list-building run", () =>
 test("the list step is a gate of the root flow that declares a choice of several lists, at least one", () => {
   assert.equal(scopeGate?.component_type, "InputMessageNode");
   assert.ok(oas.nodes.some((n) => n.$component_ref === "scope_gate"), "the list step is not a top-level step");
-  assert.equal(inputMessageNodes.get("recipients-scope_gate"), undefined, "the list step is also nested in the copy");
+  assert.equal(inputMessageNodes.get("email-recipient-selection-agent__scope_gate"), undefined, "the list step is also nested in the copy");
   const cinatra = scopeGate.metadata.cinatra;
   assert.equal(cinatra.surfaceGateInputs, true);
   assert.equal(cinatra.choice.rowsFrom, "lists");
@@ -380,10 +380,10 @@ test("the person's answer reaches the recipient fetch inside the copy, which sta
   assert.deepEqual(controlOf(oas).filter(([, t]) => t === "recipients_flow").map(([f]) => f), ["scope_gate"]);
   assert.ok(dataOf(oas).includes("scope_gate.accountScope -> recipients_flow.accountScope"));
   assert.deepEqual(
-    controlOf(recipientsCopy).filter(([f]) => f === "recipients-start").map(([, t]) => t),
-    ["recipients-generate"],
+    controlOf(recipientsCopy).filter(([f]) => f === "email-recipient-selection-agent__start").map(([, t]) => t),
+    ["email-recipient-selection-agent__generate"],
   );
-  assert.ok(dataOf(recipientsCopy).includes("recipients-start.accountScope -> recipients-generate.accountScope"));
+  assert.ok(dataOf(recipientsCopy).includes("email-recipient-selection-agent__start.accountScope -> email-recipient-selection-agent__generate.accountScope"));
   const outputs = scopeGate.outputs;
   assert.equal(outputs.length, 1, "the list step no longer takes exactly one answer");
   assert.equal(outputs[0].title, "accountScope");
@@ -436,7 +436,7 @@ const recipientsGroup = readJson("scripts/embedded-copies.json").find((g) => g.c
 
 test("the recipients review is a gate of the root flow that declares a choice of several recipients, none required", () => {
   const review = refs.review_gate;
-  assert.equal(inputMessageNodes.get("recipients-review_gate"), undefined, "the recipients review is also nested in the copy");
+  assert.equal(inputMessageNodes.get("email-recipient-selection-agent__review_gate"), undefined, "the recipients review is also nested in the copy");
   const cinatra = review.metadata.cinatra;
   assert.equal(cinatra.surfaceGateInputs, true);
   assert.equal(cinatra.requiresApproval, true);
@@ -494,7 +494,7 @@ test("the review's steps are the pack's own, joined by the pack's own edges, and
   for (const refused of ["lists_refused", "review_refused", "apply_refused"]) {
     assert.deepEqual(control.filter(([f]) => f === refused).map(([, t]) => t), ["end"], `${refused} does not end the run`);
   }
-  assert.deepEqual(controlOf(recipientsCopy).filter(([f]) => f === "recipients-generate").map(([, t]) => t), ["recipients-end"]);
+  assert.deepEqual(controlOf(recipientsCopy).filter(([f]) => f === "email-recipient-selection-agent__generate").map(([, t]) => t), ["email-recipient-selection-agent__end"]);
 });
 
 // ---------------------------------------------------------------------------
@@ -570,7 +570,7 @@ test("the limit of the recipient check is the delivery copy's own bound, and the
   assert.ok(Number.isInteger(LIMIT) && LIMIT > 0, "the recipient check names no limit");
   assert.deepEqual([...listBounds(deliveryCopy)], [LIMIT], "the delivery copy's list bounds are not the recipient check's limit");
   assert.deepEqual([...listBounds(deliverySnapshot)], [LIMIT], "the delivery snapshot's list bounds are not the recipient check's limit");
-  const read = deliveryCopy.$referenced_components["sender-resolve_send"];
+  const read = deliveryCopy.$referenced_components["email-delivery-agent__resolve_send"];
   assert.equal(deliveryCopy.inputs.find((i) => i.title === "emailBodies").json_schema.maxItems, LIMIT);
   assert.equal(read.outputs.find((o) => o.title === "recipients").json_schema.maxItems, LIMIT);
   // Its read step refuses more recipients than that by name, before anything is read.
@@ -628,9 +628,9 @@ test("no road leads from the recipients step to the drafting without the check, 
   assert.ok(!data.some((d) => d.startsWith("recipients_flow.recipientCount -> ") && !d.endsWith("-> selection_summary.proposedCount")));
   const copy = refs["email-recipient-selection-subflow"];
   const feeds = copy.data_flow_connections.filter(
-    (e) => e.destination_node.$component_ref === "recipients-end" && e.destination_input === "recipientCount",
+    (e) => e.destination_node.$component_ref === "email-recipient-selection-agent__end" && e.destination_input === "recipientCount",
   );
-  assert.deepEqual(feeds.map((e) => `${e.source_node.$component_ref}.${e.source_output}`), ["recipients-generate.recipientCount"]);
+  assert.deepEqual(feeds.map((e) => `${e.source_node.$component_ref}.${e.source_output}`), ["email-recipient-selection-agent__generate.recipientCount"]);
   assert.equal(limitBranch.branches.join(), "default,too_many");
   assert.deepEqual(limitBranch.mapping, { too_many: "too_many" });
 });
