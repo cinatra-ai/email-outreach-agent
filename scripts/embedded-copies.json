@@ -228,14 +228,31 @@
         "output": "recipientCount",
         "input": "recipientCount",
         "reason": "The copy hands on the number of recipients generate found, which the hoisted sentence after the review names when the review left everyone out; the number the review kept comes from the hoisted step that keeps them."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "copy-value",
+        "step": "generate",
+        "path": "data.agent_id",
+        "value": "email-recipient-selection-agent",
+        "reason": "The step names the agent whose step it is by the bare package slug, so that a skill a person assigned to that agent reaches the step wherever the agent runs. The pinned commit of the child still sends an older short name."
       }
     ],
     "hoist": [
       {
         "step": "fetch_lists",
         "as": "fetch_lists",
-        "declared": [],
-        "blob": "c6d57b613c029e36cb09fea213a0484bfca71a82"
+        "declared": [
+          {
+            "child": "cinatra-ai/email-recipient-selection-agent",
+            "kind": "copy-value",
+            "step": "fetch_lists",
+            "path": "data.agent_id",
+            "value": "email-recipient-selection-agent",
+            "reason": "The step names the agent whose step it is by the bare package slug, so that a skill a person assigned to that agent reaches the step wherever the agent runs. The pinned commit of the child still sends an older short name."
+          }
+        ],
+        "blob": "10684219aa94550ac2ec8a79ca345d9952920f9b"
       },
       {
         "step": "read_branch",
@@ -505,6 +522,14 @@
         "step": "end",
         "output": "draftBundleTitle",
         "reason": "Nothing in the outreach reads a bundle title: its delivery and its send take the saved bundle by its reference, so the drafting step neither writes a title nor hands one on."
+      },
+      {
+        "child": "cinatra-ai/email-drafting-agent",
+        "kind": "copy-value",
+        "step": "draft",
+        "path": "data.agent_id",
+        "value": "email-drafting-agent",
+        "reason": "The step names the agent whose step it is by the bare package slug, so that a skill a person assigned to that agent reaches the step wherever the agent runs. The pinned commit of the child still sends an older short name."
       }
     ],
     "hoist": [

@@ -468,7 +468,10 @@ test("(7) the drafting copy is exactly the copy the drafting pack expects at the
   assert.deepEqual(Object.keys(committed.$referenced_components), Object.keys(expected.$referenced_components).filter(keep));
   for (const id of Object.keys(committed.$referenced_components)) {
     if (id === "drafts-end") continue;
-    assert.equal(serialize(committed.$referenced_components[id]), serialize(expected.$referenced_components[id]), id);
+    // The draft step differs by its declared agent id alone: the pinned fixture still names the older short name.
+    const want = expected.$referenced_components[id];
+    const declared = id === "drafts-draft" ? { ...want, data: { ...want.data, agent_id: "email-drafting-agent" } } : want;
+    assert.equal(serialize(committed.$referenced_components[id]), serialize(declared), id);
   }
   const predicateOutput = expected.$referenced_components["drafts-check_inputs_predicate"].outputs.find((o) => o.title === "output");
   const filedTargets = expected.$referenced_components["drafts-file_drafts"].outputs.find((o) => o.title === "reviewTargets");
