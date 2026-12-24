@@ -52,15 +52,15 @@ const readers = (flow, step, output) =>
     .map((e) => `${refOf(e.destination_node)}.${e.destination_input}`);
 
 test("the drafting copy hands the review the revisions its filing step filed, and hands on the bodies of that same step", () => {
-  assert.deepEqual(sources(drafts, "drafts-end", "approvedBodyArtifacts"), ["drafts-file_drafts.artifacts"]);
+  assert.deepEqual(sources(drafts, "email-drafting-agent__end", "approvedBodyArtifacts"), ["email-drafting-agent__file_drafts.artifacts"]);
   // The review is the outreach's top-level drafts_review_gate: the copy hands it the filing step's targets.
-  assert.deepEqual(sources(drafts, "drafts-end", "reviewTargets"), ["drafts-file_drafts.reviewTargets"]);
+  assert.deepEqual(sources(drafts, "email-drafting-agent__end", "reviewTargets"), ["email-drafting-agent__file_drafts.reviewTargets"]);
   assert.deepEqual(sources(oas, "drafts_review_gate", "reviewTargets"), ["drafts_flow.reviewTargets"]);
   assert.ok(drafts.outputs.some((o) => o.title === "approvedBodyArtifacts"));
   assert.ok(drafts.outputs.some((o) => o.title === "reviewTargets"));
   // The copy ends after its filing step; the outreach reaches its delivery only past the review step.
   const control = drafts.control_flow_connections.map((e) => [refOf(e.from_node), refOf(e.to_node)]);
-  assert.deepEqual(control.filter(([from]) => from === "drafts-file_drafts").map(([, to]) => to), ["drafts-end"]);
+  assert.deepEqual(control.filter(([from]) => from === "email-drafting-agent__file_drafts").map(([, to]) => to), ["email-drafting-agent__end"]);
   const outer = oas.control_flow_connections.map((e) => [refOf(e.from_node), refOf(e.to_node)]);
   assert.deepEqual(outer.filter(([, to]) => to === "sender_flow").map(([from]) => from), ["drafts_review_gate"]);
   assert.deepEqual(outer.filter(([from]) => from === "drafts_review_gate").map(([, to]) => to), ["sender_flow"]);
@@ -77,17 +77,17 @@ test("the delivery copy's read step joins the handed-in bodies to the drafts and
   // The read is generic flow steps (cinatra-ai/cinatra#5107): its first step and its join take the handed-in bodies,
   // its last check (resolve_send) hands on what the send mails, read through the host's objects_read and batch
   // artifact_content_read, and every refusal ends the run through run_refuse.
-  assert.deepEqual(sources(delivery, "sender-send_inputs_wrap", "emailBodies"), ["sender-start.emailBodies"]);
-  assert.deepEqual(sources(delivery, "sender-send_join_wrap", "emailBodies"), ["sender-start.emailBodies"]);
+  assert.deepEqual(sources(delivery, "email-delivery-agent__send_inputs_wrap", "emailBodies"), ["email-delivery-agent__start.emailBodies"]);
+  assert.deepEqual(sources(delivery, "email-delivery-agent__send_join_wrap", "emailBodies"), ["email-delivery-agent__start.emailBodies"]);
   for (const output of ["recipients", "emailBodies", "callToAction"]) {
-    assert.deepEqual(sources(delivery, "sender-end", output), [`sender-resolve_send.${output}`]);
+    assert.deepEqual(sources(delivery, "email-delivery-agent__end", output), [`email-delivery-agent__resolve_send.${output}`]);
   }
   const steps = delivery.$referenced_components;
-  assert.equal(steps["sender-read_send_list"].data.tool, "objects_read");
-  assert.equal(steps["sender-read_send_bundle"].data.tool, "objects_read");
-  assert.equal(steps["sender-read_send_bodies"].data.tool, "artifact_content_read");
-  assert.equal(steps["sender-resolve_send_refuse"].data.tool, "run_refuse");
-  const read = steps["sender-resolve_send"];
+  assert.equal(steps["email-delivery-agent__read_send_list"].data.tool, "objects_read");
+  assert.equal(steps["email-delivery-agent__read_send_bundle"].data.tool, "objects_read");
+  assert.equal(steps["email-delivery-agent__read_send_bodies"].data.tool, "artifact_content_read");
+  assert.equal(steps["email-delivery-agent__resolve_send_refuse"].data.tool, "run_refuse");
+  const read = steps["email-delivery-agent__resolve_send"];
   assert.equal(read.component_type, "PluginExtractNode");
   assert.equal(read.metadata.cinatra.riskClass, "read_only");
   assert.equal(read.metadata.cinatra.publishes, false);
@@ -111,7 +111,7 @@ test("the send takes the bodies, the recipients and the call to action from the 
 
 test("no model step stands on the road from the filed bodies to the send, and the send's model sees only the ids", () => {
   const isModel = (node) => typeof node?.url === "string" && node.url.includes("/api/llm-bridge");
-  assert.ok(!isModel(drafts.$referenced_components["drafts-file_drafts"]), "drafts-file_drafts");
+  assert.ok(!isModel(drafts.$referenced_components["email-drafting-agent__file_drafts"]), "email-drafting-agent__file_drafts");
   assert.ok(refs.drafts_review_gate, "the drafts review is not a top-level step");
   assert.ok(!isModel(refs.drafts_review_gate), "drafts_review_gate");
   for (const [id, step] of Object.entries(delivery.$referenced_components)) assert.ok(!isModel(step), id);

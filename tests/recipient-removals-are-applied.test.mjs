@@ -185,7 +185,7 @@ function run(world, flow, fromId, values, stopAt) {
       const inner = run({ ...world, copyInputs: inputs }, subflow, start, new Map(), Object.keys(subflow.$referenced_components).filter((k) => subflow.$referenced_components[k].component_type === "EndNode"));
       outputs = inner.inputs;
       world.copyEnd = inner.inputs;
-    } else if (step.component_type === "ApiNode" && id === "recipients-generate") {
+    } else if (step.component_type === "ApiNode" && id === "email-recipient-selection-agent__generate") {
       if (world.saved !== false) {
         world.store.set(LIST_ID, { runId: RUN_ID, type: world.listType ?? RECIPIENTS_TYPE, data: world.listData ?? { confirmedRecipients: world.rows.map((r) => ({ ...r })) } });
       }
@@ -312,7 +312,7 @@ test("a recipient left out at the review does not reach drafting", () => {
   const { at, inputs, world } = runReview({ answer: ticked("c-2") });
   assert.equal(at, "recipient_limit_check");
   assert.deepEqual(world.writes, [LIST_ID], "the kept recipients are not written onto the saved list");
-  const ref = refReadBy("drafts_flow", "drafts-draft", "confirmedRecipientsRef", world.copyEnd);
+  const ref = refReadBy("drafts_flow", "email-drafting-agent__draft", "confirmedRecipientsRef", world.copyEnd);
   assert.deepEqual(readList(world.store, ref), ["c-1", "c-3"], "drafting reads a recipient the person left out");
   assert.equal(world.store.get(LIST_ID).data.recipientCount, 2);
   assert.equal(inputs.recipientCount, 2, "the check before drafting counts a recipient the person left out");
@@ -324,7 +324,7 @@ test("a recipient left out at the review is neither filed nor sent", () => {
   // is the outreach's top-level publishing step (cinatra#3089). Both take the list reference in their first
   // step (generic flow steps since cinatra-ai/cinatra#5107 and #5278): the filing reads the list from it, the
   // records it saves are built from that list.
-  for (const step of ["sender-file_ref_wrap", "sender-send_inputs_wrap"]) {
+  for (const step of ["email-delivery-agent__file_ref_wrap", "email-delivery-agent__send_inputs_wrap"]) {
     const ref = refReadBy("sender_flow", step, "confirmedRecipientsRef", world.copyEnd);
     assert.deepEqual(readList(world.store, ref), ["c-1", "c-3"], `${step} reads a recipient the person left out`);
   }
@@ -349,7 +349,7 @@ test("nothing ticked keeps every recipient and writes nothing", () => {
   assert.equal(at, "recipient_limit_check");
   assert.deepEqual(world.writes, [], "an answer that leaves nobody out writes the list");
   assert.ok(!world.visited.includes("apply"), "the write runs although nobody was left out");
-  assert.deepEqual(readList(world.store, refReadBy("drafts_flow", "drafts-draft", "confirmedRecipientsRef", world.copyEnd)), ["c-1", "c-2", "c-3"]);
+  assert.deepEqual(readList(world.store, refReadBy("drafts_flow", "email-drafting-agent__draft", "confirmedRecipientsRef", world.copyEnd)), ["c-1", "c-2", "c-3"]);
   assert.equal(inputs.recipientCount, 3);
 });
 

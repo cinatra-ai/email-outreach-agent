@@ -24,10 +24,8 @@
     {
       "title": "senderEmail",
       "type": "string",
-      "description": "Sender email address",
-      "json_schema": {
-        "format": "email"
-      }
+      "default": "",
+      "description": "The address the emails are sent from. The calling agent hands it in; when it is empty, the run reads the addresses the person may send from through the email connector and asks the person to pick one."
     },
     {
       "title": "approvedDraftBundleRef",
@@ -103,6 +101,45 @@
   "nodes": [
     {
       "$component_ref": "start"
+    },
+    {
+      "$component_ref": "sender_given_wrap"
+    },
+    {
+      "$component_ref": "sender_given"
+    },
+    {
+      "$component_ref": "sender_given_branch"
+    },
+    {
+      "$component_ref": "sender_list"
+    },
+    {
+      "$component_ref": "sender_rows_wrap"
+    },
+    {
+      "$component_ref": "sender_rows"
+    },
+    {
+      "$component_ref": "sender_rows_branch"
+    },
+    {
+      "$component_ref": "sender_gate"
+    },
+    {
+      "$component_ref": "sender_wrap"
+    },
+    {
+      "$component_ref": "sender_value"
+    },
+    {
+      "$component_ref": "sender_branch"
+    },
+    {
+      "$component_ref": "sender_refuse"
+    },
+    {
+      "$component_ref": "sender_refused"
     },
     {
       "$component_ref": "file_ref_wrap"
@@ -225,12 +262,12 @@
   "control_flow_connections": [
     {
       "component_type": "ControlFlowEdge",
-      "name": "start_to_file_ref_wrap",
+      "name": "start_to_sender_given_wrap",
       "from_node": {
         "$component_ref": "start"
       },
       "to_node": {
-        "$component_ref": "file_ref_wrap"
+        "$component_ref": "sender_given_wrap"
       }
     },
     {
@@ -695,14 +732,180 @@
       "to_node": {
         "$component_ref": "end"
       }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_given_wrap_to_sender_given",
+      "from_node": {
+        "$component_ref": "sender_given_wrap"
+      },
+      "to_node": {
+        "$component_ref": "sender_given"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_given_to_sender_given_branch",
+      "from_node": {
+        "$component_ref": "sender_given"
+      },
+      "to_node": {
+        "$component_ref": "sender_given_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_given_branch_given_to_sender_wrap",
+      "from_node": {
+        "$component_ref": "sender_given_branch"
+      },
+      "from_branch": "given",
+      "to_node": {
+        "$component_ref": "sender_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_given_branch_default_to_sender_list",
+      "from_node": {
+        "$component_ref": "sender_given_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "sender_list"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_list_to_sender_rows_wrap",
+      "from_node": {
+        "$component_ref": "sender_list"
+      },
+      "to_node": {
+        "$component_ref": "sender_rows_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_rows_wrap_to_sender_rows",
+      "from_node": {
+        "$component_ref": "sender_rows_wrap"
+      },
+      "to_node": {
+        "$component_ref": "sender_rows"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_rows_to_sender_rows_branch",
+      "from_node": {
+        "$component_ref": "sender_rows"
+      },
+      "to_node": {
+        "$component_ref": "sender_rows_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_rows_branch_pick_to_sender_gate",
+      "from_node": {
+        "$component_ref": "sender_rows_branch"
+      },
+      "from_branch": "pick",
+      "to_node": {
+        "$component_ref": "sender_gate"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_rows_branch_default_to_sender_wrap",
+      "from_node": {
+        "$component_ref": "sender_rows_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "sender_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_gate_to_sender_wrap",
+      "from_node": {
+        "$component_ref": "sender_gate"
+      },
+      "to_node": {
+        "$component_ref": "sender_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_wrap_to_sender_value",
+      "from_node": {
+        "$component_ref": "sender_wrap"
+      },
+      "to_node": {
+        "$component_ref": "sender_value"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_value_to_sender_branch",
+      "from_node": {
+        "$component_ref": "sender_value"
+      },
+      "to_node": {
+        "$component_ref": "sender_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_branch_ok_to_file_ref_wrap",
+      "from_node": {
+        "$component_ref": "sender_branch"
+      },
+      "from_branch": "ok",
+      "to_node": {
+        "$component_ref": "file_ref_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_branch_default_to_sender_refuse",
+      "from_node": {
+        "$component_ref": "sender_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "sender_refuse"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_refuse_to_sender_refused",
+      "from_node": {
+        "$component_ref": "sender_refuse"
+      },
+      "to_node": {
+        "$component_ref": "sender_refused"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "sender_refused_to_end",
+      "from_node": {
+        "$component_ref": "sender_refused"
+      },
+      "to_node": {
+        "$component_ref": "end"
+      }
     }
   ],
   "data_flow_connections": [
     {
       "component_type": "DataFlowEdge",
-      "name": "start_senderEmail_to_send",
+      "name": "sender_value_senderEmail_to_send",
       "source_node": {
-        "$component_ref": "start"
+        "$component_ref": "sender_value"
       },
       "source_output": "senderEmail",
       "destination_node": {
@@ -1489,6 +1692,210 @@
         "$component_ref": "end"
       },
       "destination_input": "decisionUsedWhole"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_senderEmail_to_sender_given_wrap",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "senderEmail",
+      "destination_node": {
+        "$component_ref": "sender_given_wrap"
+      },
+      "destination_input": "senderEmail"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "sender_given_wrap_output_to_sender_given_text",
+      "source_node": {
+        "$component_ref": "sender_given_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "sender_given"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "sender_given_verdict_to_sender_given_branch",
+      "source_node": {
+        "$component_ref": "sender_given"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "sender_given_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_agent_run_id_to_sender_list",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "agent_run_id",
+      "destination_node": {
+        "$component_ref": "sender_list"
+      },
+      "destination_input": "agent_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "sender_list_items_to_sender_rows_wrap",
+      "source_node": {
+        "$component_ref": "sender_list"
+      },
+      "source_output": "items",
+      "destination_node": {
+        "$component_ref": "sender_rows_wrap"
+      },
+      "destination_input": "items"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "sender_rows_wrap_output_to_sender_rows_text",
+      "source_node": {
+        "$component_ref": "sender_rows_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "sender_rows"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "sender_rows_verdict_to_sender_rows_branch",
+      "source_node": {
+        "$component_ref": "sender_rows"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "sender_rows_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "sender_rows_rows_to_sender_gate_senders",
+      "source_node": {
+        "$component_ref": "sender_rows"
+      },
+      "source_output": "rows",
+      "destination_node": {
+        "$component_ref": "sender_gate"
+      },
+      "destination_input": "senders"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_senderEmail_to_sender_wrap_given",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "senderEmail",
+      "destination_node": {
+        "$component_ref": "sender_wrap"
+      },
+      "destination_input": "given"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "sender_rows_verdict_to_sender_wrap_rowsVerdict",
+      "source_node": {
+        "$component_ref": "sender_rows"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "sender_wrap"
+      },
+      "destination_input": "rowsVerdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "sender_rows_rows_to_sender_wrap",
+      "source_node": {
+        "$component_ref": "sender_rows"
+      },
+      "source_output": "rows",
+      "destination_node": {
+        "$component_ref": "sender_wrap"
+      },
+      "destination_input": "rows"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "sender_gate_senderAnswer_to_sender_wrap_answer",
+      "source_node": {
+        "$component_ref": "sender_gate"
+      },
+      "source_output": "senderAnswer",
+      "destination_node": {
+        "$component_ref": "sender_wrap"
+      },
+      "destination_input": "answer"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "sender_wrap_output_to_sender_value_text",
+      "source_node": {
+        "$component_ref": "sender_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "sender_value"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "sender_value_verdict_to_sender_branch",
+      "source_node": {
+        "$component_ref": "sender_value"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "sender_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "sender_value_sentence_to_sender_refuse",
+      "source_node": {
+        "$component_ref": "sender_value"
+      },
+      "source_output": "sentence",
+      "destination_node": {
+        "$component_ref": "sender_refuse"
+      },
+      "destination_input": "sentence"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_agent_run_id_to_sender_refuse",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "agent_run_id",
+      "destination_node": {
+        "$component_ref": "sender_refuse"
+      },
+      "destination_input": "agent_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "sender_value_sentence_to_sender_refused",
+      "source_node": {
+        "$component_ref": "sender_value"
+      },
+      "source_output": "sentence",
+      "destination_node": {
+        "$component_ref": "sender_refused"
+      },
+      "destination_input": "sentence"
     }
   ],
   "$referenced_components": {
@@ -1498,16 +1905,14 @@
       "name": "Inputs",
       "metadata": {
         "cinatra": {
-          "required": [
-            "senderEmail"
-          ],
           "hidden": [
             "agent_run_id",
             "confirmedRecipientsRef",
             "approvedDraftBundleRef",
             "campaignId",
             "emailBodies",
-            "callToAction"
+            "callToAction",
+            "senderEmail"
           ]
         }
       },
@@ -1525,10 +1930,8 @@
         {
           "title": "senderEmail",
           "type": "string",
-          "description": "Sender email address",
-          "json_schema": {
-            "format": "email"
-          }
+          "default": "",
+          "description": "The address the emails are sent from. The calling agent hands it in; when it is empty, the run reads the addresses the person may send from through the email connector and asks the person to pick one."
         },
         {
           "title": "approvedDraftBundleRef",
@@ -3288,6 +3691,473 @@
           "description": "True when one call used the released send as a whole instead of item by item."
         }
       ]
+    },
+    "sender_given_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "sender_given_wrap",
+      "name": "Hand the sender the run was started with to its check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the sender the calling agent handed in (senderEmail, empty when it handed none) to sender_given as ONE JSON object, every backtick written as \\u0060. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "senderEmail",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"given\": {{ senderEmail | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "sender_given": {
+      "component_type": "PluginExtractNode",
+      "id": "sender_given",
+      "name": "Check whether the run was started with a sender",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Answers given when the run was started with a sender that is not empty after trimming white space, and ask otherwise. A program error or null leaves the output empty, which asks."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; if (.given | type) == \"string\" and (.given | jstrim) != \"\" then \"given\" else \"ask\" end"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "sender_given_branch": {
+      "component_type": "BranchingNode",
+      "id": "sender_given_branch",
+      "name": "Ask for the sender only when the run was started without one",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "given goes straight on to sender_wrap, which keeps the sender the run was started with when it is one address and ends the run with a plain sentence otherwise; every other value goes to sender_list, the read of the sending addresses, and the person is asked."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "given"
+      ],
+      "mapping": {
+        "given": "given"
+      }
+    },
+    "sender_list": {
+      "component_type": "ApiNode",
+      "id": "sender_list",
+      "name": "Read the sending addresses",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "email_sender_addresses_list",
+        "input": {},
+        "agent_run_id": "{{ agent_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "agent_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "items",
+          "default": null,
+          "description": "One row for every address the person may send from, as the email connector answered them: the address as the id, the title (\"Name <address>\" or the address) and the address as the detail. An answer without an items list leaves null, which the row check reads as a failed read."
+        },
+        {
+          "title": "total",
+          "type": "integer",
+          "default": 0
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "optional": {
+            "tolerates": [
+              "could_not_run"
+            ],
+            "defaults": {
+              "items": null
+            },
+            "reason": "A read of the sending addresses that could not run leaves no items list, which the row check reads as a failed read; the run then ends with that sentence."
+          },
+          "packageName": "@cinatra-ai/email-delivery-agent",
+          "description": "Reads the addresses the person may send from through the email connector's read tool email_sender_addresses_list, called by this step without a model. It writes nothing. Its rows are checked by sender_rows; an answer that is not a list ends the run with a plain sentence before anything is filed. A call that could not run is tolerated (metadata.cinatra.optional): the run goes on with no items list, which the row check reads as a failed read."
+        }
+      }
+    },
+    "sender_rows_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "sender_rows_wrap",
+      "name": "Hand the sending addresses to their check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the rows of sender_list to sender_rows as ONE JSON object, every backtick written as \\u0060, with the most rows the choice offers (cap, the application's row bound of a choice screen). It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "items",
+          "default": null
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"senders\": {{ items | tojson | replace('`', '\\\\u0060') }}, \"read\": \"ok\", \"cap\": 200}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "sender_rows": {
+      "component_type": "PluginExtractNode",
+      "id": "sender_rows",
+      "name": "Check the sending addresses and build the rows of the choice",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Keeps the rows whose id is one address (text with no white space and exactly one @ between two parts that are not empty), whose title is text that is not empty and whose detail is text, each address once (compared without case), in the read's order, as {id, title, detail}. At least one such row, and no more than the cap, answers pick with the rows. An answer that is not a list answers failed, no such row answers empty, more rows than the cap answers toomany; each of these ends the run with its own sentence (sender_value). A program error or null leaves the outputs at their defaults, which end the run as a failed read."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "rows",
+          "type": "array",
+          "default": []
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def isaddr: type == \"string\" and (jstrim) == . and length > 2 and (explode | all(.[]; isws | not)) and (split(\"@\") | length) == 2 and (split(\"@\") | all(.[]; length > 0)); def okrow: type == \"object\" and (.id | isaddr) and (.title | type) == \"string\" and (.title | jstrim) != \"\" and (.detail | type) == \"string\"; def result: if .read != \"ok\" or (.senders | type) != \"array\" then {verdict: \"failed\", rows: []} else (if (.cap | type) == \"number\" then .cap else 0 end) as $cap | (reduce (.senders[] | select(okrow)) as $r ({seen: {}, rows: []}; ($r.id | ascii_downcase) as $k | if .seen[$k] then . else .seen[$k] = true | .rows += [{id: $r.id, title: $r.title, detail: $r.detail}] end) | .rows) as $O | if ($O | length) == 0 then {verdict: \"empty\", rows: []} elif ($O | length) > $cap then {verdict: \"toomany\", rows: []} else {verdict: \"pick\", rows: $O} end end; result | .verdict // \"\"",
+        "rows": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def isaddr: type == \"string\" and (jstrim) == . and length > 2 and (explode | all(.[]; isws | not)) and (split(\"@\") | length) == 2 and (split(\"@\") | all(.[]; length > 0)); def okrow: type == \"object\" and (.id | isaddr) and (.title | type) == \"string\" and (.title | jstrim) != \"\" and (.detail | type) == \"string\"; def result: if .read != \"ok\" or (.senders | type) != \"array\" then {verdict: \"failed\", rows: []} else (if (.cap | type) == \"number\" then .cap else 0 end) as $cap | (reduce (.senders[] | select(okrow)) as $r ({seen: {}, rows: []}; ($r.id | ascii_downcase) as $k | if .seen[$k] then . else .seen[$k] = true | .rows += [{id: $r.id, title: $r.title, detail: $r.detail}] end) | .rows) as $O | if ($O | length) == 0 then {verdict: \"empty\", rows: []} elif ($O | length) > $cap then {verdict: \"toomany\", rows: []} else {verdict: \"pick\", rows: $O} end end; result | .rows // []"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "sender_rows_branch": {
+      "component_type": "BranchingNode",
+      "id": "sender_rows_branch",
+      "name": "Offer the sending addresses only when there are some",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "pick goes on to the choice of a sending address (sender_gate); every other value goes to sender_wrap with no answer, and the run ends with the sentence of sender_value. A choice with no rows is never shown."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "pick"
+      ],
+      "mapping": {
+        "pick": "pick"
+      }
+    },
+    "sender_gate": {
+      "component_type": "InputMessageNode",
+      "id": "sender_gate",
+      "name": "Choose the sending address",
+      "inputs": [
+        {
+          "title": "senders",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": true,
+          "autoSkipWhenInputsPresent": false,
+          "surfaceGateInputs": true,
+          "description": "The one input pause of this flow, reached only when the calling agent handed in no sender: it offers the addresses the person may send from, and the one picked is the From of the send. It approves nothing: the send is still held by the application's publish card. The application draws this step from the choice it declares.",
+          "choice": {
+            "rowsFrom": "senders",
+            "selection": "one",
+            "minSelected": 1,
+            "question": "Which address should the emails come from?",
+            "submitLabel": "Continue",
+            "emptyText": "There are no sending addresses to offer.",
+            "errorText": "The sending addresses could not be shown, so none can be picked."
+          }
+        }
+      },
+      "outputs": [
+        {
+          "title": "senderAnswer",
+          "type": "string"
+        }
+      ]
+    },
+    "sender_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "sender_wrap",
+      "name": "Hand every answer for the sender to its check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the sender the run was started with (given), the verdict and rows of sender_rows and the answer of the choice to sender_value as ONE JSON object, every backtick written as \\u0060; a value no step on this road wrote is empty. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "given",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "rowsVerdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "rows",
+          "default": null
+        },
+        {
+          "title": "answer",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"given\": {{ given | tojson | replace('`', '\\\\u0060') }}, \"rowsVerdict\": {{ rowsVerdict | tojson | replace('`', '\\\\u0060') }}, \"rows\": {{ rows | tojson | replace('`', '\\\\u0060') }}, \"answer\": {{ answer | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "sender_value": {
+      "component_type": "PluginExtractNode",
+      "id": "sender_value",
+      "name": "Settle the one sender of the send",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Answers ok with the one sender the send uses: the one the run was started with (trimmed), when it is one address (the same check the rows of the read pass: no white space, a line break included, and exactly one @ between two parts that are not empty), else the address of the one row the choice offered and the person picked ({\"selected\":[{\"id\",\"title\"}]}), taken from the offered rows and never from the answer's title. A sender the run was started with that is not one address is not replaced by a pick: the run fails with its own sentence. Every other case answers the sentence the run fails with: no sending address could be read, none exists, there are more than the choice can show, or none was picked. A program error or null leaves the outputs at their defaults, which also end the run."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "senderEmail",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "The sending addresses could not be read, so nothing is sent."
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def textof: if type == \"string\" then . else \"\" end; def picks: (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" then [$a.selected[] | select(type == \"object\" and (.id | type) == \"string\") | .id] | unique else [] end; def isaddr: type == \"string\" and (jstrim) == . and length > 2 and (explode | all(.[]; isws | not)) and (split(\"@\") | length) == 2 and (split(\"@\") | all(.[]; length > 0)); def result: (.given | textof) as $g | if ($g | jstrim) != \"\" then (($g | jstrim) as $t | if ($t | isaddr) then {verdict: \"ok\", senderEmail: $t} else {sentence: \"The sender the run was started with is not one email address, so nothing is sent.\"} end) else (if (.rows | type) == \"array\" then .rows else [] end) as $R | if .rowsVerdict == \"empty\" then {sentence: \"No connected mailbox has a sending address, so nothing is sent.\"} elif .rowsVerdict == \"toomany\" then {sentence: \"There are more sending addresses than the choice can show, so nothing is sent.\"} elif .rowsVerdict != \"pick\" then {sentence: \"The sending addresses could not be read, so nothing is sent.\"} else picks as $P | if ($P | length) != 1 then {sentence: \"No sending address was picked, so nothing is sent.\"} else ([$R[] | select(type == \"object\" and (.id | type) == \"string\" and .id == $P[0])] | .[0]) as $row | if $row == null then {sentence: \"No sending address was picked, so nothing is sent.\"} else {verdict: \"ok\", senderEmail: $row.id} end end end end; result | .verdict // \"refused\"",
+        "senderEmail": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def textof: if type == \"string\" then . else \"\" end; def picks: (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" then [$a.selected[] | select(type == \"object\" and (.id | type) == \"string\") | .id] | unique else [] end; def isaddr: type == \"string\" and (jstrim) == . and length > 2 and (explode | all(.[]; isws | not)) and (split(\"@\") | length) == 2 and (split(\"@\") | all(.[]; length > 0)); def result: (.given | textof) as $g | if ($g | jstrim) != \"\" then (($g | jstrim) as $t | if ($t | isaddr) then {verdict: \"ok\", senderEmail: $t} else {sentence: \"The sender the run was started with is not one email address, so nothing is sent.\"} end) else (if (.rows | type) == \"array\" then .rows else [] end) as $R | if .rowsVerdict == \"empty\" then {sentence: \"No connected mailbox has a sending address, so nothing is sent.\"} elif .rowsVerdict == \"toomany\" then {sentence: \"There are more sending addresses than the choice can show, so nothing is sent.\"} elif .rowsVerdict != \"pick\" then {sentence: \"The sending addresses could not be read, so nothing is sent.\"} else picks as $P | if ($P | length) != 1 then {sentence: \"No sending address was picked, so nothing is sent.\"} else ([$R[] | select(type == \"object\" and (.id | type) == \"string\" and .id == $P[0])] | .[0]) as $row | if $row == null then {sentence: \"No sending address was picked, so nothing is sent.\"} else {verdict: \"ok\", senderEmail: $row.id} end end end end; result | .senderEmail // \"\"",
+        "sentence": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def textof: if type == \"string\" then . else \"\" end; def picks: (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" then [$a.selected[] | select(type == \"object\" and (.id | type) == \"string\") | .id] | unique else [] end; def isaddr: type == \"string\" and (jstrim) == . and length > 2 and (explode | all(.[]; isws | not)) and (split(\"@\") | length) == 2 and (split(\"@\") | all(.[]; length > 0)); def result: (.given | textof) as $g | if ($g | jstrim) != \"\" then (($g | jstrim) as $t | if ($t | isaddr) then {verdict: \"ok\", senderEmail: $t} else {sentence: \"The sender the run was started with is not one email address, so nothing is sent.\"} end) else (if (.rows | type) == \"array\" then .rows else [] end) as $R | if .rowsVerdict == \"empty\" then {sentence: \"No connected mailbox has a sending address, so nothing is sent.\"} elif .rowsVerdict == \"toomany\" then {sentence: \"There are more sending addresses than the choice can show, so nothing is sent.\"} elif .rowsVerdict != \"pick\" then {sentence: \"The sending addresses could not be read, so nothing is sent.\"} else picks as $P | if ($P | length) != 1 then {sentence: \"No sending address was picked, so nothing is sent.\"} else ([$R[] | select(type == \"object\" and (.id | type) == \"string\" and .id == $P[0])] | .[0]) as $row | if $row == null then {sentence: \"No sending address was picked, so nothing is sent.\"} else {verdict: \"ok\", senderEmail: $row.id} end end end end; result | .sentence // \"The sending addresses could not be read, so nothing is sent.\""
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "sender_branch": {
+      "component_type": "BranchingNode",
+      "id": "sender_branch",
+      "name": "Go on only with a sender",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "ok goes on to the filing of the recipients with the settled sender; every other verdict goes to sender_refuse, which fails the run with the sentence of sender_value before anything is filed."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "ok"
+      ],
+      "mapping": {
+        "ok": "ok"
+      }
+    },
+    "sender_refuse": {
+      "component_type": "ApiNode",
+      "id": "sender_refuse",
+      "name": "Fail the run with the sentence of sender_value",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "run_refuse",
+        "input": {
+          "sentence": "{{ sentence }}"
+        },
+        "agent_run_id": "{{ agent_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "The sending addresses could not be read, so nothing is sent."
+        },
+        {
+          "title": "agent_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "ok",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/email-delivery-agent",
+          "description": "Calls the application's run_refuse with the sentence of sender_value, so this step fails and the run ends as failed with that sentence, before any recipient record is saved. It reads and writes nothing."
+        }
+      }
+    },
+    "sender_refused": {
+      "component_type": "OutputMessageNode",
+      "id": "sender_refused",
+      "name": "No sender",
+      "inputs": [
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "The sending addresses could not be read, so nothing is sent."
+        }
+      ],
+      "message": "{{ sentence }}",
+      "metadata": {
+        "cinatra": {
+          "purpose": "plain-language-ending-without-a-sender",
+          "description": "Reached only if the run_refuse step before it does not fail the run: the same sentence as the closing message, then the end. Nothing is saved and the send is never reached from here."
+        }
+      }
     }
   }
 }

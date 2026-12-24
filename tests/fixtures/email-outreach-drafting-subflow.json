@@ -128,971 +128,971 @@
     }
   ],
   "start_node": {
-    "$component_ref": "drafts-start"
+    "$component_ref": "email-drafting-agent__start"
   },
   "nodes": [
     {
-      "$component_ref": "drafts-start"
+      "$component_ref": "email-drafting-agent__start"
     },
     {
-      "$component_ref": "drafts-uuid_match"
+      "$component_ref": "email-drafting-agent__uuid_match"
     },
     {
-      "$component_ref": "drafts-campaign_match"
+      "$component_ref": "email-drafting-agent__campaign_match"
     },
     {
-      "$component_ref": "drafts-check_inputs_predicate"
+      "$component_ref": "email-drafting-agent__check_inputs_predicate"
     },
     {
-      "$component_ref": "drafts-check_inputs"
+      "$component_ref": "email-drafting-agent__check_inputs"
     },
     {
-      "$component_ref": "drafts-inputs_missing"
+      "$component_ref": "email-drafting-agent__inputs_missing"
     },
     {
-      "$component_ref": "drafts-campaign_missing"
+      "$component_ref": "email-drafting-agent__campaign_missing"
     },
     {
-      "$component_ref": "drafts-draft"
+      "$component_ref": "email-drafting-agent__draft"
     },
     {
-      "$component_ref": "drafts-read_drafts_refs_wrap"
+      "$component_ref": "email-drafting-agent__read_drafts_refs_wrap"
     },
     {
-      "$component_ref": "drafts-read_drafts_refs"
+      "$component_ref": "email-drafting-agent__read_drafts_refs"
     },
     {
-      "$component_ref": "drafts-read_drafts_refs_branch"
+      "$component_ref": "email-drafting-agent__read_drafts_refs_branch"
     },
     {
-      "$component_ref": "drafts-read_drafts_refs_refuse"
+      "$component_ref": "email-drafting-agent__read_drafts_refs_refuse"
     },
     {
-      "$component_ref": "drafts-read_drafts_refs_refused"
+      "$component_ref": "email-drafting-agent__read_drafts_refs_refused"
     },
     {
-      "$component_ref": "drafts-read_bundle"
+      "$component_ref": "email-drafting-agent__read_bundle"
     },
     {
-      "$component_ref": "drafts-check_bundle_wrap"
+      "$component_ref": "email-drafting-agent__check_bundle_wrap"
     },
     {
-      "$component_ref": "drafts-check_bundle"
+      "$component_ref": "email-drafting-agent__check_bundle"
     },
     {
-      "$component_ref": "drafts-check_bundle_branch"
+      "$component_ref": "email-drafting-agent__check_bundle_branch"
     },
     {
-      "$component_ref": "drafts-check_bundle_refuse"
+      "$component_ref": "email-drafting-agent__check_bundle_refuse"
     },
     {
-      "$component_ref": "drafts-check_bundle_refused"
+      "$component_ref": "email-drafting-agent__check_bundle_refused"
     },
     {
-      "$component_ref": "drafts-read_list"
+      "$component_ref": "email-drafting-agent__read_list"
     },
     {
-      "$component_ref": "drafts-read_drafts_wrap"
+      "$component_ref": "email-drafting-agent__read_drafts_wrap"
     },
     {
-      "$component_ref": "drafts-read_drafts"
+      "$component_ref": "email-drafting-agent__read_drafts"
     },
     {
-      "$component_ref": "drafts-read_drafts_branch"
+      "$component_ref": "email-drafting-agent__read_drafts_branch"
     },
     {
-      "$component_ref": "drafts-read_drafts_refuse"
+      "$component_ref": "email-drafting-agent__read_drafts_refuse"
     },
     {
-      "$component_ref": "drafts-read_drafts_refused"
+      "$component_ref": "email-drafting-agent__read_drafts_refused"
     },
     {
-      "$component_ref": "drafts-file_drafts"
+      "$component_ref": "email-drafting-agent__file_drafts"
     },
     {
-      "$component_ref": "drafts-approval_gate"
+      "$component_ref": "email-drafting-agent__approval_gate"
     },
     {
-      "$component_ref": "drafts-end"
+      "$component_ref": "email-drafting-agent__end"
     }
   ],
   "control_flow_connections": [
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-start_to_uuid_match",
+      "name": "email-drafting-agent__start_to_uuid_match",
       "from_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "to_node": {
-        "$component_ref": "drafts-uuid_match"
+        "$component_ref": "email-drafting-agent__uuid_match"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-uuid_match_to_campaign_match",
+      "name": "email-drafting-agent__uuid_match_to_campaign_match",
       "from_node": {
-        "$component_ref": "drafts-uuid_match"
+        "$component_ref": "email-drafting-agent__uuid_match"
       },
       "to_node": {
-        "$component_ref": "drafts-campaign_match"
+        "$component_ref": "email-drafting-agent__campaign_match"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-campaign_match_to_predicate",
+      "name": "email-drafting-agent__campaign_match_to_predicate",
       "from_node": {
-        "$component_ref": "drafts-campaign_match"
+        "$component_ref": "email-drafting-agent__campaign_match"
       },
       "to_node": {
-        "$component_ref": "drafts-check_inputs_predicate"
+        "$component_ref": "email-drafting-agent__check_inputs_predicate"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-predicate_to_check_inputs",
+      "name": "email-drafting-agent__predicate_to_check_inputs",
       "from_node": {
-        "$component_ref": "drafts-check_inputs_predicate"
+        "$component_ref": "email-drafting-agent__check_inputs_predicate"
       },
       "to_node": {
-        "$component_ref": "drafts-check_inputs"
+        "$component_ref": "email-drafting-agent__check_inputs"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-check_inputs_skip_to_draft",
+      "name": "email-drafting-agent__check_inputs_skip_to_draft",
       "from_node": {
-        "$component_ref": "drafts-check_inputs"
+        "$component_ref": "email-drafting-agent__check_inputs"
       },
       "from_branch": "skip",
       "to_node": {
-        "$component_ref": "drafts-draft"
+        "$component_ref": "email-drafting-agent__draft"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-check_inputs_default_to_inputs_missing",
+      "name": "email-drafting-agent__check_inputs_default_to_inputs_missing",
       "from_node": {
-        "$component_ref": "drafts-check_inputs"
+        "$component_ref": "email-drafting-agent__check_inputs"
       },
       "to_node": {
-        "$component_ref": "drafts-inputs_missing"
+        "$component_ref": "email-drafting-agent__inputs_missing"
       },
       "from_branch": "default"
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-check_inputs_no_campaign_to_campaign_missing",
+      "name": "email-drafting-agent__check_inputs_no_campaign_to_campaign_missing",
       "from_node": {
-        "$component_ref": "drafts-check_inputs"
+        "$component_ref": "email-drafting-agent__check_inputs"
       },
       "to_node": {
-        "$component_ref": "drafts-campaign_missing"
+        "$component_ref": "email-drafting-agent__campaign_missing"
       },
       "from_branch": "no_campaign"
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-inputs_missing_to_end",
+      "name": "email-drafting-agent__inputs_missing_to_end",
       "from_node": {
-        "$component_ref": "drafts-inputs_missing"
+        "$component_ref": "email-drafting-agent__inputs_missing"
       },
       "to_node": {
-        "$component_ref": "drafts-end"
+        "$component_ref": "email-drafting-agent__end"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-campaign_missing_to_end",
+      "name": "email-drafting-agent__campaign_missing_to_end",
       "from_node": {
-        "$component_ref": "drafts-campaign_missing"
+        "$component_ref": "email-drafting-agent__campaign_missing"
       },
       "to_node": {
-        "$component_ref": "drafts-end"
+        "$component_ref": "email-drafting-agent__end"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-draft_to_read_drafts_refs_wrap",
+      "name": "email-drafting-agent__draft_to_read_drafts_refs_wrap",
       "from_node": {
-        "$component_ref": "drafts-draft"
+        "$component_ref": "email-drafting-agent__draft"
       },
       "to_node": {
-        "$component_ref": "drafts-read_drafts_refs_wrap"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_wrap"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-read_drafts_refs_wrap_to_read_drafts_refs",
+      "name": "email-drafting-agent__read_drafts_refs_wrap_to_read_drafts_refs",
       "from_node": {
-        "$component_ref": "drafts-read_drafts_refs_wrap"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_wrap"
       },
       "to_node": {
-        "$component_ref": "drafts-read_drafts_refs"
+        "$component_ref": "email-drafting-agent__read_drafts_refs"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-read_drafts_refs_to_read_drafts_refs_branch",
+      "name": "email-drafting-agent__read_drafts_refs_to_read_drafts_refs_branch",
       "from_node": {
-        "$component_ref": "drafts-read_drafts_refs"
+        "$component_ref": "email-drafting-agent__read_drafts_refs"
       },
       "to_node": {
-        "$component_ref": "drafts-read_drafts_refs_branch"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_branch"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-read_drafts_refs_branch_ok_to_read_bundle",
+      "name": "email-drafting-agent__read_drafts_refs_branch_ok_to_read_bundle",
       "from_node": {
-        "$component_ref": "drafts-read_drafts_refs_branch"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_branch"
       },
       "from_branch": "ok",
       "to_node": {
-        "$component_ref": "drafts-read_bundle"
+        "$component_ref": "email-drafting-agent__read_bundle"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-read_drafts_refs_branch_default_to_read_drafts_refs_refuse",
+      "name": "email-drafting-agent__read_drafts_refs_branch_default_to_read_drafts_refs_refuse",
       "from_node": {
-        "$component_ref": "drafts-read_drafts_refs_branch"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_branch"
       },
       "from_branch": "default",
       "to_node": {
-        "$component_ref": "drafts-read_drafts_refs_refuse"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_refuse"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-read_drafts_refs_refuse_to_read_drafts_refs_refused",
+      "name": "email-drafting-agent__read_drafts_refs_refuse_to_read_drafts_refs_refused",
       "from_node": {
-        "$component_ref": "drafts-read_drafts_refs_refuse"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_refuse"
       },
       "to_node": {
-        "$component_ref": "drafts-read_drafts_refs_refused"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_refused"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-read_drafts_refs_refused_to_end",
+      "name": "email-drafting-agent__read_drafts_refs_refused_to_end",
       "from_node": {
-        "$component_ref": "drafts-read_drafts_refs_refused"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_refused"
       },
       "to_node": {
-        "$component_ref": "drafts-end"
+        "$component_ref": "email-drafting-agent__end"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-read_bundle_to_check_bundle_wrap",
+      "name": "email-drafting-agent__read_bundle_to_check_bundle_wrap",
       "from_node": {
-        "$component_ref": "drafts-read_bundle"
+        "$component_ref": "email-drafting-agent__read_bundle"
       },
       "to_node": {
-        "$component_ref": "drafts-check_bundle_wrap"
+        "$component_ref": "email-drafting-agent__check_bundle_wrap"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-check_bundle_wrap_to_check_bundle",
+      "name": "email-drafting-agent__check_bundle_wrap_to_check_bundle",
       "from_node": {
-        "$component_ref": "drafts-check_bundle_wrap"
+        "$component_ref": "email-drafting-agent__check_bundle_wrap"
       },
       "to_node": {
-        "$component_ref": "drafts-check_bundle"
+        "$component_ref": "email-drafting-agent__check_bundle"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-check_bundle_to_check_bundle_branch",
+      "name": "email-drafting-agent__check_bundle_to_check_bundle_branch",
       "from_node": {
-        "$component_ref": "drafts-check_bundle"
+        "$component_ref": "email-drafting-agent__check_bundle"
       },
       "to_node": {
-        "$component_ref": "drafts-check_bundle_branch"
+        "$component_ref": "email-drafting-agent__check_bundle_branch"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-check_bundle_branch_ok_to_read_list",
+      "name": "email-drafting-agent__check_bundle_branch_ok_to_read_list",
       "from_node": {
-        "$component_ref": "drafts-check_bundle_branch"
+        "$component_ref": "email-drafting-agent__check_bundle_branch"
       },
       "from_branch": "ok",
       "to_node": {
-        "$component_ref": "drafts-read_list"
+        "$component_ref": "email-drafting-agent__read_list"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-check_bundle_branch_default_to_check_bundle_refuse",
+      "name": "email-drafting-agent__check_bundle_branch_default_to_check_bundle_refuse",
       "from_node": {
-        "$component_ref": "drafts-check_bundle_branch"
+        "$component_ref": "email-drafting-agent__check_bundle_branch"
       },
       "from_branch": "default",
       "to_node": {
-        "$component_ref": "drafts-check_bundle_refuse"
+        "$component_ref": "email-drafting-agent__check_bundle_refuse"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-check_bundle_refuse_to_check_bundle_refused",
+      "name": "email-drafting-agent__check_bundle_refuse_to_check_bundle_refused",
       "from_node": {
-        "$component_ref": "drafts-check_bundle_refuse"
+        "$component_ref": "email-drafting-agent__check_bundle_refuse"
       },
       "to_node": {
-        "$component_ref": "drafts-check_bundle_refused"
+        "$component_ref": "email-drafting-agent__check_bundle_refused"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-check_bundle_refused_to_end",
+      "name": "email-drafting-agent__check_bundle_refused_to_end",
       "from_node": {
-        "$component_ref": "drafts-check_bundle_refused"
+        "$component_ref": "email-drafting-agent__check_bundle_refused"
       },
       "to_node": {
-        "$component_ref": "drafts-end"
+        "$component_ref": "email-drafting-agent__end"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-read_list_to_read_drafts_wrap",
+      "name": "email-drafting-agent__read_list_to_read_drafts_wrap",
       "from_node": {
-        "$component_ref": "drafts-read_list"
+        "$component_ref": "email-drafting-agent__read_list"
       },
       "to_node": {
-        "$component_ref": "drafts-read_drafts_wrap"
+        "$component_ref": "email-drafting-agent__read_drafts_wrap"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-read_drafts_wrap_to_read_drafts",
+      "name": "email-drafting-agent__read_drafts_wrap_to_read_drafts",
       "from_node": {
-        "$component_ref": "drafts-read_drafts_wrap"
+        "$component_ref": "email-drafting-agent__read_drafts_wrap"
       },
       "to_node": {
-        "$component_ref": "drafts-read_drafts"
+        "$component_ref": "email-drafting-agent__read_drafts"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-read_drafts_to_read_drafts_branch",
+      "name": "email-drafting-agent__read_drafts_to_read_drafts_branch",
       "from_node": {
-        "$component_ref": "drafts-read_drafts"
+        "$component_ref": "email-drafting-agent__read_drafts"
       },
       "to_node": {
-        "$component_ref": "drafts-read_drafts_branch"
+        "$component_ref": "email-drafting-agent__read_drafts_branch"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-read_drafts_branch_default_to_read_drafts_refuse",
+      "name": "email-drafting-agent__read_drafts_branch_default_to_read_drafts_refuse",
       "from_node": {
-        "$component_ref": "drafts-read_drafts_branch"
+        "$component_ref": "email-drafting-agent__read_drafts_branch"
       },
       "from_branch": "default",
       "to_node": {
-        "$component_ref": "drafts-read_drafts_refuse"
+        "$component_ref": "email-drafting-agent__read_drafts_refuse"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-read_drafts_refuse_to_read_drafts_refused",
+      "name": "email-drafting-agent__read_drafts_refuse_to_read_drafts_refused",
       "from_node": {
-        "$component_ref": "drafts-read_drafts_refuse"
+        "$component_ref": "email-drafting-agent__read_drafts_refuse"
       },
       "to_node": {
-        "$component_ref": "drafts-read_drafts_refused"
+        "$component_ref": "email-drafting-agent__read_drafts_refused"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-read_drafts_refused_to_end",
+      "name": "email-drafting-agent__read_drafts_refused_to_end",
       "from_node": {
-        "$component_ref": "drafts-read_drafts_refused"
+        "$component_ref": "email-drafting-agent__read_drafts_refused"
       },
       "to_node": {
-        "$component_ref": "drafts-end"
+        "$component_ref": "email-drafting-agent__end"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-read_drafts_branch_ok_to_file_drafts",
+      "name": "email-drafting-agent__read_drafts_branch_ok_to_file_drafts",
       "from_node": {
-        "$component_ref": "drafts-read_drafts_branch"
+        "$component_ref": "email-drafting-agent__read_drafts_branch"
       },
       "from_branch": "ok",
       "to_node": {
-        "$component_ref": "drafts-file_drafts"
+        "$component_ref": "email-drafting-agent__file_drafts"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-file_drafts_to_approval_gate",
+      "name": "email-drafting-agent__file_drafts_to_approval_gate",
       "from_node": {
-        "$component_ref": "drafts-file_drafts"
+        "$component_ref": "email-drafting-agent__file_drafts"
       },
       "to_node": {
-        "$component_ref": "drafts-approval_gate"
+        "$component_ref": "email-drafting-agent__approval_gate"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "drafts-approval_gate_to_end",
+      "name": "email-drafting-agent__approval_gate_to_end",
       "from_node": {
-        "$component_ref": "drafts-approval_gate"
+        "$component_ref": "email-drafting-agent__approval_gate"
       },
       "to_node": {
-        "$component_ref": "drafts-end"
+        "$component_ref": "email-drafting-agent__end"
       }
     }
   ],
   "data_flow_connections": [
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_draft_agent_run_id",
+      "name": "email-drafting-agent__start_to_draft_agent_run_id",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "drafts-draft"
+        "$component_ref": "email-drafting-agent__draft"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_draft_offeringCompanyWebsite",
+      "name": "email-drafting-agent__start_to_draft_offeringCompanyWebsite",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "offeringCompanyWebsite",
       "destination_node": {
-        "$component_ref": "drafts-draft"
+        "$component_ref": "email-drafting-agent__draft"
       },
       "destination_input": "offeringCompanyWebsite"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_draft_callToAction",
+      "name": "email-drafting-agent__start_to_draft_callToAction",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "callToAction",
       "destination_node": {
-        "$component_ref": "drafts-draft"
+        "$component_ref": "email-drafting-agent__draft"
       },
       "destination_input": "callToAction"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_draft_senderName",
+      "name": "email-drafting-agent__start_to_draft_senderName",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "senderName",
       "destination_node": {
-        "$component_ref": "drafts-draft"
+        "$component_ref": "email-drafting-agent__draft"
       },
       "destination_input": "senderName"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_draft_confirmedRecipientsRef",
+      "name": "email-drafting-agent__start_to_draft_confirmedRecipientsRef",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "confirmedRecipientsRef",
       "destination_node": {
-        "$component_ref": "drafts-draft"
+        "$component_ref": "email-drafting-agent__draft"
       },
       "destination_input": "confirmedRecipientsRef"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-draft_to_end_draftBundleRef",
+      "name": "email-drafting-agent__draft_to_end_draftBundleRef",
       "source_node": {
-        "$component_ref": "drafts-draft"
+        "$component_ref": "email-drafting-agent__draft"
       },
       "source_output": "draftBundleRef",
       "destination_node": {
-        "$component_ref": "drafts-end"
+        "$component_ref": "email-drafting-agent__end"
       },
       "destination_input": "draftBundleRef"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_uuid_match_text",
+      "name": "email-drafting-agent__start_to_uuid_match_text",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "confirmedRecipientsRef",
       "destination_node": {
-        "$component_ref": "drafts-uuid_match"
+        "$component_ref": "email-drafting-agent__uuid_match"
       },
       "destination_input": "text"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_campaign_match_text",
+      "name": "email-drafting-agent__start_to_campaign_match_text",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "campaignId",
       "destination_node": {
-        "$component_ref": "drafts-campaign_match"
+        "$component_ref": "email-drafting-agent__campaign_match"
       },
       "destination_input": "text"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-uuid_match_to_predicate_matches",
+      "name": "email-drafting-agent__uuid_match_to_predicate_matches",
       "source_node": {
-        "$component_ref": "drafts-uuid_match"
+        "$component_ref": "email-drafting-agent__uuid_match"
       },
       "source_output": "output",
       "destination_node": {
-        "$component_ref": "drafts-check_inputs_predicate"
+        "$component_ref": "email-drafting-agent__check_inputs_predicate"
       },
       "destination_input": "matches"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-campaign_match_to_predicate_campaignMatches",
+      "name": "email-drafting-agent__campaign_match_to_predicate_campaignMatches",
       "source_node": {
-        "$component_ref": "drafts-campaign_match"
+        "$component_ref": "email-drafting-agent__campaign_match"
       },
       "source_output": "output",
       "destination_node": {
-        "$component_ref": "drafts-check_inputs_predicate"
+        "$component_ref": "email-drafting-agent__check_inputs_predicate"
       },
       "destination_input": "campaignMatches"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-predicate_to_check_inputs_verdict",
+      "name": "email-drafting-agent__predicate_to_check_inputs_verdict",
       "source_node": {
-        "$component_ref": "drafts-check_inputs_predicate"
+        "$component_ref": "email-drafting-agent__check_inputs_predicate"
       },
       "source_output": "output",
       "destination_node": {
-        "$component_ref": "drafts-check_inputs"
+        "$component_ref": "email-drafting-agent__check_inputs"
       },
       "destination_input": "verdict"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_draft_contextSlotBindings",
+      "name": "email-drafting-agent__start_to_draft_contextSlotBindings",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "contextSlotBindings",
       "destination_node": {
-        "$component_ref": "drafts-draft"
+        "$component_ref": "email-drafting-agent__draft"
       },
       "destination_input": "contextSlotBindings"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_read_bundle_agent_run_id",
+      "name": "email-drafting-agent__start_to_read_bundle_agent_run_id",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "drafts-read_bundle"
+        "$component_ref": "email-drafting-agent__read_bundle"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_read_list_agent_run_id",
+      "name": "email-drafting-agent__start_to_read_list_agent_run_id",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "drafts-read_list"
+        "$component_ref": "email-drafting-agent__read_list"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_read_drafts_refs_refuse_agent_run_id",
+      "name": "email-drafting-agent__start_to_read_drafts_refs_refuse_agent_run_id",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "drafts-read_drafts_refs_refuse"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_refuse"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_check_bundle_refuse_agent_run_id",
+      "name": "email-drafting-agent__start_to_check_bundle_refuse_agent_run_id",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "drafts-check_bundle_refuse"
+        "$component_ref": "email-drafting-agent__check_bundle_refuse"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_read_drafts_refuse_agent_run_id",
+      "name": "email-drafting-agent__start_to_read_drafts_refuse_agent_run_id",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "drafts-read_drafts_refuse"
+        "$component_ref": "email-drafting-agent__read_drafts_refuse"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-draft_to_read_drafts_refs_wrap_draftBundleRef",
+      "name": "email-drafting-agent__draft_to_read_drafts_refs_wrap_draftBundleRef",
       "source_node": {
-        "$component_ref": "drafts-draft"
+        "$component_ref": "email-drafting-agent__draft"
       },
       "source_output": "draftBundleRef",
       "destination_node": {
-        "$component_ref": "drafts-read_drafts_refs_wrap"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_wrap"
       },
       "destination_input": "draftBundleRef"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_drafts_refs_wrap_to_read_drafts_refs_text",
+      "name": "email-drafting-agent__read_drafts_refs_wrap_to_read_drafts_refs_text",
       "source_node": {
-        "$component_ref": "drafts-read_drafts_refs_wrap"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_wrap"
       },
       "source_output": "output",
       "destination_node": {
-        "$component_ref": "drafts-read_drafts_refs"
+        "$component_ref": "email-drafting-agent__read_drafts_refs"
       },
       "destination_input": "text"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_drafts_refs_to_read_drafts_refs_branch_verdict",
+      "name": "email-drafting-agent__read_drafts_refs_to_read_drafts_refs_branch_verdict",
       "source_node": {
-        "$component_ref": "drafts-read_drafts_refs"
+        "$component_ref": "email-drafting-agent__read_drafts_refs"
       },
       "source_output": "verdict",
       "destination_node": {
-        "$component_ref": "drafts-read_drafts_refs_branch"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_branch"
       },
       "destination_input": "verdict"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_drafts_refs_to_read_drafts_refs_refuse_sentence",
+      "name": "email-drafting-agent__read_drafts_refs_to_read_drafts_refs_refuse_sentence",
       "source_node": {
-        "$component_ref": "drafts-read_drafts_refs"
+        "$component_ref": "email-drafting-agent__read_drafts_refs"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "drafts-read_drafts_refs_refuse"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_refuse"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_drafts_refs_to_read_drafts_refs_refused_sentence",
+      "name": "email-drafting-agent__read_drafts_refs_to_read_drafts_refs_refused_sentence",
       "source_node": {
-        "$component_ref": "drafts-read_drafts_refs"
+        "$component_ref": "email-drafting-agent__read_drafts_refs"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "drafts-read_drafts_refs_refused"
+        "$component_ref": "email-drafting-agent__read_drafts_refs_refused"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_drafts_refs_to_read_bundle_bundleRef",
+      "name": "email-drafting-agent__read_drafts_refs_to_read_bundle_bundleRef",
       "source_node": {
-        "$component_ref": "drafts-read_drafts_refs"
+        "$component_ref": "email-drafting-agent__read_drafts_refs"
       },
       "source_output": "bundleRef",
       "destination_node": {
-        "$component_ref": "drafts-read_bundle"
+        "$component_ref": "email-drafting-agent__read_bundle"
       },
       "destination_input": "bundleRef"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_bundle_to_check_bundle_wrap_type",
+      "name": "email-drafting-agent__read_bundle_to_check_bundle_wrap_type",
       "source_node": {
-        "$component_ref": "drafts-read_bundle"
+        "$component_ref": "email-drafting-agent__read_bundle"
       },
       "source_output": "type",
       "destination_node": {
-        "$component_ref": "drafts-check_bundle_wrap"
+        "$component_ref": "email-drafting-agent__check_bundle_wrap"
       },
       "destination_input": "type"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_bundle_to_check_bundle_wrap_data",
+      "name": "email-drafting-agent__read_bundle_to_check_bundle_wrap_data",
       "source_node": {
-        "$component_ref": "drafts-read_bundle"
+        "$component_ref": "email-drafting-agent__read_bundle"
       },
       "source_output": "data",
       "destination_node": {
-        "$component_ref": "drafts-check_bundle_wrap"
+        "$component_ref": "email-drafting-agent__check_bundle_wrap"
       },
       "destination_input": "data"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-check_bundle_wrap_to_check_bundle_text",
+      "name": "email-drafting-agent__check_bundle_wrap_to_check_bundle_text",
       "source_node": {
-        "$component_ref": "drafts-check_bundle_wrap"
+        "$component_ref": "email-drafting-agent__check_bundle_wrap"
       },
       "source_output": "output",
       "destination_node": {
-        "$component_ref": "drafts-check_bundle"
+        "$component_ref": "email-drafting-agent__check_bundle"
       },
       "destination_input": "text"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-check_bundle_to_check_bundle_branch_verdict",
+      "name": "email-drafting-agent__check_bundle_to_check_bundle_branch_verdict",
       "source_node": {
-        "$component_ref": "drafts-check_bundle"
+        "$component_ref": "email-drafting-agent__check_bundle"
       },
       "source_output": "verdict",
       "destination_node": {
-        "$component_ref": "drafts-check_bundle_branch"
+        "$component_ref": "email-drafting-agent__check_bundle_branch"
       },
       "destination_input": "verdict"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-check_bundle_to_check_bundle_refuse_sentence",
+      "name": "email-drafting-agent__check_bundle_to_check_bundle_refuse_sentence",
       "source_node": {
-        "$component_ref": "drafts-check_bundle"
+        "$component_ref": "email-drafting-agent__check_bundle"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "drafts-check_bundle_refuse"
+        "$component_ref": "email-drafting-agent__check_bundle_refuse"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-check_bundle_to_check_bundle_refused_sentence",
+      "name": "email-drafting-agent__check_bundle_to_check_bundle_refused_sentence",
       "source_node": {
-        "$component_ref": "drafts-check_bundle"
+        "$component_ref": "email-drafting-agent__check_bundle"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "drafts-check_bundle_refused"
+        "$component_ref": "email-drafting-agent__check_bundle_refused"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-check_bundle_to_read_list_listRef",
+      "name": "email-drafting-agent__check_bundle_to_read_list_listRef",
       "source_node": {
-        "$component_ref": "drafts-check_bundle"
+        "$component_ref": "email-drafting-agent__check_bundle"
       },
       "source_output": "listRef",
       "destination_node": {
-        "$component_ref": "drafts-read_list"
+        "$component_ref": "email-drafting-agent__read_list"
       },
       "destination_input": "listRef"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_bundle_to_read_drafts_wrap_bundle",
+      "name": "email-drafting-agent__read_bundle_to_read_drafts_wrap_bundle",
       "source_node": {
-        "$component_ref": "drafts-read_bundle"
+        "$component_ref": "email-drafting-agent__read_bundle"
       },
       "source_output": "data",
       "destination_node": {
-        "$component_ref": "drafts-read_drafts_wrap"
+        "$component_ref": "email-drafting-agent__read_drafts_wrap"
       },
       "destination_input": "bundle"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_list_to_read_drafts_wrap_listType",
+      "name": "email-drafting-agent__read_list_to_read_drafts_wrap_listType",
       "source_node": {
-        "$component_ref": "drafts-read_list"
+        "$component_ref": "email-drafting-agent__read_list"
       },
       "source_output": "type",
       "destination_node": {
-        "$component_ref": "drafts-read_drafts_wrap"
+        "$component_ref": "email-drafting-agent__read_drafts_wrap"
       },
       "destination_input": "listType"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_list_to_read_drafts_wrap_listData",
+      "name": "email-drafting-agent__read_list_to_read_drafts_wrap_listData",
       "source_node": {
-        "$component_ref": "drafts-read_list"
+        "$component_ref": "email-drafting-agent__read_list"
       },
       "source_output": "data",
       "destination_node": {
-        "$component_ref": "drafts-read_drafts_wrap"
+        "$component_ref": "email-drafting-agent__read_drafts_wrap"
       },
       "destination_input": "listData"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_drafts_wrap_to_read_drafts_text",
+      "name": "email-drafting-agent__read_drafts_wrap_to_read_drafts_text",
       "source_node": {
-        "$component_ref": "drafts-read_drafts_wrap"
+        "$component_ref": "email-drafting-agent__read_drafts_wrap"
       },
       "source_output": "output",
       "destination_node": {
-        "$component_ref": "drafts-read_drafts"
+        "$component_ref": "email-drafting-agent__read_drafts"
       },
       "destination_input": "text"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_drafts_to_read_drafts_branch_verdict",
+      "name": "email-drafting-agent__read_drafts_to_read_drafts_branch_verdict",
       "source_node": {
-        "$component_ref": "drafts-read_drafts"
+        "$component_ref": "email-drafting-agent__read_drafts"
       },
       "source_output": "verdict",
       "destination_node": {
-        "$component_ref": "drafts-read_drafts_branch"
+        "$component_ref": "email-drafting-agent__read_drafts_branch"
       },
       "destination_input": "verdict"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_drafts_to_read_drafts_refuse_sentence",
+      "name": "email-drafting-agent__read_drafts_to_read_drafts_refuse_sentence",
       "source_node": {
-        "$component_ref": "drafts-read_drafts"
+        "$component_ref": "email-drafting-agent__read_drafts"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "drafts-read_drafts_refuse"
+        "$component_ref": "email-drafting-agent__read_drafts_refuse"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_drafts_to_read_drafts_refused_sentence",
+      "name": "email-drafting-agent__read_drafts_to_read_drafts_refused_sentence",
       "source_node": {
-        "$component_ref": "drafts-read_drafts"
+        "$component_ref": "email-drafting-agent__read_drafts"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "drafts-read_drafts_refused"
+        "$component_ref": "email-drafting-agent__read_drafts_refused"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_check_bundle_wrap_confirmedRecipientsRef",
+      "name": "email-drafting-agent__start_to_check_bundle_wrap_confirmedRecipientsRef",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "confirmedRecipientsRef",
       "destination_node": {
-        "$component_ref": "drafts-check_bundle_wrap"
+        "$component_ref": "email-drafting-agent__check_bundle_wrap"
       },
       "destination_input": "confirmedRecipientsRef"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_drafts_to_file_drafts_draftBundle",
+      "name": "email-drafting-agent__read_drafts_to_file_drafts_draftBundle",
       "source_node": {
-        "$component_ref": "drafts-read_drafts"
+        "$component_ref": "email-drafting-agent__read_drafts"
       },
       "source_output": "draftBundle",
       "destination_node": {
-        "$component_ref": "drafts-file_drafts"
+        "$component_ref": "email-drafting-agent__file_drafts"
       },
       "destination_input": "draftBundle"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-read_drafts_to_end_recipients",
+      "name": "email-drafting-agent__read_drafts_to_end_recipients",
       "source_node": {
-        "$component_ref": "drafts-read_drafts"
+        "$component_ref": "email-drafting-agent__read_drafts"
       },
       "source_output": "recipients",
       "destination_node": {
-        "$component_ref": "drafts-end"
+        "$component_ref": "email-drafting-agent__end"
       },
       "destination_input": "recipients"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-approval_gate_to_end_userResponse",
+      "name": "email-drafting-agent__approval_gate_to_end_userResponse",
       "source_node": {
-        "$component_ref": "drafts-approval_gate"
+        "$component_ref": "email-drafting-agent__approval_gate"
       },
       "source_output": "userResponse",
       "destination_node": {
-        "$component_ref": "drafts-end"
+        "$component_ref": "email-drafting-agent__end"
       },
       "destination_input": "userResponse"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_file_drafts_agent_run_id",
+      "name": "email-drafting-agent__start_to_file_drafts_agent_run_id",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "drafts-file_drafts"
+        "$component_ref": "email-drafting-agent__file_drafts"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-file_drafts_to_approval_gate_reviewTargets",
+      "name": "email-drafting-agent__file_drafts_to_approval_gate_reviewTargets",
       "source_node": {
-        "$component_ref": "drafts-file_drafts"
+        "$component_ref": "email-drafting-agent__file_drafts"
       },
       "source_output": "reviewTargets",
       "destination_node": {
-        "$component_ref": "drafts-approval_gate"
+        "$component_ref": "email-drafting-agent__approval_gate"
       },
       "destination_input": "reviewTargets"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-file_drafts_to_end_approvedBodyArtifacts",
+      "name": "email-drafting-agent__file_drafts_to_end_approvedBodyArtifacts",
       "source_node": {
-        "$component_ref": "drafts-file_drafts"
+        "$component_ref": "email-drafting-agent__file_drafts"
       },
       "source_output": "artifacts",
       "destination_node": {
-        "$component_ref": "drafts-end"
+        "$component_ref": "email-drafting-agent__end"
       },
       "destination_input": "approvedBodyArtifacts"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "drafts-start_to_end_callToAction",
+      "name": "email-drafting-agent__start_to_end_callToAction",
       "source_node": {
-        "$component_ref": "drafts-start"
+        "$component_ref": "email-drafting-agent__start"
       },
       "source_output": "callToAction",
       "destination_node": {
-        "$component_ref": "drafts-end"
+        "$component_ref": "email-drafting-agent__end"
       },
       "destination_input": "callToAction"
     }
   ],
   "$referenced_components": {
-    "drafts-start": {
+    "email-drafting-agent__start": {
       "component_type": "StartNode",
-      "id": "drafts-start",
+      "id": "email-drafting-agent__start",
       "name": "Inputs",
       "metadata": {
         "cinatra": {
@@ -1180,9 +1180,9 @@
         }
       ]
     },
-    "drafts-draft": {
+    "email-drafting-agent__draft": {
       "component_type": "ApiNode",
-      "id": "drafts-draft",
+      "id": "email-drafting-agent__draft",
       "name": "Draft emails",
       "url": "{{CINATRA_BASE_URL}}/api/llm-bridge",
       "http_method": "POST",
@@ -1246,9 +1246,9 @@
         }
       ]
     },
-    "drafts-read_drafts_refs_wrap": {
+    "email-drafting-agent__read_drafts_refs_wrap": {
       "component_type": "PluginTemplateNode",
-      "id": "drafts-read_drafts_refs_wrap",
+      "id": "email-drafting-agent__read_drafts_refs_wrap",
       "name": "Hand the saved bundle's reference to its check",
       "metadata": {
         "cinatra": {
@@ -1279,9 +1279,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "drafts-read_drafts_refs": {
+    "email-drafting-agent__read_drafts_refs": {
       "component_type": "PluginExtractNode",
-      "id": "drafts-read_drafts_refs",
+      "id": "email-drafting-agent__read_drafts_refs",
       "name": "Check that the run names a saved draft bundle",
       "metadata": {
         "cinatra": {
@@ -1328,9 +1328,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "drafts-read_drafts_refs_branch": {
+    "email-drafting-agent__read_drafts_refs_branch": {
       "component_type": "BranchingNode",
-      "id": "drafts-read_drafts_refs_branch",
+      "id": "email-drafting-agent__read_drafts_refs_branch",
       "name": "Read the bundle only when the run names one",
       "metadata": {
         "cinatra": {
@@ -1354,9 +1354,9 @@
         "ok": "ok"
       }
     },
-    "drafts-read_drafts_refs_refuse": {
+    "email-drafting-agent__read_drafts_refs_refuse": {
       "component_type": "ApiNode",
-      "id": "drafts-read_drafts_refs_refuse",
+      "id": "email-drafting-agent__read_drafts_refs_refuse",
       "name": "Fail the run with the sentence of read_drafts_refs",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -1395,9 +1395,9 @@
         }
       }
     },
-    "drafts-read_drafts_refs_refused": {
+    "email-drafting-agent__read_drafts_refs_refused": {
       "component_type": "OutputMessageNode",
-      "id": "drafts-read_drafts_refs_refused",
+      "id": "email-drafting-agent__read_drafts_refs_refused",
       "name": "Nothing is filed",
       "inputs": [
         {
@@ -1414,9 +1414,9 @@
         }
       }
     },
-    "drafts-read_bundle": {
+    "email-drafting-agent__read_bundle": {
       "component_type": "ApiNode",
-      "id": "drafts-read_bundle",
+      "id": "email-drafting-agent__read_bundle",
       "name": "Read the saved draft bundle",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -1464,9 +1464,9 @@
         }
       }
     },
-    "drafts-check_bundle_wrap": {
+    "email-drafting-agent__check_bundle_wrap": {
       "component_type": "PluginTemplateNode",
-      "id": "drafts-check_bundle_wrap",
+      "id": "email-drafting-agent__check_bundle_wrap",
       "name": "Hand the saved bundle to its check",
       "metadata": {
         "cinatra": {
@@ -1506,9 +1506,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "drafts-check_bundle": {
+    "email-drafting-agent__check_bundle": {
       "component_type": "PluginExtractNode",
-      "id": "drafts-check_bundle",
+      "id": "email-drafting-agent__check_bundle",
       "name": "Check the saved draft bundle",
       "metadata": {
         "cinatra": {
@@ -1555,9 +1555,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "drafts-check_bundle_branch": {
+    "email-drafting-agent__check_bundle_branch": {
       "component_type": "BranchingNode",
-      "id": "drafts-check_bundle_branch",
+      "id": "email-drafting-agent__check_bundle_branch",
       "name": "Read the approved list only for a bundle that holds",
       "metadata": {
         "cinatra": {
@@ -1581,9 +1581,9 @@
         "ok": "ok"
       }
     },
-    "drafts-check_bundle_refuse": {
+    "email-drafting-agent__check_bundle_refuse": {
       "component_type": "ApiNode",
-      "id": "drafts-check_bundle_refuse",
+      "id": "email-drafting-agent__check_bundle_refuse",
       "name": "Fail the run with the sentence of check_bundle",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -1622,9 +1622,9 @@
         }
       }
     },
-    "drafts-check_bundle_refused": {
+    "email-drafting-agent__check_bundle_refused": {
       "component_type": "OutputMessageNode",
-      "id": "drafts-check_bundle_refused",
+      "id": "email-drafting-agent__check_bundle_refused",
       "name": "Nothing is filed",
       "inputs": [
         {
@@ -1641,9 +1641,9 @@
         }
       }
     },
-    "drafts-read_list": {
+    "email-drafting-agent__read_list": {
       "component_type": "ApiNode",
-      "id": "drafts-read_list",
+      "id": "email-drafting-agent__read_list",
       "name": "Read the approved recipient list",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -1691,9 +1691,9 @@
         }
       }
     },
-    "drafts-read_drafts_wrap": {
+    "email-drafting-agent__read_drafts_wrap": {
       "component_type": "PluginTemplateNode",
-      "id": "drafts-read_drafts_wrap",
+      "id": "email-drafting-agent__read_drafts_wrap",
       "name": "Hand the drafts and the approved list to the binding",
       "metadata": {
         "cinatra": {
@@ -1732,9 +1732,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "drafts-read_drafts": {
+    "email-drafting-agent__read_drafts": {
       "component_type": "PluginExtractNode",
-      "id": "drafts-read_drafts",
+      "id": "email-drafting-agent__read_drafts",
       "name": "Bind each draft to exactly one approved recipient",
       "metadata": {
         "cinatra": {
@@ -1803,9 +1803,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "drafts-read_drafts_branch": {
+    "email-drafting-agent__read_drafts_branch": {
       "component_type": "BranchingNode",
-      "id": "drafts-read_drafts_branch",
+      "id": "email-drafting-agent__read_drafts_branch",
       "name": "File the drafts only when every draft is bound",
       "metadata": {
         "cinatra": {
@@ -1829,9 +1829,9 @@
         "ok": "ok"
       }
     },
-    "drafts-read_drafts_refuse": {
+    "email-drafting-agent__read_drafts_refuse": {
       "component_type": "ApiNode",
-      "id": "drafts-read_drafts_refuse",
+      "id": "email-drafting-agent__read_drafts_refuse",
       "name": "Fail the run with the sentence of read_drafts",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -1870,9 +1870,9 @@
         }
       }
     },
-    "drafts-read_drafts_refused": {
+    "email-drafting-agent__read_drafts_refused": {
       "component_type": "OutputMessageNode",
-      "id": "drafts-read_drafts_refused",
+      "id": "email-drafting-agent__read_drafts_refused",
       "name": "Nothing is filed",
       "inputs": [
         {
@@ -1889,9 +1889,9 @@
         }
       }
     },
-    "drafts-end": {
+    "email-drafting-agent__end": {
       "component_type": "EndNode",
-      "id": "drafts-end",
+      "id": "email-drafting-agent__end",
       "name": "End",
       "outputs": [
         {
@@ -1953,9 +1953,9 @@
         }
       ]
     },
-    "drafts-file_drafts": {
+    "email-drafting-agent__file_drafts": {
       "component_type": "ApiNode",
-      "id": "drafts-file_drafts",
+      "id": "email-drafting-agent__file_drafts",
       "name": "File each drafted body for the review",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -1968,7 +1968,7 @@
           "content": "{# pyagentspec-input-hint (do not remove): {{ draftBundle }} #}{{ draftBundle.draftedEmails | tojson }}",
           "memberContentField": "body",
           "memberTitleField": "subject",
-          "node_id": "drafts-file_drafts"
+          "node_id": "email-drafting-agent__file_drafts"
         },
         "agent_run_id": "{{ agent_run_id }}"
       },
@@ -2018,9 +2018,9 @@
         }
       }
     },
-    "drafts-approval_gate": {
+    "email-drafting-agent__approval_gate": {
       "component_type": "InputMessageNode",
-      "id": "drafts-approval_gate",
+      "id": "email-drafting-agent__approval_gate",
       "name": "Review drafts",
       "metadata": {
         "cinatra": {
@@ -2061,10 +2061,10 @@
         }
       ]
     },
-    "drafts-uuid_match": {
+    "email-drafting-agent__uuid_match": {
       "component_type": "PluginRegexNode",
-      "id": "drafts-uuid_match",
-      "name": "drafts-uuid_match",
+      "id": "email-drafting-agent__uuid_match",
+      "name": "email-drafting-agent__uuid_match",
       "metadata": {
         "cinatra": {
           "publishes": false
@@ -2095,10 +2095,10 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "drafts-check_inputs_predicate": {
+    "email-drafting-agent__check_inputs_predicate": {
       "component_type": "PluginTemplateNode",
-      "id": "drafts-check_inputs_predicate",
-      "name": "drafts-check_inputs_predicate",
+      "id": "email-drafting-agent__check_inputs_predicate",
+      "name": "email-drafting-agent__check_inputs_predicate",
       "metadata": {
         "cinatra": {
           "publishes": false
@@ -2127,10 +2127,10 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "drafts-check_inputs": {
+    "email-drafting-agent__check_inputs": {
       "component_type": "BranchingNode",
-      "id": "drafts-check_inputs",
-      "name": "drafts-check_inputs",
+      "id": "email-drafting-agent__check_inputs",
+      "name": "email-drafting-agent__check_inputs",
       "metadata": {
         "cinatra": {
           "purpose": "skip-data_gate-when-confirmedRecipientsRef-is-valid-uuid"
@@ -2153,9 +2153,9 @@
         "no_campaign": "no_campaign"
       }
     },
-    "drafts-inputs_missing": {
+    "email-drafting-agent__inputs_missing": {
       "component_type": "OutputMessageNode",
-      "id": "drafts-inputs_missing",
+      "id": "email-drafting-agent__inputs_missing",
       "name": "No recipients to draft for",
       "inputs": [],
       "message": "This run stopped before drafting: no approved recipient list reached the drafting step, so there was nobody to write to. Start the campaign again and approve a recipient list first.",
@@ -2165,9 +2165,9 @@
         }
       }
     },
-    "drafts-campaign_missing": {
+    "email-drafting-agent__campaign_missing": {
       "component_type": "OutputMessageNode",
-      "id": "drafts-campaign_missing",
+      "id": "email-drafting-agent__campaign_missing",
       "name": "No campaign to draft for",
       "inputs": [],
       "message": "This run stopped before drafting: it has no usable campaign (none was given, or the value is not a campaign id), and every email body is filed and reviewed for one campaign, so nothing was drafted. Start the drafting from its campaign.",
@@ -2177,10 +2177,10 @@
         }
       }
     },
-    "drafts-campaign_match": {
+    "email-drafting-agent__campaign_match": {
       "component_type": "PluginRegexNode",
-      "id": "drafts-campaign_match",
-      "name": "drafts-campaign_match",
+      "id": "email-drafting-agent__campaign_match",
+      "name": "email-drafting-agent__campaign_match",
       "metadata": {
         "cinatra": {
           "publishes": false,

@@ -7,7 +7,7 @@
 // nothing. These tests pin the members of the bridge output that was measured
 // free-form, so a future edit cannot silently drop it back to a bare
 // `{"type": "object"}`:
-//   - `recipients-generate / confirmedRecipients` — the per-row shape the
+//   - `email-recipient-selection-agent__generate / confirmedRecipients` — the per-row shape the
 //     node's own system prompt spells out (Step 4 / the objects_save call in
 //     Step 5).
 // The send is a bridge step again since cinatra#4860: the model calls
@@ -82,12 +82,12 @@ function assertDeclaredMembers(where, schema, expectedKeys) {
   }
 }
 
-test("recipients-generate / confirmedRecipients declares its item members", () => {
-  const output = bridgeOutput("recipients-generate", "confirmedRecipients");
+test("email-recipient-selection-agent__generate / confirmedRecipients declares its item members", () => {
+  const output = bridgeOutput("email-recipient-selection-agent__generate", "confirmedRecipients");
   assert.equal(output.type, "array");
   const items = output.json_schema?.items;
   assertDeclaredMembers(
-    "recipients-generate / confirmedRecipients items",
+    "email-recipient-selection-agent__generate / confirmedRecipients items",
     items,
     ["contactId", "name", "title", "email", "accountId", "accountName"],
   );

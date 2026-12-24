@@ -23,12 +23,12 @@ const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
 
 const deliveryFlow = oas.$referenced_components["email-delivery-subflow"];
 const steps = deliveryFlow.$referenced_components;
-const REF_WRAP = "sender-file_ref_wrap";
-const READ = "sender-read_file_list";
-const BUILD = "sender-file_list";
-const BRANCH = "sender-file_list_branch";
-const FILING = "sender-file_recipients";
-const AFTER = "sender-send_inputs_wrap";
+const REF_WRAP = "email-delivery-agent__file_ref_wrap";
+const READ = "email-delivery-agent__read_file_list";
+const BUILD = "email-delivery-agent__file_list";
+const BRANCH = "email-delivery-agent__file_list_branch";
+const FILING = "email-delivery-agent__file_recipients";
+const AFTER = "email-delivery-agent__send_inputs_wrap";
 const FORMER_TOOL = "recipient_records";
 
 const refOf = (node) => (node && typeof node === "object" ? node.$component_ref : undefined);
@@ -62,20 +62,20 @@ test("(8) the delivery copy files the recipient records before the send", () => 
   for (const id of [REF_WRAP, READ, BUILD, BRANCH, FILING]) {
     assert.ok((deliveryFlow.nodes ?? []).some((n) => refOf(n) === id), `the delivery copy has no ${id} step`);
   }
-  assert.ok(hasEdge("sender-start", REF_WRAP), "the filing does not start the copy");
-  assert.ok(hasEdge(REF_WRAP, "sender-file_ref"));
-  assert.ok(hasEdge("sender-file_ref", "sender-file_ref_branch"));
-  assert.ok(hasEdge("sender-file_ref_branch", READ, "ok"), "the list is read without the check's ok");
-  assert.ok(hasEdge(READ, "sender-file_list_wrap"));
-  assert.ok(hasEdge("sender-file_list_wrap", BUILD));
+  assert.ok(hasEdge("email-delivery-agent__start", REF_WRAP), "the filing does not start the copy");
+  assert.ok(hasEdge(REF_WRAP, "email-delivery-agent__file_ref"));
+  assert.ok(hasEdge("email-delivery-agent__file_ref", "email-delivery-agent__file_ref_branch"));
+  assert.ok(hasEdge("email-delivery-agent__file_ref_branch", READ, "ok"), "the list is read without the check's ok");
+  assert.ok(hasEdge(READ, "email-delivery-agent__file_list_wrap"));
+  assert.ok(hasEdge("email-delivery-agent__file_list_wrap", BUILD));
   assert.ok(hasEdge(BUILD, BRANCH));
   // The records are saved only for a checked list that has recipients; an empty list files nothing and goes on.
   assert.ok(hasEdge(BRANCH, FILING, "ok"), "the records are not saved on the check's ok");
   assert.ok(hasEdge(BRANCH, AFTER, "none"), "an empty list does not go on without a save");
-  assert.ok(hasEdge(BRANCH, "sender-file_list_refuse", "default"), "a refused list does not end the run");
+  assert.ok(hasEdge(BRANCH, "email-delivery-agent__file_list_refuse", "default"), "a refused list does not end the run");
   // The read of what the send mails follows the filing.
   assert.ok(hasEdge(FILING, AFTER), "the read does not follow the filing step");
-  assert.equal(deliveryFlow.$referenced_components["sender-send"], undefined, "the send is still inside the copy");
+  assert.equal(deliveryFlow.$referenced_components["email-delivery-agent__send"], undefined, "the send is still inside the copy");
   const top = (oas.control_flow_connections ?? []).map((e) => [refOf(e.from_node), refOf(e.to_node)]);
   assert.ok(top.some(([f, t]) => f === "sender_flow" && t === "send"), "the send does not follow the copy");
 });
@@ -83,15 +83,15 @@ test("(8) the delivery copy files the recipient records before the send", () => 
 test("(8) the filing is handed the run, the confirmed recipient list and the campaign", () => {
   // The list the filing reads is the run's confirmed recipient list: the object the recipients review updates in
   // place, so a recipient removed on the review is not filed.
-  assert.ok(hasDataEdge("sender-start", "confirmedRecipientsRef", REF_WRAP, "confirmedRecipientsRef"));
-  assert.ok(hasDataEdge("sender-file_ref", "listRef", READ, "listRef"));
-  assert.ok(hasDataEdge("sender-start", "agent_run_id", READ, "agent_run_id"));
+  assert.ok(hasDataEdge("email-delivery-agent__start", "confirmedRecipientsRef", REF_WRAP, "confirmedRecipientsRef"));
+  assert.ok(hasDataEdge("email-delivery-agent__file_ref", "listRef", READ, "listRef"));
+  assert.ok(hasDataEdge("email-delivery-agent__start", "agent_run_id", READ, "agent_run_id"));
   assert.equal(steps[READ].data.tool, "objects_read");
   assert.equal(steps[READ].data.input.objectId, "{{ listRef }}");
-  assert.ok(hasDataEdge(READ, "type", "sender-file_list_wrap", "type"));
-  assert.ok(hasDataEdge(READ, "data", "sender-file_list_wrap", "data"));
-  assert.ok(hasDataEdge("sender-start", "campaignId", "sender-file_list_wrap", "campaignId"));
-  assert.ok(hasDataEdge("sender-file_list_wrap", "output", BUILD, "text"));
+  assert.ok(hasDataEdge(READ, "type", "email-delivery-agent__file_list_wrap", "type"));
+  assert.ok(hasDataEdge(READ, "data", "email-delivery-agent__file_list_wrap", "data"));
+  assert.ok(hasDataEdge("email-delivery-agent__start", "campaignId", "email-delivery-agent__file_list_wrap", "campaignId"));
+  assert.ok(hasDataEdge("email-delivery-agent__file_list_wrap", "output", BUILD, "text"));
 });
 
 test("(8) the records are saved by the host's save-many step, one per confirmed recipient", () => {
@@ -101,7 +101,7 @@ test("(8) the records are saved by the host's save-many step, one per confirmed 
   assert.equal(save.data.input.type, "@cinatra-ai/email:recipient");
   assert.match(save.data.input.items, /\{\{ items \| tojson \}\}/, "the save does not take the built records");
   assert.ok(hasDataEdge(BUILD, "items", FILING, "items"), "the save is not handed the records the check built");
-  assert.ok(hasDataEdge("sender-start", "agent_run_id", FILING, "agent_run_id"));
+  assert.ok(hasDataEdge("email-delivery-agent__start", "agent_run_id", FILING, "agent_run_id"));
   // The step that builds the records reads the list the review kept, at most 50 rows, and keys a recipient by its
   // contact or by its address with the domain in lower case, as the delivery steps do.
   const build = steps[BUILD].output_values.items;

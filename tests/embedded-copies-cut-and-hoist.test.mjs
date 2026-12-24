@@ -18,14 +18,13 @@
 //
 // The end-to-end arm feeds the committed delivery snapshot
 // (scripts/children/email-delivery-agent.oas.json: cinatra-ai/email-delivery-agent
-// 103bc7b13afee3ef9ee172e0ca855495e9792cd0, cinatra/oas.json blob
-// cd6a7765949fc1e79dfb3670cb73f6e1e2e1d325; its call to action is a hidden input
-// with an empty default since that commit) through the committed delivery
-// group of scripts/embedded-copies.json and compares the result with the two
-// fixtures the delivery pack ships at that commit
-// (tests/fixtures/email-outreach-delivery-subflow.json, blob
-// 6d2c1746b93f8f545eef57dd9f7d48fddd8631fa, and
-// tests/fixtures/email-outreach-delivery-send.json, blob
+// 3759766124465c980afe284cbe7c103c56a40a78, cinatra/oas.json blob
+// 5b141820f03270fc1584b8da3c0be7edf382b7ae) through the committed delivery
+// group of scripts/embedded-copies.json and compares the result, without its
+// source record, with the fixture of the copy (the delivery pack's fixture of
+// that commit but for the step prefix and the place of the start's edge; blob
+// a5c6a740b7728d4fb19ebf139860f3fc7313c5d5) and with the send step's fixture
+// (tests/fixtures/email-outreach-delivery-send.json, blob
 // 5a8eb0b15acf5dea5485e94e49e0dbf8c497689a), byte for byte, and with what the
 // committed outreach flow carries. The delivery flow at 0505839 (blob
 // 3a91369cba0a30973847213854dea6aa5e92ba54) stays as
@@ -58,6 +57,8 @@ import {
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const refOf = (node) => node?.$component_ref;
+/** A copy without its source record, the one member the outreach adds to what the child's pack expects. */
+const withoutRecord = ({ metadata, ...copy }) => copy;
 const fixture = (name) => readFileSync(path.join(ROOT, "tests", "fixtures", name), "utf8");
 
 const R_DECL = { title: "r", type: "object", json_schema: { type: "object", properties: { k: { type: "string" } } } };
@@ -536,24 +537,29 @@ const DELIVERY_SHAPE = [
   shape("omit-input", { step: "start", input: "senderEmail" }),
   ...["recipients", "emailBodies", "callToAction"].map((output) => shape("add-output", { step: "end", from: "resolve_send", output })),
   ...["recipients", "emailBodies", "callToAction"].map((output) => shape("data-edge", { from: "resolve_send", to: "end", output, input: output })),
+  ...[
+    "sender_given_wrap", "sender_given", "sender_given_branch", "sender_list", "sender_rows_wrap", "sender_rows",
+    "sender_rows_branch", "sender_gate", "sender_wrap", "sender_value", "sender_branch", "sender_refuse", "sender_refused",
+  ].map((step) => shape("omit-step", { step })),
+  shape("control-edge", { from: "start", to: "file_ref_wrap" }),
   shape("control-edge", { from: "resolve_send_branch", branch: "ok", to: "end" }),
 ];
 
 /** The committed delivery group of scripts/embedded-copies.json. */
 const deliveryGroup = loadList().find((group) => group.copyId === "email-delivery-subflow");
 
-test("(3089) the committed delivery snapshot and group give exactly the delivery pack's two fixtures and the committed flow", () => {
+test("(3089) the committed delivery snapshot and group give exactly the delivery pack's two steps and the committed flow", () => {
   assert.equal(deliveryGroup.repository, DELIVERY);
-  assert.equal(deliveryGroup.commit, "103bc7b13afee3ef9ee172e0ca855495e9792cd0");
-  assert.equal(deliveryGroup.blob, "cd6a7765949fc1e79dfb3670cb73f6e1e2e1d325");
+  assert.equal(deliveryGroup.commit, "3759766124465c980afe284cbe7c103c56a40a78");
+  assert.equal(deliveryGroup.blob, "5b141820f03270fc1584b8da3c0be7edf382b7ae");
   const source = readFileSync(path.join(ROOT, deliveryGroup.snapshot));
-  assert.equal(gitBlobSha(source), deliveryGroup.blob, "the snapshot is not the delivery flow at 103bc7b");
+  assert.equal(gitBlobSha(source), deliveryGroup.blob, "the snapshot is not the delivery flow at 3759766");
   const deliveryChild = loadChild(deliveryGroup);
   const subflowText = fixture("email-outreach-delivery-subflow.json");
   const sendText = fixture("email-outreach-delivery-send.json");
-  assert.equal(gitBlobSha(Buffer.from(subflowText)), "6d2c1746b93f8f545eef57dd9f7d48fddd8631fa");
+  assert.equal(gitBlobSha(Buffer.from(subflowText)), "a5c6a740b7728d4fb19ebf139860f3fc7313c5d5");
   assert.equal(gitBlobSha(Buffer.from(sendText)), "5a8eb0b15acf5dea5485e94e49e0dbf8c497689a");
-  assert.equal(deliveryGroup.declared.length, 15);
+  assert.equal(deliveryGroup.declared.length, 29);
   assert.deepEqual(deliveryGroup.declared.map(({ reason, ...rest }) => rest), DELIVERY_SHAPE);
   assert.ok(deliveryGroup.declared.every((entry) => typeof entry.reason === "string" && entry.reason.trim() !== ""));
   assert.deepEqual(deliveryGroup.hoist, [
@@ -561,7 +567,7 @@ test("(3089) the committed delivery snapshot and group give exactly the delivery
     { step: "read_items_used", as: "read_items_used", declared: [], blob: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32" },
   ]);
 
-  assert.equal(serialize(generateCopy(deliveryChild, deliveryGroup)), subflowText);
+  assert.equal(serialize(withoutRecord(generateCopy(deliveryChild, deliveryGroup))), subflowText);
   const hoists = generateHoists(deliveryChild, deliveryGroup);
   assert.deepEqual(hoists.map((h) => h.as), ["send", "read_items_used"]);
   assert.equal(serialize(hoists[0].node), sendText);
@@ -571,13 +577,13 @@ test("(3089) the committed delivery snapshot and group give exactly the delivery
   // Through the parent: the committed outreach flow carries the copy in place and the send at its top level.
   const outreach = JSON.parse(readFileSync(path.join(ROOT, "cinatra", "oas.json"), "utf8"));
   assert.equal(Object.hasOwn(outreach.$referenced_components, "send"), true);
-  assert.equal(serialize(outreach.$referenced_components["email-delivery-subflow"]), subflowText);
+  assert.equal(serialize(withoutRecord(outreach.$referenced_components["email-delivery-subflow"])), subflowText);
   assert.equal(serialize(outreach.$referenced_components.send), sendText);
   assert.equal(serialize(outreach.$referenced_components.read_items_used), serialize(hoists[1].node));
   assert.ok(outreach.nodes.some((node) => refOf(node) === "send"), "the parent does not list the send among its nodes");
   assert.ok(outreach.nodes.some((node) => refOf(node) === "read_items_used"), "the parent does not list the read step among its nodes");
   const flow = generateFlow(outreach, [deliveryGroup], [deliveryChild]);
-  assert.equal(serialize(flow.$referenced_components["email-delivery-subflow"]), subflowText);
+  assert.equal(serialize(withoutRecord(flow.$referenced_components["email-delivery-subflow"])), subflowText);
   assert.equal(serialize(flow.$referenced_components.send), sendText);
   assert.deepEqual(flow.nodes, outreach.nodes, "the generator changed the parent's nodes");
 });
@@ -635,7 +641,7 @@ test("(3089) each of the delivery group's entries is needed: leaving one out cha
     const fewer = { ...deliveryGroup, declared: deliveryGroup.declared.filter((_, i) => i !== at) };
     let text = null;
     try {
-      text = serialize(generateCopy(deliveryChild, fewer));
+      text = serialize(withoutRecord(generateCopy(deliveryChild, fewer)));
     } catch {
       continue;
     }
@@ -810,7 +816,7 @@ test("(3089) omit-input of the drafting child's template step input is refused, 
     ...drafting.declared,
     { child: drafting.repository, kind: "omit-input", step: "check_inputs_predicate", input: "matches", reason: "probe" },
   ];
-  refused(() => generateCopy(source, { ...drafting, declared }), drafting.repository, "drafts-check_inputs_predicate renders matches");
+  refused(() => generateCopy(source, { ...drafting, declared }), drafting.repository, "email-drafting-agent__check_inputs_predicate renders matches");
 });
 
 /** The small child with one more step `tpl` of the given kind, taking `a` and `xs`, with one template text. */

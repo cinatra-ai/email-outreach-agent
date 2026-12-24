@@ -380,29 +380,29 @@ test("on every road the setup is given a call to action that is not empty", () =
 test("the delivery copy never asks for the call to action, and a blank one is refused before the send, nothing read", () => {
   const copy = refs["email-delivery-subflow"];
   const steps = copy.$referenced_components;
-  const start = steps["sender-start"];
+  const start = steps["email-delivery-agent__start"];
   const declared = start.inputs.find((i) => i.title === "callToAction");
   assert.ok(!(start.metadata.cinatra.required ?? []).includes("callToAction"), "the copy asks the person for it again");
   assert.ok(start.metadata.cinatra.hidden.includes("callToAction"));
   assert.equal(declared.default, "");
   assert.equal(copy.inputs.find((i) => i.title === "callToAction").default, "");
   // What the copy does with each value, from its check to the next step.
-  const check = steps["sender-send_inputs"];
-  const branch = steps["sender-send_inputs_branch"];
+  const check = steps["email-delivery-agent__send_inputs"];
+  const branch = steps["email-delivery-agent__send_inputs_branch"];
   const next = (from, on) => copy.control_flow_connections.filter((e) => refOf(e.from_node) === from && (e.from_branch ?? undefined) === on).map((e) => refOf(e.to_node));
   const judged = (callToAction) => {
     const bodies = [{ artifactId: "a-1", representationRevisionId: "r-1" }];
     const given = { confirmedRecipientsRef: "list-1", approvedDraftBundleRef: "bundle-1", emailBodies: bodies, callToAction };
-    const { verdict, sentence } = extract(check, renderTemplate(steps["sender-send_inputs_wrap"], given));
+    const { verdict, sentence } = extract(check, renderTemplate(steps["email-delivery-agent__send_inputs_wrap"], given));
     return { sentence, next: next(branch.id, Object.hasOwn(branch.mapping, verdict) ? branch.mapping[verdict] : "default") };
   };
   for (const blank of [declared.default, " \t\n ", null]) {
     const { sentence, next: to } = judged(blank);
     assert.match(sentence, /^CALL_TO_ACTION_MISSING: /, JSON.stringify(blank));
-    assert.deepEqual(to, ["sender-send_inputs_refuse"]);
+    assert.deepEqual(to, ["email-delivery-agent__send_inputs_refuse"]);
   }
-  assert.equal(steps["sender-send_inputs_refuse"].data.tool, "run_refuse");
-  assert.deepEqual(judged("Reply to this email").next, ["sender-read_send_list"]);
+  assert.equal(steps["email-delivery-agent__send_inputs_refuse"].data.tool, "run_refuse");
+  assert.deepEqual(judged("Reply to this email").next, ["email-delivery-agent__read_send_list"]);
 });
 
 // --- what the steps declare --------------------------------------------------
@@ -435,7 +435,7 @@ function bridgeSteps(node, out = new Map()) {
 test("every step that calls the model bridge, at any depth, names the calling agent, as the application's flow check requires", () => {
   // The bridge resolves the calling agent by the bare agent_id; a bridge step without one is refused when the flow is checked.
   const steps = bridgeSteps(oas);
-  for (const id of ["cta_pages", "recipients-generate", "drafts-draft"]) assert.ok(steps.has(id), `the bridge step ${id} is read`);
+  for (const id of ["cta_pages", "email-recipient-selection-agent__generate", "email-drafting-agent__draft"]) assert.ok(steps.has(id), `the bridge step ${id} is read`);
   for (const [id, c] of steps) assert.ok(typeof c.data?.agent_id === "string" && c.data.agent_id.length > 0, `${id} names no agent_id`);
   assert.equal(steps.get("cta_pages").data.agent_id, "email-outreach-agent");
 });

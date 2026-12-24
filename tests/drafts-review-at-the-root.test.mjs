@@ -77,13 +77,13 @@ test("the drafts review is an InputMessageNode of the root flow and carries the 
 });
 
 test("the copy hands out its input check's verdict, and the root branches on it", () => {
-  const predicate = inner["drafts-check_inputs_predicate"];
+  const predicate = inner["email-drafting-agent__check_inputs_predicate"];
   // The verdicts the check writes: present, missing, no_campaign.
   assert.deepEqual([...predicate.template.matchAll(/%\}(\w+)\{%/g)].map((m) => m[1]), ["missing", "present", "no_campaign"]);
   assert.ok(copy.outputs.some((o) => o.title === "output"), "the copy does not hand out the verdict");
   assert.deepEqual(
-    copy.data_flow_connections.filter((e) => refOf(e.destination_node) === "drafts-end" && e.destination_input === "output").map((e) => `${refOf(e.source_node)}.${e.source_output}`),
-    ["drafts-check_inputs_predicate.output"],
+    copy.data_flow_connections.filter((e) => refOf(e.destination_node) === "email-drafting-agent__end" && e.destination_input === "output").map((e) => `${refOf(e.source_node)}.${e.source_output}`),
+    ["email-drafting-agent__check_inputs_predicate.output"],
   );
   const branch = refs[BRANCH];
   assert.equal(branch.component_type, "BranchingNode");
@@ -102,19 +102,19 @@ test("the copy hands out its input check's verdict, and the root branches on it"
 });
 
 test("the two early-end paths state their reason and end the run without reaching the review", () => {
-  const check = inner["drafts-check_inputs"];
+  const check = inner["email-drafting-agent__check_inputs"];
   const branch = refs[BRANCH];
   for (const [verdict, stop, reason] of [
-    ["missing", "drafts-inputs_missing", /no approved recipient list/],
-    ["no_campaign", "drafts-campaign_missing", /no usable campaign/],
+    ["missing", "email-drafting-agent__inputs_missing", /no approved recipient list/],
+    ["no_campaign", "email-drafting-agent__campaign_missing", /no usable campaign/],
   ]) {
     // Inside the copy: the verdict goes to its message step, which states the reason and goes to the copy's end.
     const innerBranch = check.mapping[verdict] ?? "default";
-    const edge = control(copy).find(([f, , b]) => f === "drafts-check_inputs" && b === innerBranch);
+    const edge = control(copy).find(([f, , b]) => f === "email-drafting-agent__check_inputs" && b === innerBranch);
     assert.equal(edge[1], stop, verdict);
     assert.equal(inner[stop].component_type, "OutputMessageNode");
     assert.match(inner[stop].message, reason);
-    assert.deepEqual(control(copy).filter(([f]) => f === stop).map(([, t]) => t), ["drafts-end"]);
+    assert.deepEqual(control(copy).filter(([f]) => f === stop).map(([, t]) => t), ["email-drafting-agent__end"]);
     // In the root: the verdict takes the default branch to the run's end; the review is not on that road.
     const outerBranch = branch.mapping[verdict] ?? "default";
     assert.equal(outerBranch, "default", verdict);
@@ -148,12 +148,14 @@ test("the generator's --check passes on the committed flow", () => {
 // agent's send step at 242bdf9, which names no screen (cinatra-ai/cinatra#5649); before, its blob was
 // 8870ec595b1451ddd999648fd8ed6bb8941a34f6. The recipients copy then took the declared agent id of its generate
 // step, the agent's package slug (cinatra-ai/cinatra#6799); before, its blob was
-// f39e9a42afe99f6d0fa4dad56cc5b598eba8d74b.
+// f39e9a42afe99f6d0fa4dad56cc5b598eba8d74b. Since each copy records its source and names its steps by the
+// source's package name, the recipients copy is taken at version 0.1.9 (239063c) and the delivery copy at
+// version 0.1.9 (3759766).
 test("moving the review changed no other copy and no other hoisted step", () => {
   const before = {
-    "email-recipient-selection-subflow": "ac21c878a7957de1ff95c72062610407749f9f9d",
+    "email-recipient-selection-subflow": "741d9509aaa6cca9ed738ccd3538016be228df43",
     "context-offeringContext-subflow": "4ccb7f2b6b5d4e9111208023fd683fa29f774414",
-    "email-delivery-subflow": "6d2c1746b93f8f545eef57dd9f7d48fddd8631fa",
+    "email-delivery-subflow": "3ff4df930c8a2960e5d5cd1d2098085c05e11575",
     send: "5a8eb0b15acf5dea5485e94e49e0dbf8c497689a",
     read_items_used: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32",
   };

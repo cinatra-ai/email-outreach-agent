@@ -147,1292 +147,1292 @@
     }
   ],
   "start_node": {
-    "$component_ref": "sender-start"
+    "$component_ref": "email-delivery-agent__start"
   },
   "nodes": [
     {
-      "$component_ref": "sender-start"
+      "$component_ref": "email-delivery-agent__start"
     },
     {
-      "$component_ref": "sender-file_ref_wrap"
+      "$component_ref": "email-delivery-agent__file_ref_wrap"
     },
     {
-      "$component_ref": "sender-file_ref"
+      "$component_ref": "email-delivery-agent__file_ref"
     },
     {
-      "$component_ref": "sender-file_ref_branch"
+      "$component_ref": "email-delivery-agent__file_ref_branch"
     },
     {
-      "$component_ref": "sender-file_ref_refuse"
+      "$component_ref": "email-delivery-agent__file_ref_refuse"
     },
     {
-      "$component_ref": "sender-file_ref_refused"
+      "$component_ref": "email-delivery-agent__file_ref_refused"
     },
     {
-      "$component_ref": "sender-read_file_list"
+      "$component_ref": "email-delivery-agent__read_file_list"
     },
     {
-      "$component_ref": "sender-file_list_wrap"
+      "$component_ref": "email-delivery-agent__file_list_wrap"
     },
     {
-      "$component_ref": "sender-file_list"
+      "$component_ref": "email-delivery-agent__file_list"
     },
     {
-      "$component_ref": "sender-file_list_branch"
+      "$component_ref": "email-delivery-agent__file_list_branch"
     },
     {
-      "$component_ref": "sender-file_list_refuse"
+      "$component_ref": "email-delivery-agent__file_list_refuse"
     },
     {
-      "$component_ref": "sender-file_list_refused"
+      "$component_ref": "email-delivery-agent__file_list_refused"
     },
     {
-      "$component_ref": "sender-file_recipients"
+      "$component_ref": "email-delivery-agent__file_recipients"
     },
     {
-      "$component_ref": "sender-send_inputs_wrap"
+      "$component_ref": "email-delivery-agent__send_inputs_wrap"
     },
     {
-      "$component_ref": "sender-send_inputs"
+      "$component_ref": "email-delivery-agent__send_inputs"
     },
     {
-      "$component_ref": "sender-send_inputs_branch"
+      "$component_ref": "email-delivery-agent__send_inputs_branch"
     },
     {
-      "$component_ref": "sender-send_inputs_refuse"
+      "$component_ref": "email-delivery-agent__send_inputs_refuse"
     },
     {
-      "$component_ref": "sender-send_inputs_refused"
+      "$component_ref": "email-delivery-agent__send_inputs_refused"
     },
     {
-      "$component_ref": "sender-read_send_list"
+      "$component_ref": "email-delivery-agent__read_send_list"
     },
     {
-      "$component_ref": "sender-send_list_wrap"
+      "$component_ref": "email-delivery-agent__send_list_wrap"
     },
     {
-      "$component_ref": "sender-send_list"
+      "$component_ref": "email-delivery-agent__send_list"
     },
     {
-      "$component_ref": "sender-send_list_branch"
+      "$component_ref": "email-delivery-agent__send_list_branch"
     },
     {
-      "$component_ref": "sender-send_list_refuse"
+      "$component_ref": "email-delivery-agent__send_list_refuse"
     },
     {
-      "$component_ref": "sender-send_list_refused"
+      "$component_ref": "email-delivery-agent__send_list_refused"
     },
     {
-      "$component_ref": "sender-read_send_bundle"
+      "$component_ref": "email-delivery-agent__read_send_bundle"
     },
     {
-      "$component_ref": "sender-send_join_wrap"
+      "$component_ref": "email-delivery-agent__send_join_wrap"
     },
     {
-      "$component_ref": "sender-send_join"
+      "$component_ref": "email-delivery-agent__send_join"
     },
     {
-      "$component_ref": "sender-send_join_branch"
+      "$component_ref": "email-delivery-agent__send_join_branch"
     },
     {
-      "$component_ref": "sender-send_join_refuse"
+      "$component_ref": "email-delivery-agent__send_join_refuse"
     },
     {
-      "$component_ref": "sender-send_join_refused"
+      "$component_ref": "email-delivery-agent__send_join_refused"
     },
     {
-      "$component_ref": "sender-read_send_bodies"
+      "$component_ref": "email-delivery-agent__read_send_bodies"
     },
     {
-      "$component_ref": "sender-resolve_send_wrap"
+      "$component_ref": "email-delivery-agent__resolve_send_wrap"
     },
     {
-      "$component_ref": "sender-resolve_send"
+      "$component_ref": "email-delivery-agent__resolve_send"
     },
     {
-      "$component_ref": "sender-resolve_send_branch"
+      "$component_ref": "email-delivery-agent__resolve_send_branch"
     },
     {
-      "$component_ref": "sender-resolve_send_refuse"
+      "$component_ref": "email-delivery-agent__resolve_send_refuse"
     },
     {
-      "$component_ref": "sender-resolve_send_refused"
+      "$component_ref": "email-delivery-agent__resolve_send_refused"
     },
     {
-      "$component_ref": "sender-end"
+      "$component_ref": "email-delivery-agent__end"
     }
   ],
   "control_flow_connections": [
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-start_to_file_ref_wrap",
+      "name": "email-delivery-agent__file_ref_wrap_to_file_ref",
       "from_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__file_ref_wrap"
       },
       "to_node": {
-        "$component_ref": "sender-file_ref_wrap"
+        "$component_ref": "email-delivery-agent__file_ref"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-file_ref_wrap_to_file_ref",
+      "name": "email-delivery-agent__file_ref_to_file_ref_branch",
       "from_node": {
-        "$component_ref": "sender-file_ref_wrap"
+        "$component_ref": "email-delivery-agent__file_ref"
       },
       "to_node": {
-        "$component_ref": "sender-file_ref"
+        "$component_ref": "email-delivery-agent__file_ref_branch"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-file_ref_to_file_ref_branch",
+      "name": "email-delivery-agent__file_ref_branch_to_read_file_list",
       "from_node": {
-        "$component_ref": "sender-file_ref"
-      },
-      "to_node": {
-        "$component_ref": "sender-file_ref_branch"
-      }
-    },
-    {
-      "component_type": "ControlFlowEdge",
-      "name": "sender-file_ref_branch_to_read_file_list",
-      "from_node": {
-        "$component_ref": "sender-file_ref_branch"
+        "$component_ref": "email-delivery-agent__file_ref_branch"
       },
       "from_branch": "ok",
       "to_node": {
-        "$component_ref": "sender-read_file_list"
+        "$component_ref": "email-delivery-agent__read_file_list"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-file_ref_branch_to_file_ref_refuse",
+      "name": "email-delivery-agent__file_ref_branch_to_file_ref_refuse",
       "from_node": {
-        "$component_ref": "sender-file_ref_branch"
+        "$component_ref": "email-delivery-agent__file_ref_branch"
       },
       "from_branch": "default",
       "to_node": {
-        "$component_ref": "sender-file_ref_refuse"
+        "$component_ref": "email-delivery-agent__file_ref_refuse"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-file_ref_refuse_to_file_ref_refused",
+      "name": "email-delivery-agent__file_ref_refuse_to_file_ref_refused",
       "from_node": {
-        "$component_ref": "sender-file_ref_refuse"
+        "$component_ref": "email-delivery-agent__file_ref_refuse"
       },
       "to_node": {
-        "$component_ref": "sender-file_ref_refused"
+        "$component_ref": "email-delivery-agent__file_ref_refused"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-file_ref_refused_to_end",
+      "name": "email-delivery-agent__file_ref_refused_to_end",
       "from_node": {
-        "$component_ref": "sender-file_ref_refused"
+        "$component_ref": "email-delivery-agent__file_ref_refused"
       },
       "to_node": {
-        "$component_ref": "sender-end"
+        "$component_ref": "email-delivery-agent__end"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-read_file_list_to_file_list_wrap",
+      "name": "email-delivery-agent__read_file_list_to_file_list_wrap",
       "from_node": {
-        "$component_ref": "sender-read_file_list"
+        "$component_ref": "email-delivery-agent__read_file_list"
       },
       "to_node": {
-        "$component_ref": "sender-file_list_wrap"
+        "$component_ref": "email-delivery-agent__file_list_wrap"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-file_list_wrap_to_file_list",
+      "name": "email-delivery-agent__file_list_wrap_to_file_list",
       "from_node": {
-        "$component_ref": "sender-file_list_wrap"
+        "$component_ref": "email-delivery-agent__file_list_wrap"
       },
       "to_node": {
-        "$component_ref": "sender-file_list"
+        "$component_ref": "email-delivery-agent__file_list"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-file_list_to_file_list_branch",
+      "name": "email-delivery-agent__file_list_to_file_list_branch",
       "from_node": {
-        "$component_ref": "sender-file_list"
+        "$component_ref": "email-delivery-agent__file_list"
       },
       "to_node": {
-        "$component_ref": "sender-file_list_branch"
+        "$component_ref": "email-delivery-agent__file_list_branch"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-file_list_branch_to_file_recipients",
+      "name": "email-delivery-agent__file_list_branch_to_file_recipients",
       "from_node": {
-        "$component_ref": "sender-file_list_branch"
+        "$component_ref": "email-delivery-agent__file_list_branch"
       },
       "from_branch": "ok",
       "to_node": {
-        "$component_ref": "sender-file_recipients"
+        "$component_ref": "email-delivery-agent__file_recipients"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-file_list_branch_to_send_inputs_wrap",
+      "name": "email-delivery-agent__file_list_branch_to_send_inputs_wrap",
       "from_node": {
-        "$component_ref": "sender-file_list_branch"
+        "$component_ref": "email-delivery-agent__file_list_branch"
       },
       "from_branch": "none",
       "to_node": {
-        "$component_ref": "sender-send_inputs_wrap"
+        "$component_ref": "email-delivery-agent__send_inputs_wrap"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-file_list_branch_to_file_list_refuse",
+      "name": "email-delivery-agent__file_list_branch_to_file_list_refuse",
       "from_node": {
-        "$component_ref": "sender-file_list_branch"
+        "$component_ref": "email-delivery-agent__file_list_branch"
       },
       "from_branch": "default",
       "to_node": {
-        "$component_ref": "sender-file_list_refuse"
+        "$component_ref": "email-delivery-agent__file_list_refuse"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-file_list_refuse_to_file_list_refused",
+      "name": "email-delivery-agent__file_list_refuse_to_file_list_refused",
       "from_node": {
-        "$component_ref": "sender-file_list_refuse"
+        "$component_ref": "email-delivery-agent__file_list_refuse"
       },
       "to_node": {
-        "$component_ref": "sender-file_list_refused"
+        "$component_ref": "email-delivery-agent__file_list_refused"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-file_list_refused_to_end",
+      "name": "email-delivery-agent__file_list_refused_to_end",
       "from_node": {
-        "$component_ref": "sender-file_list_refused"
+        "$component_ref": "email-delivery-agent__file_list_refused"
       },
       "to_node": {
-        "$component_ref": "sender-end"
+        "$component_ref": "email-delivery-agent__end"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-file_recipients_to_send_inputs_wrap",
+      "name": "email-delivery-agent__file_recipients_to_send_inputs_wrap",
       "from_node": {
-        "$component_ref": "sender-file_recipients"
+        "$component_ref": "email-delivery-agent__file_recipients"
       },
       "to_node": {
-        "$component_ref": "sender-send_inputs_wrap"
+        "$component_ref": "email-delivery-agent__send_inputs_wrap"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_inputs_wrap_to_send_inputs",
+      "name": "email-delivery-agent__send_inputs_wrap_to_send_inputs",
       "from_node": {
-        "$component_ref": "sender-send_inputs_wrap"
+        "$component_ref": "email-delivery-agent__send_inputs_wrap"
       },
       "to_node": {
-        "$component_ref": "sender-send_inputs"
+        "$component_ref": "email-delivery-agent__send_inputs"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_inputs_to_send_inputs_branch",
+      "name": "email-delivery-agent__send_inputs_to_send_inputs_branch",
       "from_node": {
-        "$component_ref": "sender-send_inputs"
+        "$component_ref": "email-delivery-agent__send_inputs"
       },
       "to_node": {
-        "$component_ref": "sender-send_inputs_branch"
+        "$component_ref": "email-delivery-agent__send_inputs_branch"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_inputs_branch_to_read_send_list",
+      "name": "email-delivery-agent__send_inputs_branch_to_read_send_list",
       "from_node": {
-        "$component_ref": "sender-send_inputs_branch"
+        "$component_ref": "email-delivery-agent__send_inputs_branch"
       },
       "from_branch": "ok",
       "to_node": {
-        "$component_ref": "sender-read_send_list"
+        "$component_ref": "email-delivery-agent__read_send_list"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_inputs_branch_to_send_inputs_refuse",
+      "name": "email-delivery-agent__send_inputs_branch_to_send_inputs_refuse",
       "from_node": {
-        "$component_ref": "sender-send_inputs_branch"
+        "$component_ref": "email-delivery-agent__send_inputs_branch"
       },
       "from_branch": "default",
       "to_node": {
-        "$component_ref": "sender-send_inputs_refuse"
+        "$component_ref": "email-delivery-agent__send_inputs_refuse"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_inputs_refuse_to_send_inputs_refused",
+      "name": "email-delivery-agent__send_inputs_refuse_to_send_inputs_refused",
       "from_node": {
-        "$component_ref": "sender-send_inputs_refuse"
+        "$component_ref": "email-delivery-agent__send_inputs_refuse"
       },
       "to_node": {
-        "$component_ref": "sender-send_inputs_refused"
+        "$component_ref": "email-delivery-agent__send_inputs_refused"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_inputs_refused_to_end",
+      "name": "email-delivery-agent__send_inputs_refused_to_end",
       "from_node": {
-        "$component_ref": "sender-send_inputs_refused"
+        "$component_ref": "email-delivery-agent__send_inputs_refused"
       },
       "to_node": {
-        "$component_ref": "sender-end"
+        "$component_ref": "email-delivery-agent__end"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-read_send_list_to_send_list_wrap",
+      "name": "email-delivery-agent__read_send_list_to_send_list_wrap",
       "from_node": {
-        "$component_ref": "sender-read_send_list"
+        "$component_ref": "email-delivery-agent__read_send_list"
       },
       "to_node": {
-        "$component_ref": "sender-send_list_wrap"
+        "$component_ref": "email-delivery-agent__send_list_wrap"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_list_wrap_to_send_list",
+      "name": "email-delivery-agent__send_list_wrap_to_send_list",
       "from_node": {
-        "$component_ref": "sender-send_list_wrap"
+        "$component_ref": "email-delivery-agent__send_list_wrap"
       },
       "to_node": {
-        "$component_ref": "sender-send_list"
+        "$component_ref": "email-delivery-agent__send_list"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_list_to_send_list_branch",
+      "name": "email-delivery-agent__send_list_to_send_list_branch",
       "from_node": {
-        "$component_ref": "sender-send_list"
+        "$component_ref": "email-delivery-agent__send_list"
       },
       "to_node": {
-        "$component_ref": "sender-send_list_branch"
+        "$component_ref": "email-delivery-agent__send_list_branch"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_list_branch_to_read_send_bundle",
+      "name": "email-delivery-agent__send_list_branch_to_read_send_bundle",
       "from_node": {
-        "$component_ref": "sender-send_list_branch"
+        "$component_ref": "email-delivery-agent__send_list_branch"
       },
       "from_branch": "ok",
       "to_node": {
-        "$component_ref": "sender-read_send_bundle"
+        "$component_ref": "email-delivery-agent__read_send_bundle"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_list_branch_to_send_list_refuse",
+      "name": "email-delivery-agent__send_list_branch_to_send_list_refuse",
       "from_node": {
-        "$component_ref": "sender-send_list_branch"
+        "$component_ref": "email-delivery-agent__send_list_branch"
       },
       "from_branch": "default",
       "to_node": {
-        "$component_ref": "sender-send_list_refuse"
+        "$component_ref": "email-delivery-agent__send_list_refuse"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_list_refuse_to_send_list_refused",
+      "name": "email-delivery-agent__send_list_refuse_to_send_list_refused",
       "from_node": {
-        "$component_ref": "sender-send_list_refuse"
+        "$component_ref": "email-delivery-agent__send_list_refuse"
       },
       "to_node": {
-        "$component_ref": "sender-send_list_refused"
+        "$component_ref": "email-delivery-agent__send_list_refused"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_list_refused_to_end",
+      "name": "email-delivery-agent__send_list_refused_to_end",
       "from_node": {
-        "$component_ref": "sender-send_list_refused"
+        "$component_ref": "email-delivery-agent__send_list_refused"
       },
       "to_node": {
-        "$component_ref": "sender-end"
+        "$component_ref": "email-delivery-agent__end"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-read_send_bundle_to_send_join_wrap",
+      "name": "email-delivery-agent__read_send_bundle_to_send_join_wrap",
       "from_node": {
-        "$component_ref": "sender-read_send_bundle"
+        "$component_ref": "email-delivery-agent__read_send_bundle"
       },
       "to_node": {
-        "$component_ref": "sender-send_join_wrap"
+        "$component_ref": "email-delivery-agent__send_join_wrap"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_join_wrap_to_send_join",
+      "name": "email-delivery-agent__send_join_wrap_to_send_join",
       "from_node": {
-        "$component_ref": "sender-send_join_wrap"
+        "$component_ref": "email-delivery-agent__send_join_wrap"
       },
       "to_node": {
-        "$component_ref": "sender-send_join"
+        "$component_ref": "email-delivery-agent__send_join"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_join_to_send_join_branch",
+      "name": "email-delivery-agent__send_join_to_send_join_branch",
       "from_node": {
-        "$component_ref": "sender-send_join"
+        "$component_ref": "email-delivery-agent__send_join"
       },
       "to_node": {
-        "$component_ref": "sender-send_join_branch"
+        "$component_ref": "email-delivery-agent__send_join_branch"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_join_branch_to_read_send_bodies",
+      "name": "email-delivery-agent__send_join_branch_to_read_send_bodies",
       "from_node": {
-        "$component_ref": "sender-send_join_branch"
+        "$component_ref": "email-delivery-agent__send_join_branch"
       },
       "from_branch": "ok",
       "to_node": {
-        "$component_ref": "sender-read_send_bodies"
+        "$component_ref": "email-delivery-agent__read_send_bodies"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_join_branch_to_send_join_refuse",
+      "name": "email-delivery-agent__send_join_branch_to_send_join_refuse",
       "from_node": {
-        "$component_ref": "sender-send_join_branch"
+        "$component_ref": "email-delivery-agent__send_join_branch"
       },
       "from_branch": "default",
       "to_node": {
-        "$component_ref": "sender-send_join_refuse"
+        "$component_ref": "email-delivery-agent__send_join_refuse"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_join_refuse_to_send_join_refused",
+      "name": "email-delivery-agent__send_join_refuse_to_send_join_refused",
       "from_node": {
-        "$component_ref": "sender-send_join_refuse"
+        "$component_ref": "email-delivery-agent__send_join_refuse"
       },
       "to_node": {
-        "$component_ref": "sender-send_join_refused"
+        "$component_ref": "email-delivery-agent__send_join_refused"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-send_join_refused_to_end",
+      "name": "email-delivery-agent__send_join_refused_to_end",
       "from_node": {
-        "$component_ref": "sender-send_join_refused"
+        "$component_ref": "email-delivery-agent__send_join_refused"
       },
       "to_node": {
-        "$component_ref": "sender-end"
+        "$component_ref": "email-delivery-agent__end"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-read_send_bodies_to_resolve_send_wrap",
+      "name": "email-delivery-agent__read_send_bodies_to_resolve_send_wrap",
       "from_node": {
-        "$component_ref": "sender-read_send_bodies"
+        "$component_ref": "email-delivery-agent__read_send_bodies"
       },
       "to_node": {
-        "$component_ref": "sender-resolve_send_wrap"
+        "$component_ref": "email-delivery-agent__resolve_send_wrap"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-resolve_send_wrap_to_resolve_send",
+      "name": "email-delivery-agent__resolve_send_wrap_to_resolve_send",
       "from_node": {
-        "$component_ref": "sender-resolve_send_wrap"
+        "$component_ref": "email-delivery-agent__resolve_send_wrap"
       },
       "to_node": {
-        "$component_ref": "sender-resolve_send"
+        "$component_ref": "email-delivery-agent__resolve_send"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-resolve_send_to_resolve_send_branch",
+      "name": "email-delivery-agent__resolve_send_to_resolve_send_branch",
       "from_node": {
-        "$component_ref": "sender-resolve_send"
+        "$component_ref": "email-delivery-agent__resolve_send"
       },
       "to_node": {
-        "$component_ref": "sender-resolve_send_branch"
+        "$component_ref": "email-delivery-agent__resolve_send_branch"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-resolve_send_branch_to_resolve_send_refuse",
+      "name": "email-delivery-agent__resolve_send_branch_to_resolve_send_refuse",
       "from_node": {
-        "$component_ref": "sender-resolve_send_branch"
+        "$component_ref": "email-delivery-agent__resolve_send_branch"
       },
       "from_branch": "default",
       "to_node": {
-        "$component_ref": "sender-resolve_send_refuse"
+        "$component_ref": "email-delivery-agent__resolve_send_refuse"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-resolve_send_refuse_to_resolve_send_refused",
+      "name": "email-delivery-agent__resolve_send_refuse_to_resolve_send_refused",
       "from_node": {
-        "$component_ref": "sender-resolve_send_refuse"
+        "$component_ref": "email-delivery-agent__resolve_send_refuse"
       },
       "to_node": {
-        "$component_ref": "sender-resolve_send_refused"
+        "$component_ref": "email-delivery-agent__resolve_send_refused"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-resolve_send_refused_to_end",
+      "name": "email-delivery-agent__resolve_send_refused_to_end",
       "from_node": {
-        "$component_ref": "sender-resolve_send_refused"
+        "$component_ref": "email-delivery-agent__resolve_send_refused"
       },
       "to_node": {
-        "$component_ref": "sender-end"
+        "$component_ref": "email-delivery-agent__end"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "sender-resolve_send_branch_to_end",
+      "name": "email-delivery-agent__start_to_file_ref_wrap",
       "from_node": {
-        "$component_ref": "sender-resolve_send_branch"
+        "$component_ref": "email-delivery-agent__start"
+      },
+      "to_node": {
+        "$component_ref": "email-delivery-agent__file_ref_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "email-delivery-agent__resolve_send_branch_to_end",
+      "from_node": {
+        "$component_ref": "email-delivery-agent__resolve_send_branch"
       },
       "from_branch": "ok",
       "to_node": {
-        "$component_ref": "sender-end"
+        "$component_ref": "email-delivery-agent__end"
       }
     }
   ],
   "data_flow_connections": [
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_confirmedRecipientsRef_to_file_ref_wrap_confirmedRecipientsRef",
+      "name": "email-delivery-agent__start_confirmedRecipientsRef_to_file_ref_wrap_confirmedRecipientsRef",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "confirmedRecipientsRef",
       "destination_node": {
-        "$component_ref": "sender-file_ref_wrap"
+        "$component_ref": "email-delivery-agent__file_ref_wrap"
       },
       "destination_input": "confirmedRecipientsRef"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-file_ref_wrap_output_to_file_ref_text",
+      "name": "email-delivery-agent__file_ref_wrap_output_to_file_ref_text",
       "source_node": {
-        "$component_ref": "sender-file_ref_wrap"
+        "$component_ref": "email-delivery-agent__file_ref_wrap"
       },
       "source_output": "output",
       "destination_node": {
-        "$component_ref": "sender-file_ref"
+        "$component_ref": "email-delivery-agent__file_ref"
       },
       "destination_input": "text"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-file_ref_verdict_to_file_ref_branch_verdict",
+      "name": "email-delivery-agent__file_ref_verdict_to_file_ref_branch_verdict",
       "source_node": {
-        "$component_ref": "sender-file_ref"
+        "$component_ref": "email-delivery-agent__file_ref"
       },
       "source_output": "verdict",
       "destination_node": {
-        "$component_ref": "sender-file_ref_branch"
+        "$component_ref": "email-delivery-agent__file_ref_branch"
       },
       "destination_input": "verdict"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-file_ref_sentence_to_file_ref_refuse_sentence",
+      "name": "email-delivery-agent__file_ref_sentence_to_file_ref_refuse_sentence",
       "source_node": {
-        "$component_ref": "sender-file_ref"
+        "$component_ref": "email-delivery-agent__file_ref"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "sender-file_ref_refuse"
+        "$component_ref": "email-delivery-agent__file_ref_refuse"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-file_ref_sentence_to_file_ref_refused_sentence",
+      "name": "email-delivery-agent__file_ref_sentence_to_file_ref_refused_sentence",
       "source_node": {
-        "$component_ref": "sender-file_ref"
+        "$component_ref": "email-delivery-agent__file_ref"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "sender-file_ref_refused"
+        "$component_ref": "email-delivery-agent__file_ref_refused"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_agent_run_id_to_file_ref_refuse_agent_run_id",
+      "name": "email-delivery-agent__start_agent_run_id_to_file_ref_refuse_agent_run_id",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "sender-file_ref_refuse"
+        "$component_ref": "email-delivery-agent__file_ref_refuse"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-file_ref_listRef_to_read_file_list_listRef",
+      "name": "email-delivery-agent__file_ref_listRef_to_read_file_list_listRef",
       "source_node": {
-        "$component_ref": "sender-file_ref"
+        "$component_ref": "email-delivery-agent__file_ref"
       },
       "source_output": "listRef",
       "destination_node": {
-        "$component_ref": "sender-read_file_list"
+        "$component_ref": "email-delivery-agent__read_file_list"
       },
       "destination_input": "listRef"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_agent_run_id_to_read_file_list_agent_run_id",
+      "name": "email-delivery-agent__start_agent_run_id_to_read_file_list_agent_run_id",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "sender-read_file_list"
+        "$component_ref": "email-delivery-agent__read_file_list"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-read_file_list_type_to_file_list_wrap_type",
+      "name": "email-delivery-agent__read_file_list_type_to_file_list_wrap_type",
       "source_node": {
-        "$component_ref": "sender-read_file_list"
+        "$component_ref": "email-delivery-agent__read_file_list"
       },
       "source_output": "type",
       "destination_node": {
-        "$component_ref": "sender-file_list_wrap"
+        "$component_ref": "email-delivery-agent__file_list_wrap"
       },
       "destination_input": "type"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-read_file_list_data_to_file_list_wrap_data",
+      "name": "email-delivery-agent__read_file_list_data_to_file_list_wrap_data",
       "source_node": {
-        "$component_ref": "sender-read_file_list"
+        "$component_ref": "email-delivery-agent__read_file_list"
       },
       "source_output": "data",
       "destination_node": {
-        "$component_ref": "sender-file_list_wrap"
+        "$component_ref": "email-delivery-agent__file_list_wrap"
       },
       "destination_input": "data"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_campaignId_to_file_list_wrap_campaignId",
+      "name": "email-delivery-agent__start_campaignId_to_file_list_wrap_campaignId",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "campaignId",
       "destination_node": {
-        "$component_ref": "sender-file_list_wrap"
+        "$component_ref": "email-delivery-agent__file_list_wrap"
       },
       "destination_input": "campaignId"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-file_list_wrap_output_to_file_list_text",
+      "name": "email-delivery-agent__file_list_wrap_output_to_file_list_text",
       "source_node": {
-        "$component_ref": "sender-file_list_wrap"
+        "$component_ref": "email-delivery-agent__file_list_wrap"
       },
       "source_output": "output",
       "destination_node": {
-        "$component_ref": "sender-file_list"
+        "$component_ref": "email-delivery-agent__file_list"
       },
       "destination_input": "text"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-file_list_verdict_to_file_list_branch_verdict",
+      "name": "email-delivery-agent__file_list_verdict_to_file_list_branch_verdict",
       "source_node": {
-        "$component_ref": "sender-file_list"
+        "$component_ref": "email-delivery-agent__file_list"
       },
       "source_output": "verdict",
       "destination_node": {
-        "$component_ref": "sender-file_list_branch"
+        "$component_ref": "email-delivery-agent__file_list_branch"
       },
       "destination_input": "verdict"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-file_list_sentence_to_file_list_refuse_sentence",
+      "name": "email-delivery-agent__file_list_sentence_to_file_list_refuse_sentence",
       "source_node": {
-        "$component_ref": "sender-file_list"
+        "$component_ref": "email-delivery-agent__file_list"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "sender-file_list_refuse"
+        "$component_ref": "email-delivery-agent__file_list_refuse"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-file_list_sentence_to_file_list_refused_sentence",
+      "name": "email-delivery-agent__file_list_sentence_to_file_list_refused_sentence",
       "source_node": {
-        "$component_ref": "sender-file_list"
+        "$component_ref": "email-delivery-agent__file_list"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "sender-file_list_refused"
+        "$component_ref": "email-delivery-agent__file_list_refused"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_agent_run_id_to_file_list_refuse_agent_run_id",
+      "name": "email-delivery-agent__start_agent_run_id_to_file_list_refuse_agent_run_id",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "sender-file_list_refuse"
+        "$component_ref": "email-delivery-agent__file_list_refuse"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-file_list_items_to_file_recipients_items",
+      "name": "email-delivery-agent__file_list_items_to_file_recipients_items",
       "source_node": {
-        "$component_ref": "sender-file_list"
+        "$component_ref": "email-delivery-agent__file_list"
       },
       "source_output": "items",
       "destination_node": {
-        "$component_ref": "sender-file_recipients"
+        "$component_ref": "email-delivery-agent__file_recipients"
       },
       "destination_input": "items"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_agent_run_id_to_file_recipients_agent_run_id",
+      "name": "email-delivery-agent__start_agent_run_id_to_file_recipients_agent_run_id",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "sender-file_recipients"
+        "$component_ref": "email-delivery-agent__file_recipients"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_agent_run_id_to_read_send_list_agent_run_id",
+      "name": "email-delivery-agent__start_agent_run_id_to_read_send_list_agent_run_id",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "sender-read_send_list"
+        "$component_ref": "email-delivery-agent__read_send_list"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_agent_run_id_to_read_send_bundle_agent_run_id",
+      "name": "email-delivery-agent__start_agent_run_id_to_read_send_bundle_agent_run_id",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "sender-read_send_bundle"
+        "$component_ref": "email-delivery-agent__read_send_bundle"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_agent_run_id_to_read_send_bodies_agent_run_id",
+      "name": "email-delivery-agent__start_agent_run_id_to_read_send_bodies_agent_run_id",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "sender-read_send_bodies"
+        "$component_ref": "email-delivery-agent__read_send_bodies"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_agent_run_id_to_send_inputs_refuse_agent_run_id",
+      "name": "email-delivery-agent__start_agent_run_id_to_send_inputs_refuse_agent_run_id",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "sender-send_inputs_refuse"
+        "$component_ref": "email-delivery-agent__send_inputs_refuse"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_agent_run_id_to_send_list_refuse_agent_run_id",
+      "name": "email-delivery-agent__start_agent_run_id_to_send_list_refuse_agent_run_id",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "sender-send_list_refuse"
+        "$component_ref": "email-delivery-agent__send_list_refuse"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_agent_run_id_to_send_join_refuse_agent_run_id",
+      "name": "email-delivery-agent__start_agent_run_id_to_send_join_refuse_agent_run_id",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "sender-send_join_refuse"
+        "$component_ref": "email-delivery-agent__send_join_refuse"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_agent_run_id_to_resolve_send_refuse_agent_run_id",
+      "name": "email-delivery-agent__start_agent_run_id_to_resolve_send_refuse_agent_run_id",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "agent_run_id",
       "destination_node": {
-        "$component_ref": "sender-resolve_send_refuse"
+        "$component_ref": "email-delivery-agent__resolve_send_refuse"
       },
       "destination_input": "agent_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_confirmedRecipientsRef_to_send_inputs_wrap_confirmedRecipientsRef",
+      "name": "email-delivery-agent__start_confirmedRecipientsRef_to_send_inputs_wrap_confirmedRecipientsRef",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "confirmedRecipientsRef",
       "destination_node": {
-        "$component_ref": "sender-send_inputs_wrap"
+        "$component_ref": "email-delivery-agent__send_inputs_wrap"
       },
       "destination_input": "confirmedRecipientsRef"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_approvedDraftBundleRef_to_send_inputs_wrap_approvedDraftBundleRef",
+      "name": "email-delivery-agent__start_approvedDraftBundleRef_to_send_inputs_wrap_approvedDraftBundleRef",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "approvedDraftBundleRef",
       "destination_node": {
-        "$component_ref": "sender-send_inputs_wrap"
+        "$component_ref": "email-delivery-agent__send_inputs_wrap"
       },
       "destination_input": "approvedDraftBundleRef"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_emailBodies_to_send_inputs_wrap_emailBodies",
+      "name": "email-delivery-agent__start_emailBodies_to_send_inputs_wrap_emailBodies",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "emailBodies",
       "destination_node": {
-        "$component_ref": "sender-send_inputs_wrap"
+        "$component_ref": "email-delivery-agent__send_inputs_wrap"
       },
       "destination_input": "emailBodies"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_emailBodies_to_send_join_wrap_emailBodies",
+      "name": "email-delivery-agent__start_emailBodies_to_send_join_wrap_emailBodies",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "emailBodies",
       "destination_node": {
-        "$component_ref": "sender-send_join_wrap"
+        "$component_ref": "email-delivery-agent__send_join_wrap"
       },
       "destination_input": "emailBodies"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_callToAction_to_send_inputs_wrap_callToAction",
+      "name": "email-delivery-agent__start_callToAction_to_send_inputs_wrap_callToAction",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "callToAction",
       "destination_node": {
-        "$component_ref": "sender-send_inputs_wrap"
+        "$component_ref": "email-delivery-agent__send_inputs_wrap"
       },
       "destination_input": "callToAction"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-start_callToAction_to_resolve_send_wrap_callToAction",
+      "name": "email-delivery-agent__start_callToAction_to_resolve_send_wrap_callToAction",
       "source_node": {
-        "$component_ref": "sender-start"
+        "$component_ref": "email-delivery-agent__start"
       },
       "source_output": "callToAction",
       "destination_node": {
-        "$component_ref": "sender-resolve_send_wrap"
+        "$component_ref": "email-delivery-agent__resolve_send_wrap"
       },
       "destination_input": "callToAction"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_inputs_wrap_output_to_send_inputs_text",
+      "name": "email-delivery-agent__send_inputs_wrap_output_to_send_inputs_text",
       "source_node": {
-        "$component_ref": "sender-send_inputs_wrap"
+        "$component_ref": "email-delivery-agent__send_inputs_wrap"
       },
       "source_output": "output",
       "destination_node": {
-        "$component_ref": "sender-send_inputs"
+        "$component_ref": "email-delivery-agent__send_inputs"
       },
       "destination_input": "text"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_inputs_verdict_to_send_inputs_branch_verdict",
+      "name": "email-delivery-agent__send_inputs_verdict_to_send_inputs_branch_verdict",
       "source_node": {
-        "$component_ref": "sender-send_inputs"
+        "$component_ref": "email-delivery-agent__send_inputs"
       },
       "source_output": "verdict",
       "destination_node": {
-        "$component_ref": "sender-send_inputs_branch"
+        "$component_ref": "email-delivery-agent__send_inputs_branch"
       },
       "destination_input": "verdict"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_inputs_sentence_to_send_inputs_refuse_sentence",
+      "name": "email-delivery-agent__send_inputs_sentence_to_send_inputs_refuse_sentence",
       "source_node": {
-        "$component_ref": "sender-send_inputs"
+        "$component_ref": "email-delivery-agent__send_inputs"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "sender-send_inputs_refuse"
+        "$component_ref": "email-delivery-agent__send_inputs_refuse"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_inputs_sentence_to_send_inputs_refused_sentence",
+      "name": "email-delivery-agent__send_inputs_sentence_to_send_inputs_refused_sentence",
       "source_node": {
-        "$component_ref": "sender-send_inputs"
+        "$component_ref": "email-delivery-agent__send_inputs"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "sender-send_inputs_refused"
+        "$component_ref": "email-delivery-agent__send_inputs_refused"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_inputs_listRef_to_read_send_list_listRef",
+      "name": "email-delivery-agent__send_inputs_listRef_to_read_send_list_listRef",
       "source_node": {
-        "$component_ref": "sender-send_inputs"
+        "$component_ref": "email-delivery-agent__send_inputs"
       },
       "source_output": "listRef",
       "destination_node": {
-        "$component_ref": "sender-read_send_list"
+        "$component_ref": "email-delivery-agent__read_send_list"
       },
       "destination_input": "listRef"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_inputs_bundleRef_to_read_send_bundle_bundleRef",
+      "name": "email-delivery-agent__send_inputs_bundleRef_to_read_send_bundle_bundleRef",
       "source_node": {
-        "$component_ref": "sender-send_inputs"
+        "$component_ref": "email-delivery-agent__send_inputs"
       },
       "source_output": "bundleRef",
       "destination_node": {
-        "$component_ref": "sender-read_send_bundle"
+        "$component_ref": "email-delivery-agent__read_send_bundle"
       },
       "destination_input": "bundleRef"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-read_send_list_type_to_send_list_wrap_type",
+      "name": "email-delivery-agent__read_send_list_type_to_send_list_wrap_type",
       "source_node": {
-        "$component_ref": "sender-read_send_list"
+        "$component_ref": "email-delivery-agent__read_send_list"
       },
       "source_output": "type",
       "destination_node": {
-        "$component_ref": "sender-send_list_wrap"
+        "$component_ref": "email-delivery-agent__send_list_wrap"
       },
       "destination_input": "type"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-read_send_list_data_to_send_list_wrap_data",
+      "name": "email-delivery-agent__read_send_list_data_to_send_list_wrap_data",
       "source_node": {
-        "$component_ref": "sender-read_send_list"
+        "$component_ref": "email-delivery-agent__read_send_list"
       },
       "source_output": "data",
       "destination_node": {
-        "$component_ref": "sender-send_list_wrap"
+        "$component_ref": "email-delivery-agent__send_list_wrap"
       },
       "destination_input": "data"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_list_wrap_output_to_send_list_text",
+      "name": "email-delivery-agent__send_list_wrap_output_to_send_list_text",
       "source_node": {
-        "$component_ref": "sender-send_list_wrap"
+        "$component_ref": "email-delivery-agent__send_list_wrap"
       },
       "source_output": "output",
       "destination_node": {
-        "$component_ref": "sender-send_list"
+        "$component_ref": "email-delivery-agent__send_list"
       },
       "destination_input": "text"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_list_verdict_to_send_list_branch_verdict",
+      "name": "email-delivery-agent__send_list_verdict_to_send_list_branch_verdict",
       "source_node": {
-        "$component_ref": "sender-send_list"
+        "$component_ref": "email-delivery-agent__send_list"
       },
       "source_output": "verdict",
       "destination_node": {
-        "$component_ref": "sender-send_list_branch"
+        "$component_ref": "email-delivery-agent__send_list_branch"
       },
       "destination_input": "verdict"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_list_sentence_to_send_list_refuse_sentence",
+      "name": "email-delivery-agent__send_list_sentence_to_send_list_refuse_sentence",
       "source_node": {
-        "$component_ref": "sender-send_list"
+        "$component_ref": "email-delivery-agent__send_list"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "sender-send_list_refuse"
+        "$component_ref": "email-delivery-agent__send_list_refuse"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_list_sentence_to_send_list_refused_sentence",
+      "name": "email-delivery-agent__send_list_sentence_to_send_list_refused_sentence",
       "source_node": {
-        "$component_ref": "sender-send_list"
+        "$component_ref": "email-delivery-agent__send_list"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "sender-send_list_refused"
+        "$component_ref": "email-delivery-agent__send_list_refused"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-read_send_bundle_type_to_send_join_wrap_bundleType",
+      "name": "email-delivery-agent__read_send_bundle_type_to_send_join_wrap_bundleType",
       "source_node": {
-        "$component_ref": "sender-read_send_bundle"
+        "$component_ref": "email-delivery-agent__read_send_bundle"
       },
       "source_output": "type",
       "destination_node": {
-        "$component_ref": "sender-send_join_wrap"
+        "$component_ref": "email-delivery-agent__send_join_wrap"
       },
       "destination_input": "bundleType"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-read_send_bundle_data_to_send_join_wrap_bundle",
+      "name": "email-delivery-agent__read_send_bundle_data_to_send_join_wrap_bundle",
       "source_node": {
-        "$component_ref": "sender-read_send_bundle"
+        "$component_ref": "email-delivery-agent__read_send_bundle"
       },
       "source_output": "data",
       "destination_node": {
-        "$component_ref": "sender-send_join_wrap"
+        "$component_ref": "email-delivery-agent__send_join_wrap"
       },
       "destination_input": "bundle"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-read_send_list_data_to_send_join_wrap_list",
+      "name": "email-delivery-agent__read_send_list_data_to_send_join_wrap_list",
       "source_node": {
-        "$component_ref": "sender-read_send_list"
+        "$component_ref": "email-delivery-agent__read_send_list"
       },
       "source_output": "data",
       "destination_node": {
-        "$component_ref": "sender-send_join_wrap"
+        "$component_ref": "email-delivery-agent__send_join_wrap"
       },
       "destination_input": "list"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_join_wrap_output_to_send_join_text",
+      "name": "email-delivery-agent__send_join_wrap_output_to_send_join_text",
       "source_node": {
-        "$component_ref": "sender-send_join_wrap"
+        "$component_ref": "email-delivery-agent__send_join_wrap"
       },
       "source_output": "output",
       "destination_node": {
-        "$component_ref": "sender-send_join"
+        "$component_ref": "email-delivery-agent__send_join"
       },
       "destination_input": "text"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_join_verdict_to_send_join_branch_verdict",
+      "name": "email-delivery-agent__send_join_verdict_to_send_join_branch_verdict",
       "source_node": {
-        "$component_ref": "sender-send_join"
+        "$component_ref": "email-delivery-agent__send_join"
       },
       "source_output": "verdict",
       "destination_node": {
-        "$component_ref": "sender-send_join_branch"
+        "$component_ref": "email-delivery-agent__send_join_branch"
       },
       "destination_input": "verdict"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_join_sentence_to_send_join_refuse_sentence",
+      "name": "email-delivery-agent__send_join_sentence_to_send_join_refuse_sentence",
       "source_node": {
-        "$component_ref": "sender-send_join"
+        "$component_ref": "email-delivery-agent__send_join"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "sender-send_join_refuse"
+        "$component_ref": "email-delivery-agent__send_join_refuse"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_join_sentence_to_send_join_refused_sentence",
+      "name": "email-delivery-agent__send_join_sentence_to_send_join_refused_sentence",
       "source_node": {
-        "$component_ref": "sender-send_join"
+        "$component_ref": "email-delivery-agent__send_join"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "sender-send_join_refused"
+        "$component_ref": "email-delivery-agent__send_join_refused"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_join_references_to_read_send_bodies_references",
+      "name": "email-delivery-agent__send_join_references_to_read_send_bodies_references",
       "source_node": {
-        "$component_ref": "sender-send_join"
+        "$component_ref": "email-delivery-agent__send_join"
       },
       "source_output": "references",
       "destination_node": {
-        "$component_ref": "sender-read_send_bodies"
+        "$component_ref": "email-delivery-agent__read_send_bodies"
       },
       "destination_input": "references"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-send_join_plan_to_resolve_send_wrap_plan",
+      "name": "email-delivery-agent__send_join_plan_to_resolve_send_wrap_plan",
       "source_node": {
-        "$component_ref": "sender-send_join"
+        "$component_ref": "email-delivery-agent__send_join"
       },
       "source_output": "plan",
       "destination_node": {
-        "$component_ref": "sender-resolve_send_wrap"
+        "$component_ref": "email-delivery-agent__resolve_send_wrap"
       },
       "destination_input": "plan"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-read_send_bodies_contents_to_resolve_send_wrap_contents",
+      "name": "email-delivery-agent__read_send_bodies_contents_to_resolve_send_wrap_contents",
       "source_node": {
-        "$component_ref": "sender-read_send_bodies"
+        "$component_ref": "email-delivery-agent__read_send_bodies"
       },
       "source_output": "contents",
       "destination_node": {
-        "$component_ref": "sender-resolve_send_wrap"
+        "$component_ref": "email-delivery-agent__resolve_send_wrap"
       },
       "destination_input": "contents"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-resolve_send_wrap_output_to_resolve_send_text",
+      "name": "email-delivery-agent__resolve_send_wrap_output_to_resolve_send_text",
       "source_node": {
-        "$component_ref": "sender-resolve_send_wrap"
+        "$component_ref": "email-delivery-agent__resolve_send_wrap"
       },
       "source_output": "output",
       "destination_node": {
-        "$component_ref": "sender-resolve_send"
+        "$component_ref": "email-delivery-agent__resolve_send"
       },
       "destination_input": "text"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-resolve_send_verdict_to_resolve_send_branch_verdict",
+      "name": "email-delivery-agent__resolve_send_verdict_to_resolve_send_branch_verdict",
       "source_node": {
-        "$component_ref": "sender-resolve_send"
+        "$component_ref": "email-delivery-agent__resolve_send"
       },
       "source_output": "verdict",
       "destination_node": {
-        "$component_ref": "sender-resolve_send_branch"
+        "$component_ref": "email-delivery-agent__resolve_send_branch"
       },
       "destination_input": "verdict"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-resolve_send_sentence_to_resolve_send_refuse_sentence",
+      "name": "email-delivery-agent__resolve_send_sentence_to_resolve_send_refuse_sentence",
       "source_node": {
-        "$component_ref": "sender-resolve_send"
+        "$component_ref": "email-delivery-agent__resolve_send"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "sender-resolve_send_refuse"
+        "$component_ref": "email-delivery-agent__resolve_send_refuse"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-resolve_send_sentence_to_resolve_send_refused_sentence",
+      "name": "email-delivery-agent__resolve_send_sentence_to_resolve_send_refused_sentence",
       "source_node": {
-        "$component_ref": "sender-resolve_send"
+        "$component_ref": "email-delivery-agent__resolve_send"
       },
       "source_output": "sentence",
       "destination_node": {
-        "$component_ref": "sender-resolve_send_refused"
+        "$component_ref": "email-delivery-agent__resolve_send_refused"
       },
       "destination_input": "sentence"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-resolve_send_to_end_recipients",
+      "name": "email-delivery-agent__resolve_send_to_end_recipients",
       "source_node": {
-        "$component_ref": "sender-resolve_send"
+        "$component_ref": "email-delivery-agent__resolve_send"
       },
       "source_output": "recipients",
       "destination_node": {
-        "$component_ref": "sender-end"
+        "$component_ref": "email-delivery-agent__end"
       },
       "destination_input": "recipients"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-resolve_send_to_end_emailBodies",
+      "name": "email-delivery-agent__resolve_send_to_end_emailBodies",
       "source_node": {
-        "$component_ref": "sender-resolve_send"
+        "$component_ref": "email-delivery-agent__resolve_send"
       },
       "source_output": "emailBodies",
       "destination_node": {
-        "$component_ref": "sender-end"
+        "$component_ref": "email-delivery-agent__end"
       },
       "destination_input": "emailBodies"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "sender-resolve_send_to_end_callToAction",
+      "name": "email-delivery-agent__resolve_send_to_end_callToAction",
       "source_node": {
-        "$component_ref": "sender-resolve_send"
+        "$component_ref": "email-delivery-agent__resolve_send"
       },
       "source_output": "callToAction",
       "destination_node": {
-        "$component_ref": "sender-end"
+        "$component_ref": "email-delivery-agent__end"
       },
       "destination_input": "callToAction"
     }
   ],
   "$referenced_components": {
-    "sender-start": {
+    "email-delivery-agent__start": {
       "component_type": "StartNode",
-      "id": "sender-start",
+      "id": "email-delivery-agent__start",
       "name": "Inputs",
       "metadata": {
         "cinatra": {
@@ -1511,9 +1511,9 @@
         }
       ]
     },
-    "sender-file_ref_wrap": {
+    "email-delivery-agent__file_ref_wrap": {
       "component_type": "PluginTemplateNode",
-      "id": "sender-file_ref_wrap",
+      "id": "email-delivery-agent__file_ref_wrap",
       "name": "Hand the list reference to its check",
       "metadata": {
         "cinatra": {
@@ -1544,9 +1544,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "sender-file_ref": {
+    "email-delivery-agent__file_ref": {
       "component_type": "PluginExtractNode",
-      "id": "sender-file_ref",
+      "id": "email-delivery-agent__file_ref",
       "name": "Check that the run names a recipient list",
       "metadata": {
         "cinatra": {
@@ -1593,9 +1593,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "sender-file_ref_branch": {
+    "email-delivery-agent__file_ref_branch": {
       "component_type": "BranchingNode",
-      "id": "sender-file_ref_branch",
+      "id": "email-delivery-agent__file_ref_branch",
       "name": "Read the list only when the run names one",
       "metadata": {
         "cinatra": {
@@ -1619,9 +1619,9 @@
         "ok": "ok"
       }
     },
-    "sender-file_ref_refuse": {
+    "email-delivery-agent__file_ref_refuse": {
       "component_type": "ApiNode",
-      "id": "sender-file_ref_refuse",
+      "id": "email-delivery-agent__file_ref_refuse",
       "name": "Fail the run with the sentence of file_ref",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -1660,9 +1660,9 @@
         }
       }
     },
-    "sender-file_ref_refused": {
+    "email-delivery-agent__file_ref_refused": {
       "component_type": "OutputMessageNode",
-      "id": "sender-file_ref_refused",
+      "id": "email-delivery-agent__file_ref_refused",
       "name": "Nothing is sent",
       "inputs": [
         {
@@ -1679,9 +1679,9 @@
         }
       }
     },
-    "sender-read_file_list": {
+    "email-delivery-agent__read_file_list": {
       "component_type": "ApiNode",
-      "id": "sender-read_file_list",
+      "id": "email-delivery-agent__read_file_list",
       "name": "Read the confirmed recipient list to file",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -1729,9 +1729,9 @@
         }
       }
     },
-    "sender-file_list_wrap": {
+    "email-delivery-agent__file_list_wrap": {
       "component_type": "PluginTemplateNode",
-      "id": "sender-file_list_wrap",
+      "id": "email-delivery-agent__file_list_wrap",
       "name": "Hand the list and the campaign to their check",
       "metadata": {
         "cinatra": {
@@ -1771,9 +1771,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "sender-file_list": {
+    "email-delivery-agent__file_list": {
       "component_type": "PluginExtractNode",
-      "id": "sender-file_list",
+      "id": "email-delivery-agent__file_list",
       "name": "Check the list and build one record per recipient",
       "metadata": {
         "cinatra": {
@@ -1838,9 +1838,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "sender-file_list_branch": {
+    "email-delivery-agent__file_list_branch": {
       "component_type": "BranchingNode",
-      "id": "sender-file_list_branch",
+      "id": "email-delivery-agent__file_list_branch",
       "name": "Save the records only for a checked list",
       "metadata": {
         "cinatra": {
@@ -1866,9 +1866,9 @@
         "ok": "ok"
       }
     },
-    "sender-file_list_refuse": {
+    "email-delivery-agent__file_list_refuse": {
       "component_type": "ApiNode",
-      "id": "sender-file_list_refuse",
+      "id": "email-delivery-agent__file_list_refuse",
       "name": "Fail the run with the sentence of file_list",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -1907,9 +1907,9 @@
         }
       }
     },
-    "sender-file_list_refused": {
+    "email-delivery-agent__file_list_refused": {
       "component_type": "OutputMessageNode",
-      "id": "sender-file_list_refused",
+      "id": "email-delivery-agent__file_list_refused",
       "name": "Nothing is sent",
       "inputs": [
         {
@@ -1926,9 +1926,9 @@
         }
       }
     },
-    "sender-file_recipients": {
+    "email-delivery-agent__file_recipients": {
       "component_type": "ApiNode",
-      "id": "sender-file_recipients",
+      "id": "email-delivery-agent__file_recipients",
       "name": "File one record per confirmed recipient",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -1974,9 +1974,9 @@
         }
       }
     },
-    "sender-send_inputs_wrap": {
+    "email-delivery-agent__send_inputs_wrap": {
       "component_type": "PluginTemplateNode",
-      "id": "sender-send_inputs_wrap",
+      "id": "email-delivery-agent__send_inputs_wrap",
       "name": "Hand the run's references, bodies and call to action to their check",
       "metadata": {
         "cinatra": {
@@ -2043,9 +2043,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "sender-send_inputs": {
+    "email-delivery-agent__send_inputs": {
       "component_type": "PluginExtractNode",
-      "id": "sender-send_inputs",
+      "id": "email-delivery-agent__send_inputs",
       "name": "Count what the run hands in before anything is read",
       "metadata": {
         "cinatra": {
@@ -2098,9 +2098,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "sender-send_inputs_branch": {
+    "email-delivery-agent__send_inputs_branch": {
       "component_type": "BranchingNode",
-      "id": "sender-send_inputs_branch",
+      "id": "email-delivery-agent__send_inputs_branch",
       "name": "Read the list only for a run that hands in what the send needs",
       "metadata": {
         "cinatra": {
@@ -2124,9 +2124,9 @@
         "ok": "ok"
       }
     },
-    "sender-send_inputs_refuse": {
+    "email-delivery-agent__send_inputs_refuse": {
       "component_type": "ApiNode",
-      "id": "sender-send_inputs_refuse",
+      "id": "email-delivery-agent__send_inputs_refuse",
       "name": "Fail the run with the sentence of send_inputs",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -2165,9 +2165,9 @@
         }
       }
     },
-    "sender-send_inputs_refused": {
+    "email-delivery-agent__send_inputs_refused": {
       "component_type": "OutputMessageNode",
-      "id": "sender-send_inputs_refused",
+      "id": "email-delivery-agent__send_inputs_refused",
       "name": "Nothing is sent",
       "inputs": [
         {
@@ -2184,9 +2184,9 @@
         }
       }
     },
-    "sender-read_send_list": {
+    "email-delivery-agent__read_send_list": {
       "component_type": "ApiNode",
-      "id": "sender-read_send_list",
+      "id": "email-delivery-agent__read_send_list",
       "name": "Read the confirmed recipient list",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -2234,9 +2234,9 @@
         }
       }
     },
-    "sender-send_list_wrap": {
+    "email-delivery-agent__send_list_wrap": {
       "component_type": "PluginTemplateNode",
-      "id": "sender-send_list_wrap",
+      "id": "email-delivery-agent__send_list_wrap",
       "name": "Hand the list to its check",
       "metadata": {
         "cinatra": {
@@ -2271,9 +2271,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "sender-send_list": {
+    "email-delivery-agent__send_list": {
       "component_type": "PluginExtractNode",
-      "id": "sender-send_list",
+      "id": "email-delivery-agent__send_list",
       "name": "Check that the list is a recipient list",
       "metadata": {
         "cinatra": {
@@ -2314,9 +2314,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "sender-send_list_branch": {
+    "email-delivery-agent__send_list_branch": {
       "component_type": "BranchingNode",
-      "id": "sender-send_list_branch",
+      "id": "email-delivery-agent__send_list_branch",
       "name": "Read the bundle only for a recipient list",
       "metadata": {
         "cinatra": {
@@ -2340,9 +2340,9 @@
         "ok": "ok"
       }
     },
-    "sender-send_list_refuse": {
+    "email-delivery-agent__send_list_refuse": {
       "component_type": "ApiNode",
-      "id": "sender-send_list_refuse",
+      "id": "email-delivery-agent__send_list_refuse",
       "name": "Fail the run with the sentence of send_list",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -2381,9 +2381,9 @@
         }
       }
     },
-    "sender-send_list_refused": {
+    "email-delivery-agent__send_list_refused": {
       "component_type": "OutputMessageNode",
-      "id": "sender-send_list_refused",
+      "id": "email-delivery-agent__send_list_refused",
       "name": "Nothing is sent",
       "inputs": [
         {
@@ -2400,9 +2400,9 @@
         }
       }
     },
-    "sender-read_send_bundle": {
+    "email-delivery-agent__read_send_bundle": {
       "component_type": "ApiNode",
-      "id": "sender-read_send_bundle",
+      "id": "email-delivery-agent__read_send_bundle",
       "name": "Read the approved draft bundle",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -2450,9 +2450,9 @@
         }
       }
     },
-    "sender-send_join_wrap": {
+    "email-delivery-agent__send_join_wrap": {
       "component_type": "PluginTemplateNode",
-      "id": "sender-send_join_wrap",
+      "id": "email-delivery-agent__send_join_wrap",
       "name": "Hand the bundle, the list and the bodies to the join",
       "metadata": {
         "cinatra": {
@@ -2518,9 +2518,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "sender-send_join": {
+    "email-delivery-agent__send_join": {
       "component_type": "PluginExtractNode",
-      "id": "sender-send_join",
+      "id": "email-delivery-agent__send_join",
       "name": "Join each approved body to exactly one draft the send mails",
       "metadata": {
         "cinatra": {
@@ -2573,9 +2573,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "sender-send_join_branch": {
+    "email-delivery-agent__send_join_branch": {
       "component_type": "BranchingNode",
-      "id": "sender-send_join_branch",
+      "id": "email-delivery-agent__send_join_branch",
       "name": "Read the bodies only for a join that holds",
       "metadata": {
         "cinatra": {
@@ -2599,9 +2599,9 @@
         "ok": "ok"
       }
     },
-    "sender-send_join_refuse": {
+    "email-delivery-agent__send_join_refuse": {
       "component_type": "ApiNode",
-      "id": "sender-send_join_refuse",
+      "id": "email-delivery-agent__send_join_refuse",
       "name": "Fail the run with the sentence of send_join",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -2640,9 +2640,9 @@
         }
       }
     },
-    "sender-send_join_refused": {
+    "email-delivery-agent__send_join_refused": {
       "component_type": "OutputMessageNode",
-      "id": "sender-send_join_refused",
+      "id": "email-delivery-agent__send_join_refused",
       "name": "Nothing is sent",
       "inputs": [
         {
@@ -2659,9 +2659,9 @@
         }
       }
     },
-    "sender-read_send_bodies": {
+    "email-delivery-agent__read_send_bodies": {
       "component_type": "ApiNode",
-      "id": "sender-read_send_bodies",
+      "id": "email-delivery-agent__read_send_bodies",
       "name": "Read the approved body of each mailed draft",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -2702,9 +2702,9 @@
         }
       }
     },
-    "sender-resolve_send_wrap": {
+    "email-delivery-agent__resolve_send_wrap": {
       "component_type": "PluginTemplateNode",
-      "id": "sender-resolve_send_wrap",
+      "id": "email-delivery-agent__resolve_send_wrap",
       "name": "Hand the plan, the read bodies and the call to action to the comparison",
       "metadata": {
         "cinatra": {
@@ -2744,9 +2744,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "sender-resolve_send": {
+    "email-delivery-agent__resolve_send": {
       "component_type": "PluginExtractNode",
-      "id": "sender-resolve_send",
+      "id": "email-delivery-agent__resolve_send",
       "name": "Read what the send mails",
       "metadata": {
         "cinatra": {
@@ -2868,9 +2868,9 @@
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
-    "sender-resolve_send_branch": {
+    "email-delivery-agent__resolve_send_branch": {
       "component_type": "BranchingNode",
-      "id": "sender-resolve_send_branch",
+      "id": "email-delivery-agent__resolve_send_branch",
       "name": "Reach the send only when every mailed body is its draft's",
       "metadata": {
         "cinatra": {
@@ -2894,9 +2894,9 @@
         "ok": "ok"
       }
     },
-    "sender-resolve_send_refuse": {
+    "email-delivery-agent__resolve_send_refuse": {
       "component_type": "ApiNode",
-      "id": "sender-resolve_send_refuse",
+      "id": "email-delivery-agent__resolve_send_refuse",
       "name": "Fail the run with the sentence of resolve_send",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
@@ -2935,9 +2935,9 @@
         }
       }
     },
-    "sender-resolve_send_refused": {
+    "email-delivery-agent__resolve_send_refused": {
       "component_type": "OutputMessageNode",
-      "id": "sender-resolve_send_refused",
+      "id": "email-delivery-agent__resolve_send_refused",
       "name": "Nothing is sent",
       "inputs": [
         {
@@ -2954,9 +2954,9 @@
         }
       }
     },
-    "sender-end": {
+    "email-delivery-agent__end": {
       "component_type": "EndNode",
-      "id": "sender-end",
+      "id": "email-delivery-agent__end",
       "name": "End",
       "outputs": [
         {

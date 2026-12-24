@@ -146,14 +146,14 @@ test("every start-node input is either drawn on a form or supplied by the flow",
 });
 
 test("(1) the drafting data gate is retired and its failure ends the run with its reason", () => {
-  assert.equal(pauses.get("drafts-data_gate"), undefined, "the data gate is still a pause");
-  const missing = edges(draftsFlow).find(([from, , branch]) => from === "drafts-check_inputs" && branch === "default");
+  assert.equal(pauses.get("email-drafting-agent__data_gate"), undefined, "the data gate is still a pause");
+  const missing = edges(draftsFlow).find(([from, , branch]) => from === "email-drafting-agent__check_inputs" && branch === "default");
   assert.ok(missing, "the missing-inputs branch is gone");
   const [, target] = missing;
   const node = draftsFlow.$referenced_components[target];
   assert.equal(node.component_type, "OutputMessageNode", "the missing-inputs branch no longer ends the run");
   assert.match(node.message, /recipient/i, "the ending does not state the reason it stopped");
-  assert.ok(hasEdge(draftsFlow, target, "drafts-end"), "the stated reason does not reach the end");
+  assert.ok(hasEdge(draftsFlow, target, "email-drafting-agent__end"), "the stated reason does not reach the end");
 });
 
 // ---------------------------------------------------------------------------
@@ -226,10 +226,10 @@ test("(2) no pause draws an intermediate output screen", () => {
 
 test("(2) the recipients output screen stays on the step that names it, and the drafting step draws none", () => {
   assert.equal(
-    recipientsFlow.$referenced_components["recipients-generate"].metadata.cinatra.renderer,
+    recipientsFlow.$referenced_components["email-recipient-selection-agent__generate"].metadata.cinatra.renderer,
     "@cinatra-ai/email-recipient-selection-agent:output",
   );
-  assert.equal(draftsFlow.$referenced_components["drafts-draft"].metadata.cinatra.renderer, undefined);
+  assert.equal(draftsFlow.$referenced_components["email-drafting-agent__draft"].metadata.cinatra.renderer, undefined);
 });
 
 // ---------------------------------------------------------------------------
@@ -241,7 +241,7 @@ test("(3) the recipients review is fed the recipients it reviews", () => {
   // review reads that list and builds one row per recipient, and the rows reach the gate's declared input.
   const gate = pauses.get("review_gate");
   assert.equal(gate.metadata.cinatra.choice.rowsFrom, "rows");
-  assert.ok(hasDataEdge(recipientsFlow, "recipients-generate.confirmedRecipientsRef", "recipients-end.confirmedRecipientsRef"));
+  assert.ok(hasDataEdge(recipientsFlow, "email-recipient-selection-agent__generate.confirmedRecipientsRef", "email-recipient-selection-agent__end.confirmedRecipientsRef"));
   assert.ok(hasDataEdge(oas, "recipients_flow.confirmedRecipientsRef", "review_ref_wrap.confirmedRecipientsRef"));
   assert.ok(hasDataEdge(oas, "review_ref.listRef", "read_recipients.listRef"));
   assert.equal(refs.read_recipients.data.tool, "objects_read");
@@ -250,18 +250,18 @@ test("(3) the recipients review is fed the recipients it reviews", () => {
 });
 
 test("(3) the drafts review is fed the bodies it reviews, as filed email bodies", () => {
-  const file = draftsFlow.$referenced_components["drafts-file_drafts"];
+  const file = draftsFlow.$referenced_components["email-drafting-agent__file_drafts"];
   assert.equal(file.data.tool, "artifact_materialize");
   assert.equal(file.data.input.objectTypeId, "@cinatra-ai/email:body");
-  assert.equal(file.data.input.node_id, "drafts-file_drafts");
+  assert.equal(file.data.input.node_id, "email-drafting-agent__file_drafts");
   const gate = pauses.get(REVIEWED);
   assert.equal(gate.metadata.cinatra.surfaceGateInputs, true);
   assert.ok(gate.inputs.some((i) => i.title === "reviewTargets"));
   assert.ok(oas.nodes.some((n) => n.$component_ref === REVIEWED), "the drafts review is not a top-level step");
   // The copy hands the filed bodies out through its end; the top-level review takes them from the copy.
-  assert.ok(hasDataEdge(draftsFlow, "drafts-file_drafts.reviewTargets", "drafts-end.reviewTargets"));
+  assert.ok(hasDataEdge(draftsFlow, "email-drafting-agent__file_drafts.reviewTargets", "email-drafting-agent__end.reviewTargets"));
   assert.ok(hasDataEdge(oas, "drafts_flow.reviewTargets", `${REVIEWED}.reviewTargets`));
-  assert.ok(hasEdge(draftsFlow, "drafts-file_drafts", "drafts-end"), "the copy does not end after the filing");
+  assert.ok(hasEdge(draftsFlow, "email-drafting-agent__file_drafts", "email-drafting-agent__end"), "the copy does not end after the filing");
   assert.ok(hasEdge(oas, "drafts_flow", "drafts_outcome_branch"), "the copy's outcome is not read after the copy");
   assert.deepEqual(
     edges(oas).filter(([, to]) => to === REVIEWED),
@@ -292,13 +292,13 @@ test("(4) the send is a top-level step of the flow, after the prepared send and 
   // send mails, in generic steps whose last check ends the copy on its ok
   // branch (cinatra-ai/cinatra#5107, #5278). The send is carried to the top
   // level, where the application stops the run in front of it.
-  assert.ok(hasEdge(deliveryFlow, "sender-start", "sender-file_ref_wrap"));
-  assert.ok(hasEdge(deliveryFlow, "sender-file_list_branch", "sender-file_recipients"));
-  assert.ok(hasEdge(deliveryFlow, "sender-file_recipients", "sender-send_inputs_wrap"));
-  assert.ok(hasEdge(deliveryFlow, "sender-file_list_branch", "sender-send_inputs_wrap"), "an empty list does not go on to the read");
-  assert.ok(deliveryFlow.control_flow_connections.some((e) => e.from_node.$component_ref === "sender-resolve_send_branch" && e.from_branch === "ok" && e.to_node.$component_ref === "sender-end"), "the copy does not end on the read's ok branch");
-  assert.equal(deliveryFlow.$referenced_components["sender-resolve_send"].metadata.cinatra.riskClass, "read_only");
-  assert.equal(deliveryFlow.$referenced_components["sender-send"], undefined, "the send is still nested in the copy");
+  assert.ok(hasEdge(deliveryFlow, "email-delivery-agent__start", "email-delivery-agent__file_ref_wrap"));
+  assert.ok(hasEdge(deliveryFlow, "email-delivery-agent__file_list_branch", "email-delivery-agent__file_recipients"));
+  assert.ok(hasEdge(deliveryFlow, "email-delivery-agent__file_recipients", "email-delivery-agent__send_inputs_wrap"));
+  assert.ok(hasEdge(deliveryFlow, "email-delivery-agent__file_list_branch", "email-delivery-agent__send_inputs_wrap"), "an empty list does not go on to the read");
+  assert.ok(deliveryFlow.control_flow_connections.some((e) => e.from_node.$component_ref === "email-delivery-agent__resolve_send_branch" && e.from_branch === "ok" && e.to_node.$component_ref === "email-delivery-agent__end"), "the copy does not end on the read's ok branch");
+  assert.equal(deliveryFlow.$referenced_components["email-delivery-agent__resolve_send"].metadata.cinatra.riskClass, "read_only");
+  assert.equal(deliveryFlow.$referenced_components["email-delivery-agent__send"], undefined, "the send is still nested in the copy");
   assert.ok(hasEdge(oas, "sender_flow", "send"), "the send does not follow the prepared send");
   // cinatra#4860: after the send, the fixed read step asks the host which approved emails were used.
   assert.ok(hasEdge(oas, "send", "read_items_used"));
@@ -322,12 +322,12 @@ test("(4) the sender mailbox is carried to the send step, whose card shows it; t
 // ---------------------------------------------------------------------------
 
 test("(5) the drafting step reads the pinned context through the artifact read road", () => {
-  const draft = draftsFlow.$referenced_components["drafts-draft"];
+  const draft = draftsFlow.$referenced_components["email-drafting-agent__draft"];
   assert.ok(
     (draft.inputs ?? []).some((i) => i.title === "contextSlotBindings"),
     "the drafting step declares no context bindings input",
   );
-  assert.ok(hasDataEdge(draftsFlow, "drafts-start.contextSlotBindings", "drafts-draft.contextSlotBindings"));
+  assert.ok(hasDataEdge(draftsFlow, "email-drafting-agent__start.contextSlotBindings", "email-drafting-agent__draft.contextSlotBindings"));
   assert.match(draft.data.system, /artifact_representation_get/, "the drafting step does not use the artifact read road");
   assert.ok(
     !/offeringContextSlotId|contextProjectId/.test(JSON.stringify(draft)),
