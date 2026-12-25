@@ -18,7 +18,7 @@
 //
 // The end-to-end arm feeds the committed delivery snapshot
 // (scripts/children/email-delivery-agent.oas.json: cinatra-ai/email-delivery-agent
-// 0e849c785a819a0c5d72cce4c1024dcdff75c3b3, cinatra/oas.json blob
+// d26b23318e381056c0d34766f1200f640ee37a8e, cinatra/oas.json blob
 // 3428991216dbfa1a07d0bc96ea25033f7b6e7aab) through the committed delivery
 // group of scripts/embedded-copies.json and compares the result, without its
 // source record, with the fixture of the copy (the delivery pack's fixture of
@@ -568,7 +568,7 @@ const deliveryGroup = loadList().find((group) => group.copyId === "email-deliver
 
 test("(3089) the committed delivery snapshot and group give exactly the delivery pack's steps and the committed flow", () => {
   assert.equal(deliveryGroup.repository, DELIVERY);
-  assert.equal(deliveryGroup.commit, "0e849c785a819a0c5d72cce4c1024dcdff75c3b3");
+  assert.equal(deliveryGroup.commit, "d26b23318e381056c0d34766f1200f640ee37a8e");
   assert.equal(deliveryGroup.blob, "3428991216dbfa1a07d0bc96ea25033f7b6e7aab");
   const source = readFileSync(path.join(ROOT, deliveryGroup.snapshot));
   assert.equal(gitBlobSha(source), deliveryGroup.blob, "the snapshot is not the delivery flow at 0d4e313");
