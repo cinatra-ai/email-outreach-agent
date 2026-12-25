@@ -353,7 +353,7 @@ test("the publishing step, its card rows and its one email_send call per item ar
   const group = JSON.parse(readFileSync(path.join(root, "scripts/embedded-copies.json"), "utf8")).find(
     (g) => g.copyId === "email-delivery-subflow",
   );
-  assert.equal(group.commit, "d26b23318e381056c0d34766f1200f640ee37a8e", "the delivery copy is not taken from the delivery agent's main");
+  assert.equal(group.commit, "e8cf44214dfe3ec6b5ab0876ee005e3023f2914a", "the delivery copy is not taken from the delivery agent's main");
   const theirs = deliveryRefs.send;
   assert.equal(serialize(send), serialize(theirs), "the publishing step differs from the delivery agent's send step");
   assert.deepEqual(send.metadata.cinatra.publishRows, theirs.metadata.cinatra.publishRows);

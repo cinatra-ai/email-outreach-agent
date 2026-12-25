@@ -155,11 +155,14 @@ test("the generator's --check passes on the committed flow", () => {
 // 3ff4df930c8a2960e5d5cd1d2098085c05e11575 and 5a8eb0b15acf5dea5485e94e49e0dbf8c497689a. The send card then named
 // the address of the test email in place of the call to action, which changed texts of both; before, their blobs
 // were f19cd4b98f0f0cd74a2c2390a3743645b2d0736f and f92cf77bd8490fbb1e1d2ffcec6227e3f4e09882.
+// The delivery copy then names version 0.1.10 of its source; before, its blob was
+// ff145d44822c229476ac30deb68fb335ce5affb3. The recipients copy is then taken at version 0.1.10 (43917d2), whose
+// generate step names the package slug itself; before, its blob was 741d9509aaa6cca9ed738ccd3538016be228df43.
 test("moving the review changed no other copy and no other hoisted step", () => {
   const before = {
-    "email-recipient-selection-subflow": "741d9509aaa6cca9ed738ccd3538016be228df43",
+    "email-recipient-selection-subflow": "f02a84bb5f7993499a5e53b87b07acc4d7ec6a82",
     "context-offeringContext-subflow": "4ccb7f2b6b5d4e9111208023fd683fa29f774414",
-    "email-delivery-subflow": "ff145d44822c229476ac30deb68fb335ce5affb3",
+    "email-delivery-subflow": "b5007f99fe64714aa9a0b4960f19bbbebf5adc4a",
     send: "dfe2155087e77d51458280a9f46fb43e409ee42c",
     read_items_used: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32",
   };

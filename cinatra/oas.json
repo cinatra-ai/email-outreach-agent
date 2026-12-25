@@ -4449,7 +4449,7 @@
       "metadata": {
         "cinatra": {
           "packageName": "@cinatra-ai/email-recipient-selection-agent",
-          "packageVersion": "0.1.9",
+          "packageVersion": "0.1.10",
           "embeddedDifferences": [
             {
               "step": "apply",
@@ -4495,11 +4495,6 @@
               "step": "fetch_lists",
               "path": "",
               "reason": "The list read feeds the list step its rows, and a data edge reaches a gate only inside its own flow; the group's hoist carries it unchanged to the outreach flow's top level, in front of the hoisted list step."
-            },
-            {
-              "step": "generate",
-              "path": "/data/agent_id",
-              "reason": "The step names the agent whose step it is by the bare package slug, so that a skill a person assigned to that agent reaches the step wherever the agent runs. The pinned commit of the child still sends an older short name."
             },
             {
               "step": "generate",
@@ -9850,7 +9845,7 @@
       "metadata": {
         "cinatra": {
           "packageName": "@cinatra-ai/email-delivery-agent",
-          "packageVersion": "0.1.9",
+          "packageVersion": "0.1.10",
           "embeddedDifferences": [
             {
               "step": "delivery_summary",
