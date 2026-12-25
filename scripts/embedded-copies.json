@@ -3,11 +3,11 @@
     "copyId": "email-recipient-selection-subflow",
     "prefix": "email-recipient-selection-agent__",
     "package": "@cinatra-ai/email-recipient-selection-agent",
-    "version": "0.1.9",
+    "version": "0.1.10",
     "repository": "cinatra-ai/email-recipient-selection-agent",
-    "commit": "239063c20d99400b231b2ef291eb12550e09f642",
+    "commit": "43917d2eeb59a091e06ace7a277ec309b06a4cf1",
     "snapshot": "scripts/children/email-recipient-selection-agent.oas.json",
-    "blob": "7fc87edb760e6bc8b05a1d1025c78f6670215bbb",
+    "blob": "0b5c75540854f1a947f3e7652e2b3eea6f67e86a",
     "differences": [
       {
         "step": "apply",
@@ -53,11 +53,6 @@
         "step": "fetch_lists",
         "path": "",
         "reason": "The list read feeds the list step its rows, and a data edge reaches a gate only inside its own flow; the group's hoist carries it unchanged to the outreach flow's top level, in front of the hoisted list step."
-      },
-      {
-        "step": "generate",
-        "path": "/data/agent_id",
-        "reason": "The step names the agent whose step it is by the bare package slug, so that a skill a person assigned to that agent reaches the step wherever the agent runs. The pinned commit of the child still sends an older short name."
       },
       {
         "step": "generate",
@@ -361,30 +356,13 @@
         "output": "recipientCount",
         "input": "recipientCount",
         "reason": "The copy hands on the number of recipients generate found, which the hoisted sentence after the review names when the review left everyone out; the number the review kept comes from the hoisted step that keeps them."
-      },
-      {
-        "child": "cinatra-ai/email-recipient-selection-agent",
-        "kind": "copy-value",
-        "step": "generate",
-        "path": "data.agent_id",
-        "value": "email-recipient-selection-agent",
-        "reason": "The step names the agent whose step it is by the bare package slug, so that a skill a person assigned to that agent reaches the step wherever the agent runs. The pinned commit of the child still sends an older short name."
       }
     ],
     "hoist": [
       {
         "step": "fetch_lists",
         "as": "fetch_lists",
-        "declared": [
-          {
-            "child": "cinatra-ai/email-recipient-selection-agent",
-            "kind": "copy-value",
-            "step": "fetch_lists",
-            "path": "data.agent_id",
-            "value": "email-recipient-selection-agent",
-            "reason": "The step names the agent whose step it is by the bare package slug, so that a skill a person assigned to that agent reaches the step wherever the agent runs. The pinned commit of the child still sends an older short name."
-          }
-        ],
+        "declared": [],
         "blob": "10684219aa94550ac2ec8a79ca345d9952920f9b"
       },
       {
@@ -735,9 +713,9 @@
     "copyId": "email-delivery-subflow",
     "prefix": "email-delivery-agent__",
     "package": "@cinatra-ai/email-delivery-agent",
-    "version": "0.1.9",
+    "version": "0.1.10",
     "repository": "cinatra-ai/email-delivery-agent",
-    "commit": "d26b23318e381056c0d34766f1200f640ee37a8e",
+    "commit": "e8cf44214dfe3ec6b5ab0876ee005e3023f2914a",
     "snapshot": "scripts/children/email-delivery-agent.oas.json",
     "blob": "3428991216dbfa1a07d0bc96ea25033f7b6e7aab",
     "differences": [
