@@ -77,7 +77,9 @@ test("(8) the delivery copy files the recipient records before the send", () => 
   assert.ok(hasEdge(FILING, AFTER), "the read does not follow the filing step");
   assert.equal(deliveryFlow.$referenced_components["email-delivery-agent__send"], undefined, "the send is still inside the copy");
   const top = (oas.control_flow_connections ?? []).map((e) => [refOf(e.from_node), refOf(e.to_node)]);
-  assert.ok(top.some(([f, t]) => f === "sender_flow" && t === "send"), "the send does not follow the copy");
+  // The send follows the copy through the test email (cinatra-ai/cinatra#4860).
+  assert.deepEqual(top.filter(([f]) => f === "sender_flow"), [["sender_flow", "test_address_gate"]], "the test email does not follow the copy");
+  assert.deepEqual(top.filter(([, t]) => t === "send"), [["test_confirm_branch", "send"]], "the send does not follow the confirmed test email");
 });
 
 test("(8) the filing is handed the run, the confirmed recipient list and the campaign", () => {

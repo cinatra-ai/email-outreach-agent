@@ -2876,7 +2876,7 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "ok goes on to send, the publishing step; every other verdict goes to resolve_send_refuse, which fails the run with the check's sentence before the publish card."
+          "description": "ok goes on to the test email (test_address_gate), and only after it to send; every other verdict goes to resolve_send_refuse, which fails the run with the check's sentence before the publish card."
         }
       },
       "inputs": [
