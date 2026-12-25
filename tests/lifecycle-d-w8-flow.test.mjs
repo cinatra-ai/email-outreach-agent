@@ -176,7 +176,6 @@ const CHOSEN = [
   ["from_gate", "senders"],
   ["scope_gate", "lists"],
   ["review_gate", "rows"],
-  ["test_confirm_gate", "testAnswers"],
 ];
 // The call to action of a run started without one (cinatra#5291): the choice of a booking page above, and when
 // there is none to offer or none was picked, this step, which declares only a schema and is drawn with the
@@ -185,9 +184,9 @@ const TYPED = "cta_text_gate";
 // The address of the test email (cinatra#4860): one plain text field, as the call to action.
 const TEST_ADDRESS = "test_address_gate";
 
-test("(2) the run pauses exactly nine times, and up to two more for the call to action", () => {
-  // Seven pauses are steps of the flow (the choice of the sender, the test
-  // address and the question about the test email among them); the other two are
+test("(2) the run pauses exactly eight times, and up to two more for the call to action", () => {
+  // Six pauses are steps of the flow (the choice of the sender and the test
+  // address among them); the other two are
   // the stops the application inserts in front of the two top-level publishing
   // steps, the test send and the send (cinatra#4860). A run started without a call to action pauses
   // once or twice more before the setup.
@@ -219,7 +218,7 @@ test("(2) each pause draws the one screen the manifest declares for it, or the a
   assert.deepEqual(Object.keys(pauses.get(TYPED).metadata.cinatra.inputMessageSchema.properties), ["userResponse"]);
   // The send draws no screen of its own: the application's publish card shows its rows.
   assert.equal(send.metadata.cinatra.publishes, true);
-  assert.deepEqual(send.metadata.cinatra.publishRows.map((row) => row.label), ["From", "Recipients", "Emails", "Call to action"]);
+  assert.deepEqual(send.metadata.cinatra.publishRows.map((row) => row.label), ["From", "Recipients", "Emails", "Test email sent to (look at it before you allow the send)"]);
 });
 
 test("(2) no pause draws an intermediate output screen", () => {
@@ -289,7 +288,7 @@ test("(3) the recipients review asks which recipients to leave out, and the draf
 // (4) the publish stop before the send
 // ---------------------------------------------------------------------------
 
-test("(4) the send is a top-level step of the flow, after the prepared send, the confirmed test email and the person's release", () => {
+test("(4) the send is a top-level step of the flow, after the prepared send, the test email recorded as handed over and the person's release", () => {
   // The delivery copy prepares the send and sends nothing: it files the
   // recipient records (a check of the list, its read, a step that builds one
   // record per recipient, and the host's save-many step) and reads what the
@@ -305,11 +304,11 @@ test("(4) the send is a top-level step of the flow, after the prepared send, the
   assert.equal(deliveryFlow.$referenced_components["email-delivery-agent__send"], undefined, "the send is still nested in the copy");
   // cinatra#4860: the test email stands between the prepared send and the send.
   assert.ok(hasEdge(oas, "sender_flow", "test_address_gate"), "the test email does not follow the prepared send");
-  assert.deepEqual(edges(oas).filter(([from]) => from === "test_confirm_branch"), [["test_confirm_branch", "send", "ok"], ["test_confirm_branch", "test_confirm_refuse", "default"]], "the send does not follow the confirmed test email");
+  assert.deepEqual(edges(oas).filter(([from]) => from === "test_sent_branch"), [["test_sent_branch", "send", "ok"], ["test_sent_branch", "test_sent_refuse", "default"]], "the send does not follow the test email recorded as handed over");
   // cinatra#4860: after the send, the fixed read step asks the host which approved emails were used.
   assert.ok(hasEdge(oas, "send", "read_items_used"));
   assert.ok(hasEdge(oas, "read_items_used", "campaign_summary"));
-  assert.deepEqual(edges(oas).filter(([, to]) => to === "send").map(([from]) => from), ["test_confirm_branch"]);
+  assert.deepEqual(edges(oas).filter(([, to]) => to === "send").map(([from]) => from), ["test_sent_branch"]);
   assert.equal(send.metadata.cinatra.requiresApproval, false, "a second approval stands beside the publish card");
 });
 

@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // The send is a top-level publishing step, and it runs only after a test email
-// was sent and confirmed and a person released the send - zero-dependency, runs under tests/run.mjs.
+// was sent and a person released the send - zero-dependency, runs under tests/run.mjs.
 // cinatra-ai/cinatra#3089.
 //
 // The application stops a run in front of a publishing step only when that step
@@ -21,7 +21,8 @@
 //
 // The test send in front of it is the other publishing step: the person types one
 // address, the first approved email goes there after its own release, and only the
-// answer that it arrived and is right leads to the send. The delivery agent's own
+// host's record that it was handed over leads to the send, whose card names that
+// address: the person's answer there is also the answer about the test email. The delivery agent's own
 // suite runs these steps with real values; here they are the same steps.
 //
 // So the delivery copy (sender_flow) prepares the send and the group's hoist
@@ -95,12 +96,6 @@ const TEST_STEPS = [
   "test_sent_branch",
   "test_sent_refuse",
   "test_sent_refused",
-  "test_confirm_gate",
-  "test_confirm_wrap",
-  "test_confirm_check",
-  "test_confirm_branch",
-  "test_confirm_refuse",
-  "test_confirm_refused",
 ];
 const controlOf = (e) => [refOf(e.from_node), e.from_branch ?? null, refOf(e.to_node)];
 
@@ -134,7 +129,7 @@ test("the send is a model step on the model bridge that names only email_send an
   assert.match(user, /\{\{ b\['artifactId'\] \| tojson \}\}/);
   assert.match(user, /\{\{ b\['representationRevisionId'\] \| tojson \}\}/);
   const printed = user.replace(/\{#[\s\S]*?#\}/g, "");
-  for (const name of ["recipients", "callToAction", "senderEmail"]) {
+  for (const name of ["recipients", "callToAction", "senderEmail", "testAddress"]) {
     assert.ok(!new RegExp(`\\{\\{\\s*${name}`).test(printed), `the prompt prints ${name}`);
   }
   // No other step of the composite but the test send names email_send, and none names the retired send start.
@@ -163,9 +158,9 @@ test("the send is the delivery agent's own send step, carried to the top level u
   assert.equal(refs["email-delivery-subflow"].$referenced_components["email-delivery-agent__send"], undefined, "the send is also nested in the copy");
 });
 
-test("the send follows the prepared send, the confirmed test email and the person's release, and the run ends through the closing statement", () => {
+test("the send follows the prepared send, the test email recorded as handed over and the person's release, and the run ends through the closing statement", () => {
   const control = oas.control_flow_connections.map((e) => [refOf(e.from_node), refOf(e.to_node)]);
-  assert.deepEqual(control.filter(([, to]) => to === "send").map(([from]) => from), ["test_confirm_branch"], "the send is reached from another step");
+  assert.deepEqual(control.filter(([, to]) => to === "send").map(([from]) => from), ["test_sent_branch"], "the send is reached from another step");
   assert.deepEqual(control.filter(([from]) => from === "send").map(([, to]) => to), ["read_items_used"]);
   assert.deepEqual(control.filter(([from]) => from === "read_items_used").map(([, to]) => to), ["campaign_summary"]);
   assert.deepEqual(control.filter(([from]) => from === "sender_flow").map(([, to]) => to), ["test_address_gate"]);
@@ -253,12 +248,6 @@ test("the send follows the prepared send, the confirmed test email and the perso
     "test_sent_branch",
     "test_sent_refuse",
     "test_sent_refused",
-    "test_confirm_gate",
-    "test_confirm_wrap",
-    "test_confirm_check",
-    "test_confirm_branch",
-    "test_confirm_refuse",
-    "test_confirm_refused",
     "send",
     "read_items_used",
     "end",
@@ -266,7 +255,7 @@ test("the send follows the prepared send, the confirmed test email and the perso
   ]);
 });
 
-test("the publish card shows the sending mailbox, the recipients, the emails and the call to action", () => {
+test("the publish card shows the sending mailbox, the recipients, the emails and the address of the test email to look at", () => {
   const rows = send.metadata.cinatra.publishRows;
   assert.deepEqual(
     rows.map((row) => [row.label, row.input]),
@@ -274,7 +263,7 @@ test("the publish card shows the sending mailbox, the recipients, the emails and
       ["From", "senderEmail"],
       ["Recipients", "recipients"],
       ["Emails", "emailBodies"],
-      ["Call to action", "callToAction"],
+      ["Test email sent to (look at it before you allow the send)", "testAddress"],
     ],
   );
 });
@@ -291,13 +280,17 @@ const INTO = {
     ["test_address_check.emailBodies", "emailBodies"],
   ],
   test_items_used: [["start.cinatra_run_id", "agent_run_id"]],
-  test_confirm_gate: [["test_sent_check.rows", "testAnswers"]],
-  test_confirm_wrap: [["test_confirm_gate.testAnswer", "answer"]],
+  test_sent_wrap: [
+    ["test_items_used.items", "items"],
+    ["test_address_check.emailBodies", "tested"],
+    ["test_address_check.recipients", "recipients"],
+  ],
   send: [
     ["sender_flow.recipients", "recipients"],
     ["sender_flow.emailBodies", "emailBodies"],
     ["sender_flow.callToAction", "callToAction"],
     ["from_picked.senderEmail", "senderEmail"],
+    ["test_sent_check.testAddress", "testAddress"],
   ],
   read_items_used: [["start.cinatra_run_id", "agent_run_id"]],
 };
@@ -360,7 +353,7 @@ test("the publishing step, its card rows and its one email_send call per item ar
   const group = JSON.parse(readFileSync(path.join(root, "scripts/embedded-copies.json"), "utf8")).find(
     (g) => g.copyId === "email-delivery-subflow",
   );
-  assert.equal(group.commit, "ef4fb440878e51928c0ef8672a439144ffe75609", "the delivery copy is not taken from the delivery agent's main");
+  assert.equal(group.commit, "0e849c785a819a0c5d72cce4c1024dcdff75c3b3", "the delivery copy is not taken from the delivery agent's main");
   const theirs = deliveryRefs.send;
   assert.equal(serialize(send), serialize(theirs), "the publishing step differs from the delivery agent's send step");
   assert.deepEqual(send.metadata.cinatra.publishRows, theirs.metadata.cinatra.publishRows);
@@ -425,7 +418,7 @@ test("the closing statement counts from the host's answer in the delivery agent'
   assert.ok(!/\b(sent successfully|were delivered|was delivered)\b/.test(message), "the closing statement claims a delivery");
 });
 
-test("the test email's steps are the delivery agent's own, wired as there: only the prepared send leads in, only the confirmed test email leads on to the send", () => {
+test("the test email's steps are the delivery agent's own, wired as there: only the prepared send leads in, only the test email recorded as handed over leads on to the send", () => {
   for (const id of TEST_STEPS) assert.equal(serialize(refs[id]), serialize(deliveryRefs[id]), id);
   const mine = (e) => TEST_STEPS.includes(refOf(e.from_node));
   assert.deepEqual(oas.control_flow_connections.filter(mine).map(controlOf).sort(), DELIVERY_SNAPSHOT.control_flow_connections.filter(mine).map(controlOf).sort());
@@ -448,7 +441,7 @@ test("the test email's steps are the delivery agent's own, wired as there: only 
   assert.deepEqual(feeds(oas, {}), feeds(DELIVERY_SNAPSHOT, outside));
 });
 
-test("the send cannot be reached in a run in which no test email was sent, recorded and confirmed", () => {
+test("the send cannot be reached in a run in which no test email was sent and recorded as handed over", () => {
   const reachesSend = (isCut) => {
     const seen = new Set();
     const open = [refOf(oas.start_node)];
@@ -461,10 +454,10 @@ test("the send cannot be reached in a run in which no test email was sent, recor
     return seen.has("send");
   };
   assert.equal(reachesSend(() => false), true);
-  for (const step of ["test_address_gate", "test_send", "test_items_used", "test_confirm_gate"]) {
+  for (const step of ["test_address_gate", "test_send", "test_items_used"]) {
     assert.equal(reachesSend(([, , to]) => to === step), false, `a path reaches the send without ${step}`);
   }
-  for (const step of ["test_address_branch", "test_sent_branch", "test_confirm_branch"]) {
+  for (const step of ["test_address_branch", "test_sent_branch"]) {
     assert.equal(reachesSend(([from, branch]) => from === step && branch === "ok"), false, `another answer of ${step} leads to the send`);
   }
 });

@@ -722,7 +722,7 @@ test("(3562) the three outcomes of the embedded drafting decision run to their o
 // generates both from the snapshot; here the committed flow is read).
 test("(7) the delivery copy, the hoisted test email, the hoisted send and the hoisted read step are exactly what the delivery pack expects at the pinned commit", () => {
   const index = groupFor("email-delivery-subflow");
-  assert.equal(list[index].commit, "ef4fb440878e51928c0ef8672a439144ffe75609");
+  assert.equal(list[index].commit, "0e849c785a819a0c5d72cce4c1024dcdff75c3b3");
   const copy = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-delivery-subflow.json"), "utf8");
   const send = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-delivery-send.json"), "utf8");
   assert.equal(serialize(withoutRecord(flow.$referenced_components["email-delivery-subflow"])), copy);
@@ -730,26 +730,20 @@ test("(7) the delivery copy, the hoisted test email, the hoisted send and the ho
   const snapshot = JSON.parse(readFileSync(path.join(ROOT, list[index].snapshot), "utf8"));
   for (const { step, as } of list[index].hoist) assert.equal(serialize(flow.$referenced_components[as]), serialize(snapshot.$referenced_components[step]), as);
   assert.deepEqual(list[index].hoist, [
-    { step: "test_address_gate", as: "test_address_gate", declared: [], blob: "e612b87977f33c5fc1af11d32268986128307ecf" },
+    { step: "test_address_gate", as: "test_address_gate", declared: [], blob: "86eddd26ae8d25e3393d425146ef3583f1ee7e4f" },
     { step: "test_address_wrap", as: "test_address_wrap", declared: [], blob: "343e0d01503299c505a808f52baeb942e7cb9977" },
     { step: "test_address_check", as: "test_address_check", declared: [], blob: "9700170b9b8c7f2585fbd030394e1c51c243050f" },
     { step: "test_address_branch", as: "test_address_branch", declared: [], blob: "0d899cdefd3eaa7220956b377de962ee817756af" },
     { step: "test_address_refuse", as: "test_address_refuse", declared: [], blob: "d76b140cc56fa0ce073e5aef9be4fad280c1f6e9" },
     { step: "test_address_refused", as: "test_address_refused", declared: [], blob: "a5fa2723b08fd474256ca549f45b9223ca6ec2a1" },
     { step: "test_send", as: "test_send", declared: [], blob: "0bd8c457e2d797edd506d1562d942b555d615620" },
-    { step: "test_items_used", as: "test_items_used", declared: [], blob: "c1cd26fed1ccd8c14290a758945a0a40f50eab7c" },
-    { step: "test_sent_wrap", as: "test_sent_wrap", declared: [], blob: "50cf93811fb6139567cbd0b40370101b9d9739c7" },
-    { step: "test_sent_check", as: "test_sent_check", declared: [], blob: "f080e87c2b603bce6a94e72003e2fd853e9245df" },
-    { step: "test_sent_branch", as: "test_sent_branch", declared: [], blob: "940e05190e908fd787dac3e727af98578331ab02" },
+    { step: "test_items_used", as: "test_items_used", declared: [], blob: "cb8d866a133b314af4b87aaf0d3f0c80038c7d0f" },
+    { step: "test_sent_wrap", as: "test_sent_wrap", declared: [], blob: "6fb9d7994b47420b1d094baad8db5be27572b92e" },
+    { step: "test_sent_check", as: "test_sent_check", declared: [], blob: "c044675946a1ed262e844236e28c5d2d4f52b29f" },
+    { step: "test_sent_branch", as: "test_sent_branch", declared: [], blob: "b4f45a8ac4c5ea6d2346bd167cebbd3ef68bffab" },
     { step: "test_sent_refuse", as: "test_sent_refuse", declared: [], blob: "fb9ecb4405feb7b509a9ce2aad35ab208b2f2566" },
     { step: "test_sent_refused", as: "test_sent_refused", declared: [], blob: "759b05091bd35b3e1210c41ddfeed3fc7b4bb2fd" },
-    { step: "test_confirm_gate", as: "test_confirm_gate", declared: [], blob: "5b72661bb48b0be71e2d0e34b153e8f2c7366a9d" },
-    { step: "test_confirm_wrap", as: "test_confirm_wrap", declared: [], blob: "fad8f15a97a090e45fca544715fb724ba3f7210b" },
-    { step: "test_confirm_check", as: "test_confirm_check", declared: [], blob: "1514b3bd0a46777afee7aaab1de8dec5a95316e3" },
-    { step: "test_confirm_branch", as: "test_confirm_branch", declared: [], blob: "cf63b23e022eb457b4657865e6f23e4b3c02e13d" },
-    { step: "test_confirm_refuse", as: "test_confirm_refuse", declared: [], blob: "4be34659fe015171e99a19984ddd284e093bcc80" },
-    { step: "test_confirm_refused", as: "test_confirm_refused", declared: [], blob: "b66b5fe6307093e570214a10b8878ed8064b6673" },
-    { step: "send", as: "send", declared: [], blob: "f92cf77bd8490fbb1e1d2ffcec6227e3f4e09882" },
+    { step: "send", as: "send", declared: [], blob: "dfe2155087e77d51458280a9f46fb43e409ee42c" },
     { step: "read_items_used", as: "read_items_used", declared: [], blob: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32" },
   ]);
 });
