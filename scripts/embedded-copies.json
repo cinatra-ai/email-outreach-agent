@@ -737,9 +737,9 @@
     "package": "@cinatra-ai/email-delivery-agent",
     "version": "0.1.9",
     "repository": "cinatra-ai/email-delivery-agent",
-    "commit": "3759766124465c980afe284cbe7c103c56a40a78",
+    "commit": "ef4fb440878e51928c0ef8672a439144ffe75609",
     "snapshot": "scripts/children/email-delivery-agent.oas.json",
-    "blob": "5b141820f03270fc1584b8da3c0be7edf382b7ae",
+    "blob": "06e1f401067baadae903580aba09aaae053ccbad",
     "differences": [
       {
         "step": "delivery_summary",
@@ -835,6 +835,101 @@
         "step": "start",
         "path": "/metadata/cinatra/hidden",
         "reason": "Only the send takes the sender, and the outreach has the person pick it in its own declared choice of the sending addresses and hands it to the hoisted send; the copy prepares the recipients and the emails and needs none."
+      },
+      {
+        "step": "test_address_branch",
+        "path": "",
+        "reason": "It goes on to the test send only with one address. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_address_check",
+        "path": "",
+        "reason": "It checks the typed address and builds the one row of the test card. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_address_gate",
+        "path": "",
+        "reason": "It asks for the one address of the test email. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_address_refuse",
+        "path": "",
+        "reason": "It fails the run when there is no valid test address. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_address_refused",
+        "path": "",
+        "reason": "It is the plain ending of a run without a valid test address. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_address_wrap",
+        "path": "",
+        "reason": "It hands the typed address and the first approved email to their check. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_confirm_branch",
+        "path": "",
+        "reason": "It goes on to the send only when the test email is right. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_confirm_check",
+        "path": "",
+        "reason": "It checks that the answer is that the test email is right. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_confirm_gate",
+        "path": "",
+        "reason": "It is the pause at which the person says whether the test email arrived and is right. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_confirm_refuse",
+        "path": "",
+        "reason": "It fails the run when the test email is not confirmed as right. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_confirm_refused",
+        "path": "",
+        "reason": "It is the plain ending of a run whose test email is not confirmed as right. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_confirm_wrap",
+        "path": "",
+        "reason": "It hands the answer about the test email to its check. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_items_used",
+        "path": "",
+        "reason": "It asks the host whether the test email was handed over. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_send",
+        "path": "",
+        "reason": "It is the test send, a publishing step. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_sent_branch",
+        "path": "",
+        "reason": "It asks the question about the test email only when that email was handed over. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_sent_check",
+        "path": "",
+        "reason": "It checks that the test email was handed over. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_sent_refuse",
+        "path": "",
+        "reason": "It fails the run when the test email was not handed over. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_sent_refused",
+        "path": "",
+        "reason": "It is the plain ending of a run whose test email was not handed over. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "step": "test_sent_wrap",
+        "path": "",
+        "reason": "It hands the host's record of the test email to its check. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
       }
     ],
     "declared": [
@@ -855,6 +950,120 @@
         "kind": "omit-step",
         "step": "delivery_summary",
         "reason": "The child's closing sentence; the outreach ends once, in its campaign summary."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_address_gate",
+        "reason": "It asks for the one address of the test email. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_address_wrap",
+        "reason": "It hands the typed address and the first approved email to their check. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_address_check",
+        "reason": "It checks the typed address and builds the one row of the test card. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_address_branch",
+        "reason": "It goes on to the test send only with one address. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_address_refuse",
+        "reason": "It fails the run when there is no valid test address. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_address_refused",
+        "reason": "It is the plain ending of a run without a valid test address. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_send",
+        "reason": "It is the test send, a publishing step. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_items_used",
+        "reason": "It asks the host whether the test email was handed over. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_sent_wrap",
+        "reason": "It hands the host's record of the test email to its check. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_sent_check",
+        "reason": "It checks that the test email was handed over. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_sent_branch",
+        "reason": "It asks the question about the test email only when that email was handed over. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_sent_refuse",
+        "reason": "It fails the run when the test email was not handed over. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_sent_refused",
+        "reason": "It is the plain ending of a run whose test email was not handed over. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_confirm_gate",
+        "reason": "It is the pause at which the person says whether the test email arrived and is right. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_confirm_wrap",
+        "reason": "It hands the answer about the test email to its check. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_confirm_check",
+        "reason": "It checks that the answer is that the test email is right. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_confirm_branch",
+        "reason": "It goes on to the send only when the test email is right. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_confirm_refuse",
+        "reason": "It fails the run when the test email is not confirmed as right. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "test_confirm_refused",
+        "reason": "It is the plain ending of a run whose test email is not confirmed as right. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
       },
       {
         "child": "cinatra-ai/email-delivery-agent",
@@ -1036,10 +1245,124 @@
     ],
     "hoist": [
       {
+        "step": "test_address_gate",
+        "as": "test_address_gate",
+        "declared": [],
+        "blob": "e612b87977f33c5fc1af11d32268986128307ecf"
+      },
+      {
+        "step": "test_address_wrap",
+        "as": "test_address_wrap",
+        "declared": [],
+        "blob": "343e0d01503299c505a808f52baeb942e7cb9977"
+      },
+      {
+        "step": "test_address_check",
+        "as": "test_address_check",
+        "declared": [],
+        "blob": "9700170b9b8c7f2585fbd030394e1c51c243050f"
+      },
+      {
+        "step": "test_address_branch",
+        "as": "test_address_branch",
+        "declared": [],
+        "blob": "0d899cdefd3eaa7220956b377de962ee817756af"
+      },
+      {
+        "step": "test_address_refuse",
+        "as": "test_address_refuse",
+        "declared": [],
+        "blob": "d76b140cc56fa0ce073e5aef9be4fad280c1f6e9"
+      },
+      {
+        "step": "test_address_refused",
+        "as": "test_address_refused",
+        "declared": [],
+        "blob": "a5fa2723b08fd474256ca549f45b9223ca6ec2a1"
+      },
+      {
+        "step": "test_send",
+        "as": "test_send",
+        "declared": [],
+        "blob": "0bd8c457e2d797edd506d1562d942b555d615620"
+      },
+      {
+        "step": "test_items_used",
+        "as": "test_items_used",
+        "declared": [],
+        "blob": "c1cd26fed1ccd8c14290a758945a0a40f50eab7c"
+      },
+      {
+        "step": "test_sent_wrap",
+        "as": "test_sent_wrap",
+        "declared": [],
+        "blob": "50cf93811fb6139567cbd0b40370101b9d9739c7"
+      },
+      {
+        "step": "test_sent_check",
+        "as": "test_sent_check",
+        "declared": [],
+        "blob": "f080e87c2b603bce6a94e72003e2fd853e9245df"
+      },
+      {
+        "step": "test_sent_branch",
+        "as": "test_sent_branch",
+        "declared": [],
+        "blob": "940e05190e908fd787dac3e727af98578331ab02"
+      },
+      {
+        "step": "test_sent_refuse",
+        "as": "test_sent_refuse",
+        "declared": [],
+        "blob": "fb9ecb4405feb7b509a9ce2aad35ab208b2f2566"
+      },
+      {
+        "step": "test_sent_refused",
+        "as": "test_sent_refused",
+        "declared": [],
+        "blob": "759b05091bd35b3e1210c41ddfeed3fc7b4bb2fd"
+      },
+      {
+        "step": "test_confirm_gate",
+        "as": "test_confirm_gate",
+        "declared": [],
+        "blob": "5b72661bb48b0be71e2d0e34b153e8f2c7366a9d"
+      },
+      {
+        "step": "test_confirm_wrap",
+        "as": "test_confirm_wrap",
+        "declared": [],
+        "blob": "fad8f15a97a090e45fca544715fb724ba3f7210b"
+      },
+      {
+        "step": "test_confirm_check",
+        "as": "test_confirm_check",
+        "declared": [],
+        "blob": "1514b3bd0a46777afee7aaab1de8dec5a95316e3"
+      },
+      {
+        "step": "test_confirm_branch",
+        "as": "test_confirm_branch",
+        "declared": [],
+        "blob": "cf63b23e022eb457b4657865e6f23e4b3c02e13d"
+      },
+      {
+        "step": "test_confirm_refuse",
+        "as": "test_confirm_refuse",
+        "declared": [],
+        "blob": "4be34659fe015171e99a19984ddd284e093bcc80"
+      },
+      {
+        "step": "test_confirm_refused",
+        "as": "test_confirm_refused",
+        "declared": [],
+        "blob": "b66b5fe6307093e570214a10b8878ed8064b6673"
+      },
+      {
         "step": "send",
         "as": "send",
         "declared": [],
-        "blob": "5a8eb0b15acf5dea5485e94e49e0dbf8c497689a"
+        "blob": "f92cf77bd8490fbb1e1d2ffcec6227e3f4e09882"
       },
       {
         "step": "read_items_used",

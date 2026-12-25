@@ -215,6 +215,10 @@ test("a pick the choice did not offer, several picks, no pick or an answer that 
     "[Approved by operator]",
     "not json",
     JSON.stringify({ selected: "ada@example.test" }),
+    // Exactly one entry, and a valid one: a pick with anything beside it is no pick.
+    picked([ITEMS[0].id, ITEMS[0].title], [ITEMS[0].id, ITEMS[0].title]),
+    ...[null, "x", {}, { id: 1 }].map((extra) => JSON.stringify({ selected: [{ id: ITEMS[0].id }, extra] })),
+    ...[null, ITEMS[0].id, { id: [ITEMS[0].id] }].map((only) => JSON.stringify({ selected: [only] })),
   ]) {
     const { at, refused } = run({ answer: toolAnswer(ITEMS), choice });
     assert.equal(at, "from_refuse", choice);
@@ -225,7 +229,7 @@ test("a pick the choice did not offer, several picks, no pick or an answer that 
 test("an empty list says there is no sending address, an answer without an items list says the addresses could not be read", () => {
   for (const [label, answer, sentence] of [
     ["empty", toolAnswer([]), SENTENCE.empty],
-    ["no valid row", toolAnswer([{ id: "not an address", title: "x", detail: "x" }, { id: "no-at-sign", title: "y", detail: "y" }]), SENTENCE.empty],
+    ["no valid row", toolAnswer([{ id: "not an address", title: "x", detail: "x" }, { id: "no-at-sign", title: "y", detail: "y" }, ...["me@.", "me@example", "me@example..test", ".me@example.test", "me@example.test,you", "me@example.\u3002.test", "me@m\u00fcller.test", "j\u00f6rg@example.test"].map((id) => ({ id, title: "z", detail: "z" }))]), SENTENCE.empty],
     ["no items", {}, SENTENCE.failed],
     ["only a total", { total: 2 }, SENTENCE.failed],
     ["not a list", { items: { id: "ada@example.test" }, total: 1 }, SENTENCE.failed],

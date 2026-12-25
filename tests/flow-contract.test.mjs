@@ -569,7 +569,10 @@ const LIMIT = Number(limitCheck?.template.match(/> (\d+)/)?.[1]);
 test("the limit of the recipient check is the delivery copy's own bound, and the delivery snapshot's", () => {
   assert.ok(Number.isInteger(LIMIT) && LIMIT > 0, "the recipient check names no limit");
   assert.deepEqual([...listBounds(deliveryCopy)], [LIMIT], "the delivery copy's list bounds are not the recipient check's limit");
-  assert.deepEqual([...listBounds(deliverySnapshot)], [LIMIT], "the delivery snapshot's list bounds are not the recipient check's limit");
+  // The test send takes exactly the one test email (cinatra-ai/cinatra#4860); every other list of the snapshot has the limit.
+  const { test_send: testSend, ...others } = deliverySnapshot.$referenced_components;
+  assert.deepEqual([...listBounds(testSend)], [1], "the test send takes another number of emails than one");
+  assert.deepEqual([...listBounds({ ...deliverySnapshot, $referenced_components: others })], [LIMIT], "the delivery snapshot's list bounds are not the recipient check's limit");
   const read = deliveryCopy.$referenced_components["email-delivery-agent__resolve_send"];
   assert.equal(deliveryCopy.inputs.find((i) => i.title === "emailBodies").json_schema.maxItems, LIMIT);
   assert.equal(read.outputs.find((o) => o.title === "recipients").json_schema.maxItems, LIMIT);
