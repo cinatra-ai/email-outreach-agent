@@ -470,9 +470,9 @@ test("the choice declares one booking page, none required, and the text field on
 test("each human-input step of the root flow can be placed by its node: its id is its name, written once, and referred to only from the root flow", () => {
   // The application places a pause by the node that paused the run when the step's node id is the name the root
   // flow lists it by, is the value of no other "id" key in the document, and is named by a "$component_ref" only
-  // in the root flow's own nodes and edges. These are the eight human-input steps of the root flow.
+  // in the root flow's own nodes and edges. These are the seven human-input steps of the root flow.
   const gates = oas.nodes.map(refOf).filter((id) => refs[id]?.component_type === "InputMessageNode");
-  assert.deepEqual(gates, ["cta_gate", "cta_text_gate", "from_gate", "scope_gate", "review_gate", "drafts_review_gate", "test_address_gate", "test_confirm_gate"]);
+  assert.deepEqual(gates, ["cta_gate", "cta_text_gate", "from_gate", "scope_gate", "review_gate", "drafts_review_gate", "test_address_gate"]);
   const ids = new Map();
   const named = new Map();
   const walk = (value) => {
@@ -534,7 +534,6 @@ test("the compiled steps of the root flow, in the compiler's order, with their n
       ["drafts_review_gate", "InputMessageNode"],
       ["sender_flow", "FlowNode"],
       ["test_address_gate", "InputMessageNode"],
-      ["test_confirm_gate", "InputMessageNode"],
     ],
   );
 });

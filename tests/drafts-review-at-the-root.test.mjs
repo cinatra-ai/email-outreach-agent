@@ -152,13 +152,15 @@ test("the generator's --check passes on the committed flow", () => {
 // source's package name, the recipients copy is taken at version 0.1.9 (239063c) and the delivery copy at
 // version 0.1.9 (3759766). The delivery copy and the send were then taken from the delivery flow with a test email
 // in front of the send (cinatra-ai/cinatra#4860), which changed texts of both; before, their blobs were
-// 3ff4df930c8a2960e5d5cd1d2098085c05e11575 and 5a8eb0b15acf5dea5485e94e49e0dbf8c497689a.
+// 3ff4df930c8a2960e5d5cd1d2098085c05e11575 and 5a8eb0b15acf5dea5485e94e49e0dbf8c497689a. The send card then named
+// the address of the test email in place of the call to action, which changed texts of both; before, their blobs
+// were f19cd4b98f0f0cd74a2c2390a3743645b2d0736f and f92cf77bd8490fbb1e1d2ffcec6227e3f4e09882.
 test("moving the review changed no other copy and no other hoisted step", () => {
   const before = {
     "email-recipient-selection-subflow": "741d9509aaa6cca9ed738ccd3538016be228df43",
     "context-offeringContext-subflow": "4ccb7f2b6b5d4e9111208023fd683fa29f774414",
-    "email-delivery-subflow": "f19cd4b98f0f0cd74a2c2390a3743645b2d0736f",
-    send: "f92cf77bd8490fbb1e1d2ffcec6227e3f4e09882",
+    "email-delivery-subflow": "ff145d44822c229476ac30deb68fb335ce5affb3",
+    send: "dfe2155087e77d51458280a9f46fb43e409ee42c",
     read_items_used: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32",
   };
   for (const [id, blob] of Object.entries(before)) assert.equal(gitBlobSha(serialize(refs[id])), blob, id);

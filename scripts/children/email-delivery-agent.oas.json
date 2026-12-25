@@ -3,7 +3,7 @@
   "component_type": "Flow",
   "id": "email-delivery-flow",
   "name": "Email Delivery Agent",
-  "description": "Owner-controlled email delivery. Sending an email is an external write, so the application holds each of the flow's two sending steps until a person decides on its publish card. The first is the test: the person types one address, and the first approved email goes there with \"[Test] \" before its subject. The flow then reads from the host whether the test email was handed to the mail connector and asks whether it arrived and is right; a bad address, a decline, a test email that was not handed over or any other answer ends the run, so the real send cannot be confirmed in a run without a test email. Nothing is sent to the list before the send card, and the test goes only to the address the person typed and released on its card. The other emails are not test-sent. The second is the real send: its card shows the rows the send step declares (the sending mailbox, the recipients, the emails and the call to action), and the run reaches the send only after the person chose to send; a decline ends the run before the send. The flow draws no confirmation of the send of its own. A filing step files one recipient record per confirmed recipient, and a read step resolves the approved draft bundle and the confirmed recipient list into the recipients and the email bodies the send mails, which are the values the card shows. Each of the two sends is a model step, and the flow has no other: its model is given only the two ids of each approved email and calls the email connector's email_send once for each, and the host fills each call's address, subject and text from the released decision. A fixed passthrough step then reads from the host which approved emails were handed to the mail connector, and the run ends with plain sentences on those counts; handed over is not delivered.",
+  "description": "Owner-controlled email delivery. Sending an email is an external write, so the application holds each of the flow's two sending steps until a person decides on its publish card. The first is the test: the person types one address, and the first approved email goes there with \"[Test] \" before its subject. The flow then reads from the host whether the test email was handed to the mail connector and only then goes on to the real send; a bad address, a decline or a test email that was not handed over ends the run, so the real send cannot be confirmed in a run without a test email. Nothing is sent to the list before the send card, and the test goes only to the address the person typed and released on its card. The other emails are not test-sent. The second is the real send: its card shows the rows the send step declares (the sending mailbox, the recipients, the emails and the address the test email went to, which the person is asked to look at before allowing the send), and the run reaches the send only after the person chose to send; a decline ends the run before the send. The flow draws no confirmation of the send of its own. A filing step files one recipient record per confirmed recipient, and a read step resolves the approved draft bundle and the confirmed recipient list into the recipients and the email bodies the send mails, which are the values the card shows. Each of the two sends is a model step, and the flow has no other: its model is given only the two ids of each approved email and calls the email connector's email_send once for each, and the host fills each call's address, subject and text from the released decision. A fixed passthrough step then reads from the host which approved emails were handed to the mail connector, and the run ends with plain sentences on those counts; handed over is not delivered.",
   "metadata": {
     "cinatra": {
       "type": "flow",
@@ -284,24 +284,6 @@
     },
     {
       "$component_ref": "test_sent_refused"
-    },
-    {
-      "$component_ref": "test_confirm_gate"
-    },
-    {
-      "$component_ref": "test_confirm_wrap"
-    },
-    {
-      "$component_ref": "test_confirm_check"
-    },
-    {
-      "$component_ref": "test_confirm_branch"
-    },
-    {
-      "$component_ref": "test_confirm_refuse"
-    },
-    {
-      "$component_ref": "test_confirm_refused"
     },
     {
       "$component_ref": "send"
@@ -1039,50 +1021,9 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "test_sent_branch_ok_to_test_confirm_gate",
+      "name": "test_sent_branch_ok_to_send",
       "from_node": {
         "$component_ref": "test_sent_branch"
-      },
-      "to_node": {
-        "$component_ref": "test_confirm_gate"
-      },
-      "from_branch": "ok"
-    },
-    {
-      "component_type": "ControlFlowEdge",
-      "name": "test_confirm_gate_to_test_confirm_wrap",
-      "from_node": {
-        "$component_ref": "test_confirm_gate"
-      },
-      "to_node": {
-        "$component_ref": "test_confirm_wrap"
-      }
-    },
-    {
-      "component_type": "ControlFlowEdge",
-      "name": "test_confirm_wrap_to_test_confirm_check",
-      "from_node": {
-        "$component_ref": "test_confirm_wrap"
-      },
-      "to_node": {
-        "$component_ref": "test_confirm_check"
-      }
-    },
-    {
-      "component_type": "ControlFlowEdge",
-      "name": "test_confirm_check_to_test_confirm_branch",
-      "from_node": {
-        "$component_ref": "test_confirm_check"
-      },
-      "to_node": {
-        "$component_ref": "test_confirm_branch"
-      }
-    },
-    {
-      "component_type": "ControlFlowEdge",
-      "name": "test_confirm_branch_ok_to_send",
-      "from_node": {
-        "$component_ref": "test_confirm_branch"
       },
       "to_node": {
         "$component_ref": "send"
@@ -1146,37 +1087,6 @@
       "name": "test_sent_refused_to_end",
       "from_node": {
         "$component_ref": "test_sent_refused"
-      },
-      "to_node": {
-        "$component_ref": "end"
-      }
-    },
-    {
-      "component_type": "ControlFlowEdge",
-      "name": "test_confirm_branch_default_to_test_confirm_refuse",
-      "from_node": {
-        "$component_ref": "test_confirm_branch"
-      },
-      "to_node": {
-        "$component_ref": "test_confirm_refuse"
-      },
-      "from_branch": "default"
-    },
-    {
-      "component_type": "ControlFlowEdge",
-      "name": "test_confirm_refuse_to_test_confirm_refused",
-      "from_node": {
-        "$component_ref": "test_confirm_refuse"
-      },
-      "to_node": {
-        "$component_ref": "test_confirm_refused"
-      }
-    },
-    {
-      "component_type": "ControlFlowEdge",
-      "name": "test_confirm_refused_to_end",
-      "from_node": {
-        "$component_ref": "test_confirm_refused"
       },
       "to_node": {
         "$component_ref": "end"
@@ -2290,6 +2200,30 @@
     },
     {
       "component_type": "DataFlowEdge",
+      "name": "test_address_check_recipients_to_test_sent_wrap_recipients",
+      "source_node": {
+        "$component_ref": "test_address_check"
+      },
+      "source_output": "recipients",
+      "destination_node": {
+        "$component_ref": "test_sent_wrap"
+      },
+      "destination_input": "recipients"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "test_sent_check_testAddress_to_send_testAddress",
+      "source_node": {
+        "$component_ref": "test_sent_check"
+      },
+      "source_output": "testAddress",
+      "destination_node": {
+        "$component_ref": "send"
+      },
+      "destination_input": "testAddress"
+    },
+    {
+      "component_type": "DataFlowEdge",
       "name": "test_sent_wrap_output_to_test_sent_check_text",
       "source_node": {
         "$component_ref": "test_sent_wrap"
@@ -2297,42 +2231,6 @@
       "source_output": "output",
       "destination_node": {
         "$component_ref": "test_sent_check"
-      },
-      "destination_input": "text"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "test_sent_check_rows_to_test_confirm_gate_testAnswers",
-      "source_node": {
-        "$component_ref": "test_sent_check"
-      },
-      "source_output": "rows",
-      "destination_node": {
-        "$component_ref": "test_confirm_gate"
-      },
-      "destination_input": "testAnswers"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "test_confirm_gate_testAnswer_to_test_confirm_wrap_answer",
-      "source_node": {
-        "$component_ref": "test_confirm_gate"
-      },
-      "source_output": "testAnswer",
-      "destination_node": {
-        "$component_ref": "test_confirm_wrap"
-      },
-      "destination_input": "answer"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "test_confirm_wrap_output_to_test_confirm_check_text",
-      "source_node": {
-        "$component_ref": "test_confirm_wrap"
-      },
-      "source_output": "output",
-      "destination_node": {
-        "$component_ref": "test_confirm_check"
       },
       "destination_input": "text"
     },
@@ -2410,42 +2308,6 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "test_confirm_check_verdict_to_test_confirm_branch_verdict",
-      "source_node": {
-        "$component_ref": "test_confirm_check"
-      },
-      "source_output": "verdict",
-      "destination_node": {
-        "$component_ref": "test_confirm_branch"
-      },
-      "destination_input": "verdict"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "test_confirm_check_sentence_to_test_confirm_refuse_sentence",
-      "source_node": {
-        "$component_ref": "test_confirm_check"
-      },
-      "source_output": "sentence",
-      "destination_node": {
-        "$component_ref": "test_confirm_refuse"
-      },
-      "destination_input": "sentence"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "test_confirm_check_sentence_to_test_confirm_refused_sentence",
-      "source_node": {
-        "$component_ref": "test_confirm_check"
-      },
-      "source_output": "sentence",
-      "destination_node": {
-        "$component_ref": "test_confirm_refused"
-      },
-      "destination_input": "sentence"
-    },
-    {
-      "component_type": "DataFlowEdge",
       "name": "start_agent_run_id_to_test_address_refuse_agent_run_id",
       "source_node": {
         "$component_ref": "start"
@@ -2465,18 +2327,6 @@
       "source_output": "agent_run_id",
       "destination_node": {
         "$component_ref": "test_sent_refuse"
-      },
-      "destination_input": "agent_run_id"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "start_agent_run_id_to_test_confirm_refuse_agent_run_id",
-      "source_node": {
-        "$component_ref": "start"
-      },
-      "source_output": "agent_run_id",
-      "destination_node": {
-        "$component_ref": "test_confirm_refuse"
       },
       "destination_input": "agent_run_id"
     },
@@ -3823,7 +3673,7 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "The agent reads the approved draft bundle and the confirmed recipient list, the two references of the run, and resolves them into what the send mails: the recipients (the address of each draft as the send chooses it) and the approved bodies (the body revision the run hands in for each mailed draft, joined to that draft by its contact or, when the bodies name no contact, by its position in the bundle, compared with the body of that draft, with the draft's contact and the address and subject of that draft, the same ones the Recipients line of that draft shows). The send step takes the recipients and the bodies from this step only, so the publish card, and the decision a person releases there, hold what the send mails. It also hands on the call to action the card's Call to action row shows, and only one that the text of every mailed body carries, so the card never shows a call to action the send does not mail. A body that cannot be joined to exactly one draft or is not the body of its draft, a mailed draft without a body, a contact or a subject (SUBJECT_MISSING), one contact or one artifact named twice, more than 50 bodies, drafts or confirmed recipients (TOO_MANY_BODIES, TOO_MANY_DRAFTS, TOO_MANY_RECIPIENTS, counted before anything is read), a bundle with nothing to mail, a run without a call to action (CALL_TO_ACTION_MISSING) or a mailed body without it (CALL_TO_ACTION_NOT_IN_EMAIL) ends the run before the card. The read happens in generic steps: objects_read for the list and the bundle, the host's batch artifact_content_read for the body of each mailed draft and no other body, jq checks in between, and run_refuse for a refusal; this step compares each body read with its draft (trailing white space aside) and checks the call to action, then answers ok with the three values, or the sentence the run fails with. Nothing is written.",
+          "description": "The agent reads the approved draft bundle and the confirmed recipient list, the two references of the run, and resolves them into what the send mails: the recipients (the address of each draft as the send chooses it) and the approved bodies (the body revision the run hands in for each mailed draft, joined to that draft by its contact or, when the bodies name no contact, by its position in the bundle, compared with the body of that draft, with the draft's contact and the address and subject of that draft, the same ones the Recipients line of that draft shows). The send step takes the recipients and the bodies from this step only, so the publish card, and the decision a person releases there, hold what the send mails. It also hands on the call to action, and only one that the text of every mailed body carries, so the emails the card shows all hold it. A body that cannot be joined to exactly one draft or is not the body of its draft, a mailed draft without a body, a contact or a subject (SUBJECT_MISSING), one contact or one artifact named twice, more than 50 bodies, drafts or confirmed recipients (TOO_MANY_BODIES, TOO_MANY_DRAFTS, TOO_MANY_RECIPIENTS, counted before anything is read), a bundle with nothing to mail, a run without a call to action (CALL_TO_ACTION_MISSING) or a mailed body without it (CALL_TO_ACTION_NOT_IN_EMAIL) ends the run before the card. The read happens in generic steps: objects_read for the list and the bundle, the host's batch artifact_content_read for the body of each mailed draft and no other body, jq checks in between, and run_refuse for a refusal; this step compares each body read with its draft (trailing white space aside) and checks the call to action, then answers ok with the three values, or the sentence the run fails with. Nothing is written.",
           "packageName": "@cinatra-ai/email-delivery-agent",
           "publishes": false
         }
@@ -3918,7 +3768,7 @@
         {
           "title": "callToAction",
           "type": "string",
-          "description": "The call to action the run names, trimmed, handed on only when the text of every body the send mails carries it. The publish card's Call to action row shows it.",
+          "description": "The call to action the run names, trimmed, handed on only when the text of every body the send mails carries it. The send step takes it with the emails.",
           "default": ""
         }
       ],
@@ -4034,7 +3884,7 @@
       "data": {
         "agent_id": "email-delivery-agent",
         "system": "You send the emails a person approved, one tool call for each. Return a single JSON object {\"answer\": \"<one short neutral line>\"}, nothing else.\n\nThe application asked the person before this step runs: it held the run in front of you on its own publish card, and you run only after the person chose to send there. Ask nothing of your own and never wait for a person.\n\n## What you are given\n\nThe user message lists the approved emails, one per line, each as a JSON object with exactly two members: `artifactId` and `representationRevisionId`. That list is all you are given.\n\n## Tool discipline\n\nYou may call exactly one tool: `email_send`. Call nothing else.\n\n## What you do\n\n1. For EACH line of the list, in the order given, call `email_send` exactly once with only the two members of that line, copied exactly: `{ \"artifactId\": <artifactId>, \"representationRevisionId\": <representationRevisionId> }`.\n2. Never pass a recipient, a subject, a body or any other argument. The application fills the recipient, the subject and the text from what the person approved, and it refuses a call that carries any of them.\n3. Never call `email_send` twice for one line, and never for an id that is not on the list.\n4. When a call is refused or fails, do not retry it: go on with the next line.\n5. When every line was tried once, return {\"answer\": \"Each approved email was tried once.\"}. Report no count and no result of your own: the step after you reads from the application which emails were handed to the mail connector.",
-        "user": "{# pyagentspec-input-hint: {{ senderEmail }} {{ recipients }} {{ emailBodies }} {{ callToAction }} #}{% if senderEmail is defined and recipients is defined and callToAction is defined %}{% endif %}Send each approved email once.\n\nApproved emails:\n{% for b in emailBodies %}{% if b is mapping %}{\"artifactId\": {{ b['artifactId'] | tojson }}, \"representationRevisionId\": {{ b['representationRevisionId'] | tojson }}}\n{% endif %}{% endfor %}",
+        "user": "{# pyagentspec-input-hint: {{ senderEmail }} {{ recipients }} {{ emailBodies }} {{ callToAction }} {{ testAddress }} #}{% if senderEmail is defined and recipients is defined and callToAction is defined and testAddress is defined %}{% endif %}Send each approved email once.\n\nApproved emails:\n{% for b in emailBodies %}{% if b is mapping %}{\"artifactId\": {{ b['artifactId'] | tojson }}, \"representationRevisionId\": {{ b['representationRevisionId'] | tojson }}}\n{% endif %}{% endfor %}",
         "cinatra_llm": {
           "preferredProvider": "openai",
           "preferredModel": "gpt-5.5"
@@ -4116,7 +3966,12 @@
         {
           "title": "callToAction",
           "type": "string",
-          "description": "The call to action of the emails, as the read step handed it on after it found it in the text of every body the send mails; the publish card shows it"
+          "description": "The call to action of the emails, as the read step handed it on after it found it in the text of every body the send mails; it stands in the text of each email the card shows"
+        },
+        {
+          "title": "testAddress",
+          "type": "string",
+          "description": "The address the test email of this run went to, from the check of the test send. It has no default: only a run whose test email was handed over has it. The publish card shows it"
         }
       ],
       "outputs": [
@@ -4165,15 +4020,15 @@
               "input": "emailBodies"
             },
             {
-              "label": "Call to action",
-              "input": "callToAction"
+              "label": "Test email sent to (look at it before you allow the send)",
+              "input": "testAddress"
             }
           ],
           "tools": [
             "email_send"
           ],
           "packageName": "@cinatra-ai/email-delivery-agent",
-          "description": "The real send, the second of the flow's two publishing steps (the first is test_send); the run comes here only after the person said that the test email arrived and is right. It is a model step on the model bridge (/api/llm-bridge) that calls the email connector's email_send once for each approved email. Sending an email is an external write, so the application stops the run in front of this step and shows its publish card with the four rows declared here (From, Recipients, Emails, Call to action); the run reaches the step only after the person chose to send, and a decline ends the run before this step, so nothing is sent. The step's inputs all come by data edges from the start node (the sender) and from the read step (the recipients, the emails, the call to action), and the application copies every input into the publish decision. The model is given only the artifact id and the revision id of each approved email (the user text renders those two members of each entry of emailBodies and nothing else), and it passes only those two to email_send. The host fills each call's address and subject from the Recipients line that carries the call's artifact id and its text from that revision, all from the released decision; it refuses a call that carries a recipient, a subject or a body, a call for an item the card did not show, and a second call for one item. The step declares its one tool in metadata.cinatra.tools: the model is offered email_send and no other tool, and the application uses the person's released decision only for a step that declares the tool it calls. The step's answer is one neutral line; the step after it reads from the host which items were handed to the mail connector."
+          "description": "The real send, the second of the flow's two publishing steps (the first is test_send); the run comes here only after the host recorded the test email as handed over. It is a model step on the model bridge (/api/llm-bridge) that calls the email connector's email_send once for each approved email. Sending an email is an external write, so the application stops the run in front of this step and shows its publish card with the four rows declared here (From, Recipients, Emails, and the address the test email went to under the label \"Test email sent to (look at it before you allow the send)\"); the run reaches the step only after the person chose to send, and a decline ends the run before this step, so nothing is sent. The person's answer on this card is also the answer about the test email: when it did not arrive or is not right, the person does not allow the send. The step's inputs all come by data edges from the start node (the sender) and from the read step (the recipients, the emails, the call to action) and the check of the test send (the test address), and the application copies every input into the publish decision. The model is given only the artifact id and the revision id of each approved email (the user text renders those two members of each entry of emailBodies and nothing else), and it passes only those two to email_send. The host fills each call's address and subject from the Recipients line that carries the call's artifact id and its text from that revision, all from the released decision; it refuses a call that carries a recipient, a subject or a body, a call for an item the card did not show, and a second call for one item. The step declares its one tool in metadata.cinatra.tools: the model is offered email_send and no other tool, and the application uses the person's released decision only for a step that declares the tool it calls. The step's answer is one neutral line; the step after it reads from the host which items were handed to the mail connector."
         }
       }
     },
@@ -4763,7 +4618,7 @@
           "riskClass": "read_only",
           "requiresApproval": true,
           "autoSkipWhenInputsPresent": false,
-          "description": "Type the one email address the test email goes to. An address that equals one on the list of recipients is refused. Another spelling, a forwarding or a group address that reaches a recipient is not recognised, so that person would get the test. Write an international domain in its xn-- form. The test sends one email only: the first approved email of the list, after you allow it on the publish card that follows. The other emails are not test-sent; they are listed on the send card, which opens only after you say that the test email is right.",
+          "description": "Type the one email address the test email goes to. An address that equals one on the list of recipients is refused. Another spelling, a forwarding or a group address that reaches a recipient is not recognised, so that person would get the test. Write an international domain in its xn-- form. The test sends one email only: the first approved email of the list, after you allow it on the publish card that follows. The other emails are not test-sent; they are listed on the send card, which opens only after the test email was sent. Look at the test email before you allow the send there; if it did not arrive or is not right, choose Do not allow.",
           "inputMessageSchema": {
             "type": "object",
             "properties": {
@@ -5154,7 +5009,7 @@
           "requiresApproval": false,
           "packageName": "@cinatra-ai/email-delivery-agent",
           "publishes": false,
-          "description": "The host's own record of the test card's email. Handed over is not delivered: the person says next whether it arrived."
+          "description": "The host's own record of the test card's email. Handed over is not delivered: the send card asks the person to look at the test email before the send is allowed."
         }
       }
     },
@@ -5166,7 +5021,7 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "Passes on the host's record of the test send and the email the test card showed."
+          "description": "Passes on the host's record of the test send, the email the test card showed and the address it went to."
         }
       },
       "inputs": [
@@ -5177,6 +5032,11 @@
         },
         {
           "title": "tested",
+          "type": "array",
+          "default": []
+        },
+        {
+          "title": "recipients",
           "type": "array",
           "default": []
         }
@@ -5192,7 +5052,7 @@
       ],
       "input_mapping": {},
       "output_mapping": {},
-      "template": "{\"tested\": {{ tested | tojson | replace('`', '\\\\u0060') }}, \"items\": {{ items | tojson | replace('`', '\\\\u0060') }}}",
+      "template": "{\"tested\": {{ tested | tojson | replace('`', '\\\\u0060') }}, \"items\": {{ items | tojson | replace('`', '\\\\u0060') }}, \"recipients\": {{ recipients | tojson | replace('`', '\\\\u0060') }}}",
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
@@ -5204,7 +5064,7 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "Gives the two answers of the next step only when the host recorded the test email, the same artifact and revision, as handed over."
+          "description": "Answers ok, with the address the test email went to, only when the host recorded the test email, the same artifact and revision, as handed over. Anything else ends the run before the send card."
         }
       },
       "inputs": [
@@ -5225,9 +5085,10 @@
           "default": "The test email was not handed to the mail connector, so nothing is sent to the list."
         },
         {
-          "title": "rows",
-          "type": "array",
-          "default": []
+          "title": "testAddress",
+          "type": "string",
+          "default": "",
+          "description": "The address the test email went to, given only when the host recorded it as handed over. The send card shows it."
         }
       ],
       "branches": [
@@ -5236,9 +5097,9 @@
       "input_mapping": {},
       "output_mapping": {},
       "output_values": {
-        "verdict": "if ((.items | type) == \"array\" and (.items | length) == 1 and (.items[0] | type) == \"object\" and .items[0].used == true and (.tested | length) == 1 and (.items[0] | [.artifactId, .representationRevisionId]) == (.tested[0] | [.artifactId, .representationRevisionId])) then \"ok\" else \"refused\" end",
-        "sentence": "if ((.items | type) == \"array\" and (.items | length) == 1 and (.items[0] | type) == \"object\" and .items[0].used == true and (.tested | length) == 1 and (.items[0] | [.artifactId, .representationRevisionId]) == (.tested[0] | [.artifactId, .representationRevisionId])) then \"\" else \"The test email was not handed to the mail connector, so nothing is sent to the list.\" end",
-        "rows": "if ((.items | type) == \"array\" and (.items | length) == 1 and (.items[0] | type) == \"object\" and .items[0].used == true and (.tested | length) == 1 and (.items[0] | [.artifactId, .representationRevisionId]) == (.tested[0] | [.artifactId, .representationRevisionId])) then [{id: \"right\", title: \"The test email arrived and is right\", detail: \"Go on to the send card, which lists every email.\"}, {id: \"wrong\", title: \"It did not arrive or is not right\", detail: \"End this run. Nothing is sent to the list.\"}] else [] end"
+        "verdict": "def sent: (.items | type) == \"array\" and (.items | length) == 1 and (.items[0] | type) == \"object\" and .items[0].used == true and (.tested | length) == 1 and (.items[0] | [.artifactId, .representationRevisionId]) == (.tested[0] | [.artifactId, .representationRevisionId]) and (.recipients | length) == 1 and .recipients[0].artifactId == .tested[0].artifactId and (.recipients[0].email | type) == \"string\" and .recipients[0].email != \"\"; if sent then \"ok\" else \"refused\" end",
+        "sentence": "def sent: (.items | type) == \"array\" and (.items | length) == 1 and (.items[0] | type) == \"object\" and .items[0].used == true and (.tested | length) == 1 and (.items[0] | [.artifactId, .representationRevisionId]) == (.tested[0] | [.artifactId, .representationRevisionId]) and (.recipients | length) == 1 and .recipients[0].artifactId == .tested[0].artifactId and (.recipients[0].email | type) == \"string\" and .recipients[0].email != \"\"; if sent then \"\" else \"The test email was not handed to the mail connector, so nothing is sent to the list.\" end",
+        "testAddress": "def sent: (.items | type) == \"array\" and (.items | length) == 1 and (.items[0] | type) == \"object\" and .items[0].used == true and (.tested | length) == 1 and (.items[0] | [.artifactId, .representationRevisionId]) == (.tested[0] | [.artifactId, .representationRevisionId]) and (.recipients | length) == 1 and .recipients[0].artifactId == .tested[0].artifactId and (.recipients[0].email | type) == \"string\" and .recipients[0].email != \"\"; if sent then .recipients[0].email else \"\" end"
       },
       "llm_config": null,
       "retry": false,
@@ -5253,7 +5114,7 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "ok goes on to the question whether the test email is right; every other verdict ends the run."
+          "description": "ok goes on to send, the real send with its own card; every other verdict ends the run before that card."
         }
       },
       "inputs": [
@@ -5321,208 +5182,6 @@
           "title": "sentence",
           "type": "string",
           "default": "The test email was not handed to the mail connector, so nothing is sent to the list."
-        }
-      ],
-      "message": "{{ sentence }}",
-      "metadata": {
-        "cinatra": {
-          "purpose": "plain-language-ending-of-a-refused-send-read",
-          "description": "Reached only if the step before it does not fail the run: the same sentence, then the end. The send is never reached from here."
-        }
-      }
-    },
-    "test_confirm_gate": {
-      "component_type": "InputMessageNode",
-      "id": "test_confirm_gate",
-      "name": "Check the test email",
-      "inputs": [
-        {
-          "title": "testAnswers",
-          "type": "array",
-          "json_schema": {
-            "items": {
-              "type": "object"
-            }
-          }
-        }
-      ],
-      "metadata": {
-        "cinatra": {
-          "riskClass": "read_only",
-          "requiresApproval": true,
-          "autoSkipWhenInputsPresent": false,
-          "surfaceGateInputs": true,
-          "description": "The person says whether the test email arrived and is right. The test sends one email only: the first approved email of the list. The other emails are not test-sent; they are listed on the send card that follows the test. Without the answer that it is right the run ends before the send card. The answer does not approve the send: the send is still held by its own publish card.",
-          "choice": {
-            "rowsFrom": "testAnswers",
-            "selection": "one",
-            "minSelected": 1,
-            "question": "Did the test email arrive, and is it right? It is the first approved email, with \"[Test] \" before its subject.",
-            "submitLabel": "Continue",
-            "emptyText": "There is no answer to pick.",
-            "errorText": "The answers could not be shown, so none can be picked."
-          }
-        }
-      },
-      "outputs": [
-        {
-          "title": "testAnswer",
-          "type": "string"
-        }
-      ]
-    },
-    "test_confirm_wrap": {
-      "component_type": "PluginTemplateNode",
-      "id": "test_confirm_wrap",
-      "name": "Hand the answer to its check",
-      "metadata": {
-        "cinatra": {
-          "riskClass": "read_only",
-          "requiresApproval": false,
-          "description": "Passes on the answer about the test email."
-        }
-      },
-      "inputs": [
-        {
-          "title": "answer",
-          "type": "string",
-          "default": ""
-        }
-      ],
-      "outputs": [
-        {
-          "title": "output",
-          "type": "string"
-        }
-      ],
-      "branches": [
-        "next"
-      ],
-      "input_mapping": {},
-      "output_mapping": {},
-      "template": "{\"answer\": {{ answer | tojson | replace('`', '\\\\u0060') }}}",
-      "component_plugin_name": "NodesPlugin",
-      "component_plugin_version": "26.1.0"
-    },
-    "test_confirm_check": {
-      "component_type": "PluginExtractNode",
-      "id": "test_confirm_check",
-      "name": "Go on only when the test email is right",
-      "metadata": {
-        "cinatra": {
-          "riskClass": "read_only",
-          "requiresApproval": false,
-          "description": "ok only for an answer that holds exactly one entry, the one that the test email arrived and is right. Anything beside it, a second entry or one that cannot be read, ends the run before the send card."
-        }
-      },
-      "inputs": [
-        {
-          "title": "text",
-          "type": "string"
-        }
-      ],
-      "outputs": [
-        {
-          "title": "verdict",
-          "type": "string",
-          "default": ""
-        },
-        {
-          "title": "sentence",
-          "type": "string",
-          "default": "The test email was not confirmed as right, so nothing is sent to the list."
-        }
-      ],
-      "branches": [
-        "next"
-      ],
-      "input_mapping": {},
-      "output_mapping": {},
-      "output_values": {
-        "verdict": "def picks: (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" and ($a.selected | length) == 1 and ($a.selected[0] | type) == \"object\" and ($a.selected[0].id | type) == \"string\" then [$a.selected[0].id] else [] end; if picks == [\"right\"] then \"ok\" else \"refused\" end",
-        "sentence": "def picks: (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" and ($a.selected | length) == 1 and ($a.selected[0] | type) == \"object\" and ($a.selected[0].id | type) == \"string\" then [$a.selected[0].id] else [] end; if picks == [\"right\"] then \"\" else \"The test email was not confirmed as right, so nothing is sent to the list.\" end"
-      },
-      "llm_config": null,
-      "retry": false,
-      "component_plugin_name": "NodesPlugin",
-      "component_plugin_version": "26.1.0"
-    },
-    "test_confirm_branch": {
-      "component_type": "BranchingNode",
-      "id": "test_confirm_branch",
-      "name": "Go on only when the check says ok",
-      "metadata": {
-        "cinatra": {
-          "riskClass": "read_only",
-          "requiresApproval": false,
-          "description": "ok goes on to send, the real send with its own card; every other answer ends the run before that card."
-        }
-      },
-      "inputs": [
-        {
-          "title": "verdict",
-          "type": "string"
-        }
-      ],
-      "outputs": [],
-      "branches": [
-        "default",
-        "ok"
-      ],
-      "mapping": {
-        "ok": "ok"
-      }
-    },
-    "test_confirm_refuse": {
-      "component_type": "ApiNode",
-      "id": "test_confirm_refuse",
-      "name": "Fail the run with the sentence of the check",
-      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
-      "http_method": "POST",
-      "data": {
-        "tool": "run_refuse",
-        "input": {
-          "sentence": "{{ sentence }}"
-        },
-        "agent_run_id": "{{ agent_run_id }}"
-      },
-      "inputs": [
-        {
-          "title": "sentence",
-          "type": "string",
-          "default": "The test email was not confirmed as right, so nothing is sent to the list."
-        },
-        {
-          "title": "agent_run_id",
-          "type": "string",
-          "default": ""
-        }
-      ],
-      "outputs": [
-        {
-          "title": "ok",
-          "type": "boolean",
-          "default": false
-        }
-      ],
-      "metadata": {
-        "cinatra": {
-          "riskClass": "read_only",
-          "requiresApproval": false,
-          "packageName": "@cinatra-ai/email-delivery-agent",
-          "description": "Fails the run with the sentence of the check, so the send card is never reached."
-        }
-      }
-    },
-    "test_confirm_refused": {
-      "component_type": "OutputMessageNode",
-      "id": "test_confirm_refused",
-      "name": "Nothing is sent to the list",
-      "inputs": [
-        {
-          "title": "sentence",
-          "type": "string",
-          "default": "The test email was not confirmed as right, so nothing is sent to the list."
         }
       ],
       "message": "{{ sentence }}",

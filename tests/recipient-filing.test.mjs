@@ -79,7 +79,7 @@ test("(8) the delivery copy files the recipient records before the send", () => 
   const top = (oas.control_flow_connections ?? []).map((e) => [refOf(e.from_node), refOf(e.to_node)]);
   // The send follows the copy through the test email (cinatra-ai/cinatra#4860).
   assert.deepEqual(top.filter(([f]) => f === "sender_flow"), [["sender_flow", "test_address_gate"]], "the test email does not follow the copy");
-  assert.deepEqual(top.filter(([, t]) => t === "send"), [["test_confirm_branch", "send"]], "the send does not follow the confirmed test email");
+  assert.deepEqual(top.filter(([, t]) => t === "send"), [["test_sent_branch", "send"]], "the send does not follow the test email recorded as handed over");
 });
 
 test("(8) the filing is handed the run, the confirmed recipient list and the campaign", () => {
