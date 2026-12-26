@@ -25,9 +25,27 @@ Run an outbound email campaign from scratch in one guided flow. The agent walks 
 - Recommend drafting skills and supporting context to ground every email
 - Generate one personalized first-touch draft per recipient for review
 - Review every email body before it can be sent; only reviewed bodies are sent
-- Send a test of the first approved email to one address you type; only a test email that was handed to the mail connector opens the send card, which names the address it went to (the other emails are not test-sent). Look at the test email first: if it did not arrive or is not right, choose "Do not allow" on the send card. A run without a test address or with a test that was not handed over ends before the send card. A decline on the test card ends the run before the send card; a decline on the send card ends it before the send. Nothing is sent to the list before the send card
+- Send the first approved email to one test address you type. The send card opens only when the host records `ok` for that exact test email and revision. If the test failed, the flow shows the reason when available. It also tells you if the test was never tried or its result is unknown. All three cases stop the run before the send card.
+- Check the test email at the address shown on the send card. If it did not arrive or looks wrong, choose "Do not allow". The other emails are not test-sent. Skipping the address or declining either card ends the run without sending to the list.
 - Refuse a test address that equals a recipient's address as listed. Another spelling, a forwarding or a group address that reaches a recipient is not recognised, so that person would get the test. When the workspace's development-mode recipient override is on, the test goes to the override address, not to the typed one
 - Release the send on a card showing the sender, recipients, emails and call to action
-- Send each email as approved, and report which went to the mail connector
+- Report the result for each approved email and save it on the recipient record
 - Configure the trigger that controls when the approved campaign should run
 - Fail-safe: no email leaves without explicit human approval at every consequential gate
+
+## Send results
+
+The closing statement always shows the sent count after a send. It omits other counts when they are zero. Each failure shows the address and the recorded reason, with “No reason given.” when the host supplied none.
+
+```text
+Sent: 1
+Failed: 2
+ben@example.org: Mailbox full
+cy@example.org: No reason given.
+Not tried: 1
+Result not known: 1
+```
+
+**Sent** means the connector accepted the email without an error. Delivery remains unconfirmed. An unused email counts as **Not tried**. An attempt with a missing or unknown outcome counts as **Result not known**. When one call used the whole approval, all emails without an explicit success or failure count as unknown.
+
+After showing the statement, the flow saves `sendStatus` on each recipient record. When several emails match, the first applicable status wins in this order — `unknown`, `failed`, `not_tried`, `sent`. Unmatched records get `not_tried`. Only a failed record with a stored reason gets `sendFailureReason`.

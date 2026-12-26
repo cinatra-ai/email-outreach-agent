@@ -93,7 +93,7 @@ test("email-recipient-selection-agent__generate / confirmedRecipients declares i
   );
 });
 
-test("no value the ending reads comes from the model: the summary and the end read only the host's read step", () => {
+test("no value the ending reads comes from the model: the report and end take outcomes from the host", () => {
   const send = oas.$referenced_components.send;
   const read = oas.$referenced_components.read_items_used;
   assert.ok(nodes.has("send"), "the send is not the model step that calls email_send");
@@ -102,7 +102,7 @@ test("no value the ending reads comes from the model: the summary and the end re
   assert.equal(read.data.tool, "run_decision_items_used");
   assert.ok(!oas.data_flow_connections.some((e) => e.source_node.$component_ref === "send"), "something reads the model's answer");
   const declared = new Set(read.outputs.map((o) => o.title));
-  for (const consumer of ["campaign_summary", "end"]) {
+  for (const consumer of ["delivery_wrap", "end"]) {
     const from = oas.data_flow_connections.filter((e) => e.destination_node.$component_ref === consumer && e.source_node.$component_ref === "read_items_used");
     assert.deepEqual(from.map((e) => e.source_output).sort(), ["decisionUsedWhole", "items"], `${consumer} does not read the host's answer`);
     for (const e of from) assert.ok(declared.has(e.source_output), `${e.name} reads ${e.source_output}, which the read step does not declare`);

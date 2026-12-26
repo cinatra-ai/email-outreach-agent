@@ -3,7 +3,7 @@
   "component_type": "Flow",
   "id": "email-delivery-flow",
   "name": "Email Delivery Agent",
-  "description": "Owner-controlled email delivery. Sending an email is an external write, so the application holds each of the flow's two sending steps until a person decides on its publish card. The first is the test: the person types one address, and the first approved email goes there with \"[Test] \" before its subject. The flow then reads from the host whether the test email was handed to the mail connector and only then goes on to the real send; a bad address, a decline or a test email that was not handed over ends the run, so the real send cannot be confirmed in a run without a test email. Nothing is sent to the list before the send card, and the test goes only to the address the person typed and released on its card. The other emails are not test-sent. The second is the real send: its card shows the rows the send step declares (the sending mailbox, the recipients, the emails and the address the test email went to, which the person is asked to look at before allowing the send), and the run reaches the send only after the person chose to send; a decline ends the run before the send. The flow draws no confirmation of the send of its own. A filing step files one recipient record per confirmed recipient, and a read step resolves the approved draft bundle and the confirmed recipient list into the recipients and the email bodies the send mails, which are the values the card shows. Each of the two sends is a model step, and the flow has no other: its model is given only the two ids of each approved email and calls the email connector's email_send once for each, and the host fills each call's address, subject and text from the released decision. A fixed passthrough step then reads from the host which approved emails were handed to the mail connector, and the run ends with plain sentences on those counts; handed over is not delivered.",
+  "description": "Owner-controlled email delivery. Sending an email is an external write, so the application holds each of the flow's two sending steps until a person decides on its publish card. The first is the test: the person types one address, and the first approved email goes there with \"[Test] \" before its subject. The flow then reads from the host whether the connector accepted the test email without an error and only then goes on to the real send; a bad address, a decline or a test without an ok result ends the run, so the real send cannot be confirmed in a run without a test email. Nothing is sent to the list before the send card, and the test goes only to the address the person typed and released on its card. The other emails are not test-sent. The second is the real send: its card shows the rows the send step declares (the sending mailbox, the recipients, the emails and the address the test email went to, which the person is asked to look at before allowing the send), and the run reaches the send only after the person chose to send; a decline ends the run before the send. The flow draws no confirmation of the send of its own. A filing step files one recipient record per confirmed recipient, and a read step resolves the approved draft bundle and the confirmed recipient list into the recipients and the email bodies the send mails, which are the values the card shows. Each of the two sends is a model step, and the flow has no other: its model is given only the two ids of each approved email and calls the email connector's email_send once for each, and the host fills each call's address, subject and text from the released decision. The flow reads each outcome from the host, reports counts and failure reasons, then updates the recipient records.",
   "metadata": {
     "cinatra": {
       "type": "flow",
@@ -86,7 +86,7 @@
       "title": "sendItems",
       "type": "array",
       "default": [],
-      "description": "Each approved email of the released send, in the card's order, with used true when the send claimed it for sending (handed it to the mail connector) and the time of that claim. A claim is made before the call runs and stays when the call then fails: used true is not a delivery receipt."
+      "description": "Approved emails in card order with their ids and used flag. A used item includes usedAt and outcome (ok, error or unknown). A missing outcome means unknown for a used item. Only a failure with a recorded reason includes error. An ok result means the connector accepted the email without an error. Delivery is unconfirmed."
     },
     {
       "title": "decisionUsedWhole",
@@ -292,7 +292,19 @@
       "$component_ref": "read_items_used"
     },
     {
+      "$component_ref": "delivery_wrap"
+    },
+    {
+      "$component_ref": "delivery_results"
+    },
+    {
       "$component_ref": "delivery_summary"
+    },
+    {
+      "$component_ref": "delivery_branch"
+    },
+    {
+      "$component_ref": "save_results"
     },
     {
       "$component_ref": "end"
@@ -754,9 +766,29 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "read_items_used_to_delivery_summary",
+      "name": "read_items_used_to_delivery_wrap",
       "from_node": {
         "$component_ref": "read_items_used"
+      },
+      "to_node": {
+        "$component_ref": "delivery_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "delivery_wrap_to_delivery_results",
+      "from_node": {
+        "$component_ref": "delivery_wrap"
+      },
+      "to_node": {
+        "$component_ref": "delivery_results"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "delivery_results_to_delivery_summary",
+      "from_node": {
+        "$component_ref": "delivery_results"
       },
       "to_node": {
         "$component_ref": "delivery_summary"
@@ -764,9 +796,41 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "delivery_summary_to_end",
+      "name": "delivery_summary_to_delivery_branch",
       "from_node": {
         "$component_ref": "delivery_summary"
+      },
+      "to_node": {
+        "$component_ref": "delivery_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "delivery_branch_ok_to_save_results",
+      "from_node": {
+        "$component_ref": "delivery_branch"
+      },
+      "to_node": {
+        "$component_ref": "save_results"
+      },
+      "from_branch": "ok"
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "delivery_branch_default_to_end",
+      "from_node": {
+        "$component_ref": "delivery_branch"
+      },
+      "to_node": {
+        "$component_ref": "end"
+      },
+      "from_branch": "default"
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "save_results_to_end",
+      "from_node": {
+        "$component_ref": "save_results"
       },
       "to_node": {
         "$component_ref": "end"
@@ -1840,25 +1904,133 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "read_items_used_items_to_delivery_summary",
+      "name": "read_items_used_items_to_delivery_wrap_items",
       "source_node": {
         "$component_ref": "read_items_used"
       },
       "source_output": "items",
       "destination_node": {
-        "$component_ref": "delivery_summary"
+        "$component_ref": "delivery_wrap"
       },
       "destination_input": "items"
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "read_items_used_decisionUsedWhole_to_delivery_summary",
+      "name": "read_items_used_decisionUsedWhole_to_delivery_wrap_decisionUsedWhole",
       "source_node": {
         "$component_ref": "read_items_used"
       },
       "source_output": "decisionUsedWhole",
       "destination_node": {
+        "$component_ref": "delivery_wrap"
+      },
+      "destination_input": "decisionUsedWhole"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "resolve_send_recipients_to_delivery_wrap_recipients",
+      "source_node": {
+        "$component_ref": "resolve_send"
+      },
+      "source_output": "recipients",
+      "destination_node": {
+        "$component_ref": "delivery_wrap"
+      },
+      "destination_input": "recipients"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "resolve_send_emailBodies_to_delivery_wrap_emailBodies",
+      "source_node": {
+        "$component_ref": "resolve_send"
+      },
+      "source_output": "emailBodies",
+      "destination_node": {
+        "$component_ref": "delivery_wrap"
+      },
+      "destination_input": "emailBodies"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "file_list_items_to_delivery_wrap_records",
+      "source_node": {
+        "$component_ref": "file_list"
+      },
+      "source_output": "items",
+      "destination_node": {
+        "$component_ref": "delivery_wrap"
+      },
+      "destination_input": "records"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "delivery_wrap_output_to_delivery_results_text",
+      "source_node": {
+        "$component_ref": "delivery_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "delivery_results"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "delivery_results_sentence_to_delivery_summary_sentence",
+      "source_node": {
+        "$component_ref": "delivery_results"
+      },
+      "source_output": "sentence",
+      "destination_node": {
         "$component_ref": "delivery_summary"
+      },
+      "destination_input": "sentence"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "delivery_results_verdict_to_delivery_branch_verdict",
+      "source_node": {
+        "$component_ref": "delivery_results"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "delivery_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "delivery_results_items_to_save_results_items",
+      "source_node": {
+        "$component_ref": "delivery_results"
+      },
+      "source_output": "items",
+      "destination_node": {
+        "$component_ref": "save_results"
+      },
+      "destination_input": "items"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_agent_run_id_to_save_results_agent_run_id",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "agent_run_id",
+      "destination_node": {
+        "$component_ref": "save_results"
+      },
+      "destination_input": "agent_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "test_items_used_decisionUsedWhole_to_test_sent_wrap_decisionUsedWhole",
+      "source_node": {
+        "$component_ref": "test_items_used"
+      },
+      "source_output": "decisionUsedWhole",
+      "destination_node": {
+        "$component_ref": "test_sent_wrap"
       },
       "destination_input": "decisionUsedWhole"
     },
@@ -3883,7 +4055,7 @@
       "http_method": "POST",
       "data": {
         "agent_id": "email-delivery-agent",
-        "system": "You send the emails a person approved, one tool call for each. Return a single JSON object {\"answer\": \"<one short neutral line>\"}, nothing else.\n\nThe application asked the person before this step runs: it held the run in front of you on its own publish card, and you run only after the person chose to send there. Ask nothing of your own and never wait for a person.\n\n## What you are given\n\nThe user message lists the approved emails, one per line, each as a JSON object with exactly two members: `artifactId` and `representationRevisionId`. That list is all you are given.\n\n## Tool discipline\n\nYou may call exactly one tool: `email_send`. Call nothing else.\n\n## What you do\n\n1. For EACH line of the list, in the order given, call `email_send` exactly once with only the two members of that line, copied exactly: `{ \"artifactId\": <artifactId>, \"representationRevisionId\": <representationRevisionId> }`.\n2. Never pass a recipient, a subject, a body or any other argument. The application fills the recipient, the subject and the text from what the person approved, and it refuses a call that carries any of them.\n3. Never call `email_send` twice for one line, and never for an id that is not on the list.\n4. When a call is refused or fails, do not retry it: go on with the next line.\n5. When every line was tried once, return {\"answer\": \"Each approved email was tried once.\"}. Report no count and no result of your own: the step after you reads from the application which emails were handed to the mail connector.",
+        "system": "You send the emails a person approved, one tool call for each. Return a single JSON object {\"answer\": \"<one short neutral line>\"}, nothing else.\n\nThe application asked the person before this step runs: it held the run in front of you on its own publish card, and you run only after the person chose to send there. Ask nothing of your own and never wait for a person.\n\n## What you are given\n\nThe user message lists the approved emails, one per line, each as a JSON object with exactly two members: `artifactId` and `representationRevisionId`. That list is all you are given.\n\n## Tool discipline\n\nYou may call exactly one tool: `email_send`. Call nothing else.\n\n## What you do\n\n1. For EACH line of the list, in the order given, call `email_send` exactly once with only the two members of that line, copied exactly: `{ \"artifactId\": <artifactId>, \"representationRevisionId\": <representationRevisionId> }`.\n2. Never pass a recipient, a subject, a body or any other argument. The application fills the recipient, the subject and the text from what the person approved, and it refuses a call that carries any of them.\n3. Never call `email_send` twice for one line, and never for an id that is not on the list.\n4. When a call is refused or fails, do not retry it: go on with the next line.\n5. When every line was tried once, return {\"answer\": \"Each approved email was tried once.\"}. Report no count and no result of your own: the step after you reads from the application the result of each approved email.",
         "user": "{# pyagentspec-input-hint: {{ senderEmail }} {{ recipients }} {{ emailBodies }} {{ callToAction }} {{ testAddress }} #}{% if senderEmail is defined and recipients is defined and callToAction is defined and testAddress is defined %}{% endif %}Send each approved email once.\n\nApproved emails:\n{% for b in emailBodies %}{% if b is mapping %}{\"artifactId\": {{ b['artifactId'] | tojson }}, \"representationRevisionId\": {{ b['representationRevisionId'] | tojson }}}\n{% endif %}{% endfor %}",
         "cinatra_llm": {
           "preferredProvider": "openai",
@@ -3971,14 +4143,14 @@
         {
           "title": "testAddress",
           "type": "string",
-          "description": "The address the test email of this run went to, from the check of the test send. It has no default: only a run whose test email was handed over has it. The publish card shows it"
+          "description": "The address the test email of this run went to, from the check of the test send. It has no default: only a run with an ok test result has it. The publish card shows it"
         }
       ],
       "outputs": [
         {
           "title": "answer",
           "type": "string",
-          "description": "One short neutral line from the model once it tried every approved email. Nothing reads it as a result: the step after the send reads from the host which emails were handed to the mail connector."
+          "description": "One short neutral line from the model once it tried every approved email. Nothing reads it as a result: the step after the send reads from the host the result of each approved email."
         }
       ],
       "metadata": {
@@ -4028,14 +4200,14 @@
             "email_send"
           ],
           "packageName": "@cinatra-ai/email-delivery-agent",
-          "description": "The real send, the second of the flow's two publishing steps (the first is test_send); the run comes here only after the host recorded the test email as handed over. It is a model step on the model bridge (/api/llm-bridge) that calls the email connector's email_send once for each approved email. Sending an email is an external write, so the application stops the run in front of this step and shows its publish card with the four rows declared here (From, Recipients, Emails, and the address the test email went to under the label \"Test email sent to (look at it before you allow the send)\"); the run reaches the step only after the person chose to send, and a decline ends the run before this step, so nothing is sent. The person's answer on this card is also the answer about the test email: when it did not arrive or is not right, the person does not allow the send. The step's inputs all come by data edges from the start node (the sender) and from the read step (the recipients, the emails, the call to action) and the check of the test send (the test address), and the application copies every input into the publish decision. The model is given only the artifact id and the revision id of each approved email (the user text renders those two members of each entry of emailBodies and nothing else), and it passes only those two to email_send. The host fills each call's address and subject from the Recipients line that carries the call's artifact id and its text from that revision, all from the released decision; it refuses a call that carries a recipient, a subject or a body, a call for an item the card did not show, and a second call for one item. The step declares its one tool in metadata.cinatra.tools: the model is offered email_send and no other tool, and the application uses the person's released decision only for a step that declares the tool it calls. The step's answer is one neutral line; the step after it reads from the host which items were handed to the mail connector."
+          "description": "The real send, the second of the flow's two publishing steps (the first is test_send); the run comes here only after the host recorded an ok outcome for the test email. It is a model step on the model bridge (/api/llm-bridge) that calls the email connector's email_send once for each approved email. Sending an email is an external write, so the application stops the run in front of this step and shows its publish card with the four rows declared here (From, Recipients, Emails, and the address the test email went to under the label \"Test email sent to (look at it before you allow the send)\"); the run reaches the step only after the person chose to send, and a decline ends the run before this step, so nothing is sent. The person's answer on this card is also the answer about the test email: when it did not arrive or is not right, the person does not allow the send. The step's inputs all come by data edges from the start node (the sender) and from the read step (the recipients, the emails, the call to action) and the check of the test send (the test address), and the application copies every input into the publish decision. The model is given only the artifact id and the revision id of each approved email (the user text renders those two members of each entry of emailBodies and nothing else), and it passes only those two to email_send. The host fills each call's address and subject from the Recipients line that carries the call's artifact id and its text from that revision, all from the released decision; it refuses a call that carries a recipient, a subject or a body, a call for an item the card did not show, and a second call for one item. The step declares its one tool in metadata.cinatra.tools: the model is offered email_send and no other tool, and the application uses the person's released decision only for a step that declares the tool it calls. The step's answer is one neutral line; the step after it reads from the host the result of each approved email."
         }
       }
     },
     "read_items_used": {
       "component_type": "ApiNode",
       "id": "read_items_used",
-      "name": "Read which approved emails were handed over",
+      "name": "Read each approved email result",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
       "data": {
@@ -4061,7 +4233,7 @@
         {
           "title": "items",
           "type": "array",
-          "description": "Each email the publish card showed in its Emails row, in the card's order, with used true when a call of the send step claimed it for sending (handed it to the mail connector) and the time of that claim. A claim is made before the call runs and stays when the call then fails, so used true is not a delivery receipt.",
+          "description": "Approved emails in card order with their ids and used flag. A used item includes usedAt and outcome (ok, error or unknown). A missing outcome means unknown for a used item. Only a failure with a recorded reason includes error. An ok result means the connector accepted the email without an error. Delivery is unconfirmed.",
           "json_schema": {
             "type": "array",
             "maxItems": 50,
@@ -4080,6 +4252,17 @@
                 },
                 "usedAt": {
                   "type": "string"
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "error",
+                    "unknown"
+                  ]
+                },
+                "error": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -4097,9 +4280,103 @@
           "requiresApproval": false,
           "packageName": "@cinatra-ai/email-delivery-agent",
           "publishes": false,
-          "description": "A fixed call of the host's run_decision_items_used on the passthrough road, with the send step's id as its one argument. The host answers, for the newest released decision of the send step in this run, each email the card drew and whether a call claimed it, from its own record of the calls; no model writes an argument or a value of the answer. The step reads and writes nothing else. The closing statement takes its counts from this answer only."
+          "description": "Reads the host record for this run’s released send decision, including each attempt’s outcome and any failure reason."
         }
       }
+    },
+    "delivery_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "delivery_wrap",
+      "name": "Collect send results and recipient records",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Combines the host record, approved recipients and bodies, and the original filing records as one JSON object."
+        }
+      },
+      "inputs": [
+        {
+          "title": "items",
+          "type": "array"
+        },
+        {
+          "title": "decisionUsedWhole",
+          "type": "boolean"
+        },
+        {
+          "title": "recipients",
+          "type": "array"
+        },
+        {
+          "title": "emailBodies",
+          "type": "array"
+        },
+        {
+          "title": "records",
+          "type": "array"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"items\": {{ items | tojson | replace('`', '\\\\u0060') }}, \"decisionUsedWhole\": {{ decisionUsedWhole | tojson | replace('`', '\\\\u0060') }}, \"recipients\": {{ recipients | tojson | replace('`', '\\\\u0060') }}, \"emailBodies\": {{ emailBodies | tojson | replace('`', '\\\\u0060') }}, \"records\": {{ records | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "delivery_results": {
+      "component_type": "PluginExtractNode",
+      "id": "delivery_results",
+      "name": "Count outcomes and update recipient records",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Counts each approved email once. For each filed key the worst matching result wins in order of unknown, failed, not tried and sent. Unmatched records are marked not tried."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "sentence",
+          "type": "string"
+        },
+        {
+          "title": "items",
+          "type": "array"
+        },
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "sentence": ".decisionUsedWhole as $whole | [.items[] | . + {status: (if .used == true and .outcome == \"ok\" then \"sent\" elif .outcome == \"error\" then \"failed\" elif .used == false and $whole != true then \"not_tried\" else \"unknown\" end)}] as $results | def count($s): [$results[] | select(.status == $s)] | length; INDEX(.recipients[]; .artifactId) as $addresses | def line($label; $s): count($s) | if . > 0 then \"\\($label): \\(.)\" else empty end; ([\"Sent: \\(count(\"sent\"))\", line(\"Failed\"; \"failed\")] + [$results[] | select(.status == \"failed\") | $addresses[.artifactId].email + \": \" + ((.error | strings | select(length > 0)) // \"No reason given.\")] + [line(\"Not tried\"; \"not_tried\"), line(\"Result not known\"; \"unknown\")]) | join(\"\\n\")",
+        "items": ".decisionUsedWhole as $whole | [.items[] | . + {status: (if .used == true and .outcome == \"ok\" then \"sent\" elif .outcome == \"error\" then \"failed\" elif .used == false and $whole != true then \"not_tried\" else \"unknown\" end)}] as $results | def addresskey: explode as $e | ([range(0; $e | length) | select($e[.] == 64)] | last) as $at | if $at == null then . else ($e[0:$at] | implode) + \"@\" + ($e[$at + 1:] | implode | ascii_downcase) end; INDEX(.emailBodies[]; .artifactId) as $bodies | [$results[] | $bodies[.artifactId] as $body | . + {contact: (\"contact:\" + $body.contactId), address: (\"email:\" + ($body.recipientEmail | addresskey))}] as $emails | .records | map(.contactKey as $key | ([$emails[] | select(.contact == $key or .address == $key)] | min_by([(.status as $s | [\"unknown\", \"failed\", \"not_tried\", \"sent\"] | index($s)), (.error == null)])) as $worst | . + {sendStatus: ($worst.status // \"not_tried\")} + (if $worst.status == \"failed\" and ($worst.error | type) == \"string\" and $worst.error != \"\" then {sendFailureReason: $worst.error} else {} end))",
+        "verdict": "if (.records | length) > 0 then \"ok\" else \"none\" end"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
     },
     "delivery_summary": {
       "component_type": "OutputMessageNode",
@@ -4107,19 +4384,88 @@
       "name": "Delivery result",
       "inputs": [
         {
-          "title": "decisionUsedWhole",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "title": "items",
-          "type": "array"
+          "title": "sentence",
+          "type": "string"
         }
       ],
-      "message": "{# pyagentspec-input-hint (do not remove): {{ decisionUsedWhole }} {{ items }} #}{% set handed %}{% for i in items %}{% if i is mapping and i['used'] == true %}x{% endif %}{% endfor %}{% endset %}{% set unsent %}{% for i in items %}{% if not (i is mapping and i['used'] == true) %}x{% endif %}{% endfor %}{% endset %}{% if handed | length == 1 %}1 approved email was handed to the mail connector.{% elif handed | length %}{{ handed | length }} approved emails were handed to the mail connector.{% else %}No approved email was handed to the mail connector.{% endif %}{% if unsent | length == 1 %} 1 approved email was not sent.{% elif unsent | length %} {{ unsent | length }} approved emails were not sent.{% endif %}{% if decisionUsedWhole == true %} One call used the whole approved send at once, so these counts may not show every email it handed over.{% endif %}{% if handed | length %}\n\nAn email handed to the mail connector is not confirmed as delivered: when its send failed after the handover, it is still counted as handed over.{% endif %}",
+      "message": "{{ sentence }}",
       "metadata": {
         "cinatra": {
           "purpose": "plain-language-delivery-ending"
+        }
+      }
+    },
+    "delivery_branch": {
+      "component_type": "BranchingNode",
+      "id": "delivery_branch",
+      "name": "Check for recipient records",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Save only when the filing produced records."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "ok"
+      ],
+      "mapping": {
+        "ok": "ok"
+      }
+    },
+    "save_results": {
+      "component_type": "ApiNode",
+      "id": "save_results",
+      "name": "Save the send results",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "objects_save_many",
+        "input": {
+          "type": "@cinatra-ai/email:recipient",
+          "items": "{# pyagentspec-input-hint (do not remove): {{ items }} #}{{ items | tojson }}"
+        },
+        "agent_run_id": "{{ agent_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "items",
+          "type": "array",
+          "default": []
+        },
+        {
+          "title": "agent_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "type",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "saved",
+          "type": "array",
+          "default": []
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "write",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/email-delivery-agent",
+          "description": "Updates the original recipient records with their send status and any recorded failure reason after showing the summary.",
+          "publishes": false
         }
       }
     },
@@ -4132,7 +4478,7 @@
           "title": "sendItems",
           "type": "array",
           "default": [],
-          "description": "Each approved email of the released send, in the card's order, with used true when the send claimed it for sending (handed it to the mail connector) and the time of that claim. A claim is made before the call runs and stays when the call then fails: used true is not a delivery receipt."
+          "description": "Approved emails in card order with their ids and used flag. A used item includes usedAt and outcome (ok, error or unknown). A missing outcome means unknown for a used item. Only a failure with a recorded reason includes error. An ok result means the connector accepted the email without an error. Delivery is unconfirmed."
         },
         {
           "title": "decisionUsedWhole",
@@ -4834,7 +5180,7 @@
       "http_method": "POST",
       "data": {
         "agent_id": "email-delivery-agent",
-        "system": "You send the test emails a person approved, one tool call for each. Return a single JSON object {\"answer\": \"<one short neutral line>\"}, nothing else.\n\nThe application asked the person before this step runs: it held the run in front of you on its own publish card, and you run only after the person chose to send there. Ask nothing of your own and never wait for a person.\n\n## What you are given\n\nThe user message lists the approved emails, one per line, each as a JSON object with exactly two members: `artifactId` and `representationRevisionId`. That list is all you are given.\n\n## Tool discipline\n\nYou may call exactly one tool: `email_send`. Call nothing else.\n\n## What you do\n\n1. For EACH line of the list, in the order given, call `email_send` exactly once with only the two members of that line, copied exactly: `{ \"artifactId\": <artifactId>, \"representationRevisionId\": <representationRevisionId> }`.\n2. Never pass a recipient, a subject, a body or any other argument. The application fills the recipient, the subject and the text from what the person approved, and it refuses a call that carries any of them.\n3. Never call `email_send` twice for one line, and never for an id that is not on the list.\n4. When a call is refused or fails, do not retry it: go on with the next line.\n5. When every line was tried once, return {\"answer\": \"Each approved test email was tried once.\"}. Report no count and no result of your own: the step after you reads from the application which emails were handed to the mail connector.",
+        "system": "You send the test emails a person approved, one tool call for each. Return a single JSON object {\"answer\": \"<one short neutral line>\"}, nothing else.\n\nThe application asked the person before this step runs: it held the run in front of you on its own publish card, and you run only after the person chose to send there. Ask nothing of your own and never wait for a person.\n\n## What you are given\n\nThe user message lists the approved emails, one per line, each as a JSON object with exactly two members: `artifactId` and `representationRevisionId`. That list is all you are given.\n\n## Tool discipline\n\nYou may call exactly one tool: `email_send`. Call nothing else.\n\n## What you do\n\n1. For EACH line of the list, in the order given, call `email_send` exactly once with only the two members of that line, copied exactly: `{ \"artifactId\": <artifactId>, \"representationRevisionId\": <representationRevisionId> }`.\n2. Never pass a recipient, a subject, a body or any other argument. The application fills the recipient, the subject and the text from what the person approved, and it refuses a call that carries any of them.\n3. Never call `email_send` twice for one line, and never for an id that is not on the list.\n4. When a call is refused or fails, do not retry it: go on with the next line.\n5. When every line was tried once, return {\"answer\": \"Each approved test email was tried once.\"}. Report no count and no result of your own: the step after you reads from the application the result of each approved email.",
         "user": "{# pyagentspec-input-hint: {{ senderEmail }} {{ recipients }} {{ emailBodies }} #}{% if senderEmail is defined and recipients is defined %}{% endif %}Send each approved test email once.\n\nApproved emails:\n{% for b in emailBodies %}{% if b is mapping %}{\"artifactId\": {{ b['artifactId'] | tojson }}, \"representationRevisionId\": {{ b['representationRevisionId'] | tojson }}}\n{% endif %}{% endfor %}",
         "cinatra_llm": {
           "preferredProvider": "openai",
@@ -4902,7 +5248,7 @@
         {
           "title": "answer",
           "type": "string",
-          "description": "One short neutral line from the model once it tried every approved email. Nothing reads it as a result: the step after the send reads from the host which emails were handed to the mail connector."
+          "description": "One short neutral line from the model once it tried every approved email. Nothing reads it as a result: the step after the send reads from the host the result of each approved email."
         }
       ],
       "metadata": {
@@ -4947,7 +5293,7 @@
     "test_items_used": {
       "component_type": "ApiNode",
       "id": "test_items_used",
-      "name": "Read whether the test email was handed over",
+      "name": "Read the test email result",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
       "data": {
@@ -4973,7 +5319,7 @@
         {
           "title": "items",
           "type": "array",
-          "description": "Each email the publish card showed in its Emails row, in the card's order, with used true when a call of the send step claimed it for sending (handed it to the mail connector) and the time of that claim. A claim is made before the call runs and stays when the call then fails, so used true is not a delivery receipt.",
+          "description": "Approved emails in card order with their ids and used flag. A used item includes usedAt and outcome (ok, error or unknown). A missing outcome means unknown for a used item. Only a failure with a recorded reason includes error. An ok result means the connector accepted the email without an error. Delivery is unconfirmed.",
           "json_schema": {
             "type": "array",
             "maxItems": 50,
@@ -4992,6 +5338,17 @@
                 },
                 "usedAt": {
                   "type": "string"
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "error",
+                    "unknown"
+                  ]
+                },
+                "error": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -5009,7 +5366,7 @@
           "requiresApproval": false,
           "packageName": "@cinatra-ai/email-delivery-agent",
           "publishes": false,
-          "description": "The host's own record of the test card's email. Handed over is not delivered: the send card asks the person to look at the test email before the send is allowed."
+          "description": "Reads the host record for this run’s released test_send decision, including each attempt’s outcome and any failure reason."
         }
       }
     },
@@ -5039,6 +5396,11 @@
           "title": "recipients",
           "type": "array",
           "default": []
+        },
+        {
+          "title": "decisionUsedWhole",
+          "type": "boolean",
+          "default": false
         }
       ],
       "outputs": [
@@ -5052,19 +5414,19 @@
       ],
       "input_mapping": {},
       "output_mapping": {},
-      "template": "{\"tested\": {{ tested | tojson | replace('`', '\\\\u0060') }}, \"items\": {{ items | tojson | replace('`', '\\\\u0060') }}, \"recipients\": {{ recipients | tojson | replace('`', '\\\\u0060') }}}",
+      "template": "{\"tested\": {{ tested | tojson | replace('`', '\\\\u0060') }}, \"items\": {{ items | tojson | replace('`', '\\\\u0060') }}, \"recipients\": {{ recipients | tojson | replace('`', '\\\\u0060') }}, \"decisionUsedWhole\": {{ decisionUsedWhole | tojson | replace('`', '\\\\u0060') }}}",
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
     "test_sent_check": {
       "component_type": "PluginExtractNode",
       "id": "test_sent_check",
-      "name": "Check that the test email was handed over",
+      "name": "Check the test email result",
       "metadata": {
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "Answers ok, with the address the test email went to, only when the host recorded the test email, the same artifact and revision, as handed over. Anything else ends the run before the send card."
+          "description": "Only an ok outcome for the exact test item opens the send card. A whole decision or a mismatched record leaves the result unknown."
         }
       },
       "inputs": [
@@ -5082,13 +5444,13 @@
         {
           "title": "sentence",
           "type": "string",
-          "default": "The test email was not handed to the mail connector, so nothing is sent to the list."
+          "default": "Test email: result not known. Nothing was sent to the list."
         },
         {
           "title": "testAddress",
           "type": "string",
           "default": "",
-          "description": "The address the test email went to, given only when the host recorded it as handed over. The send card shows it."
+          "description": "The test address shown on the send card after an ok result."
         }
       ],
       "branches": [
@@ -5097,9 +5459,9 @@
       "input_mapping": {},
       "output_mapping": {},
       "output_values": {
-        "verdict": "def sent: (.items | type) == \"array\" and (.items | length) == 1 and (.items[0] | type) == \"object\" and .items[0].used == true and (.tested | length) == 1 and (.items[0] | [.artifactId, .representationRevisionId]) == (.tested[0] | [.artifactId, .representationRevisionId]) and (.recipients | length) == 1 and .recipients[0].artifactId == .tested[0].artifactId and (.recipients[0].email | type) == \"string\" and .recipients[0].email != \"\"; if sent then \"ok\" else \"refused\" end",
-        "sentence": "def sent: (.items | type) == \"array\" and (.items | length) == 1 and (.items[0] | type) == \"object\" and .items[0].used == true and (.tested | length) == 1 and (.items[0] | [.artifactId, .representationRevisionId]) == (.tested[0] | [.artifactId, .representationRevisionId]) and (.recipients | length) == 1 and .recipients[0].artifactId == .tested[0].artifactId and (.recipients[0].email | type) == \"string\" and .recipients[0].email != \"\"; if sent then \"\" else \"The test email was not handed to the mail connector, so nothing is sent to the list.\" end",
-        "testAddress": "def sent: (.items | type) == \"array\" and (.items | length) == 1 and (.items[0] | type) == \"object\" and .items[0].used == true and (.tested | length) == 1 and (.items[0] | [.artifactId, .representationRevisionId]) == (.tested[0] | [.artifactId, .representationRevisionId]) and (.recipients | length) == 1 and .recipients[0].artifactId == .tested[0].artifactId and (.recipients[0].email | type) == \"string\" and .recipients[0].email != \"\"; if sent then .recipients[0].email else \"\" end"
+        "verdict": "def matches: .decisionUsedWhole != true and (.tested | type) == \"array\" and (.recipients | type) == \"array\" and (.items | type) == \"array\" and (.items | length) == 1 and (.items[0] | type) == \"object\" and (.items[0].used | type) == \"boolean\" and (.items[0].artifactId | type) == \"string\" and (.items[0].representationRevisionId | type) == \"string\" and (.tested | length) == 1 and (.items[0] | [.artifactId, .representationRevisionId]) == (.tested[0] | [.artifactId, .representationRevisionId]) and (.recipients | length) == 1 and .recipients[0].artifactId == .tested[0].artifactId and (.recipients[0].email | type) == \"string\" and .recipients[0].email != \"\"; def sent: matches and .items[0].used and .items[0].outcome == \"ok\"; if sent then \"ok\" else \"refused\" end",
+        "sentence": "def matches: .decisionUsedWhole != true and (.tested | type) == \"array\" and (.recipients | type) == \"array\" and (.items | type) == \"array\" and (.items | length) == 1 and (.items[0] | type) == \"object\" and (.items[0].used | type) == \"boolean\" and (.items[0].artifactId | type) == \"string\" and (.items[0].representationRevisionId | type) == \"string\" and (.tested | length) == 1 and (.items[0] | [.artifactId, .representationRevisionId]) == (.tested[0] | [.artifactId, .representationRevisionId]) and (.recipients | length) == 1 and .recipients[0].artifactId == .tested[0].artifactId and (.recipients[0].email | type) == \"string\" and .recipients[0].email != \"\"; if matches then .items[0] | if .used == false then \"Test email not tried. Nothing was sent to the list.\" elif .outcome == \"ok\" then \"\" elif .outcome == \"error\" then ((.error | strings | select(length > 0)) // \"No reason given\") as $reason | \"Test email failed: \" + $reason + (if $reason | endswith(\".\") then \"\" else \".\" end) + \" Nothing was sent to the list.\" else \"Test email: result not known. Nothing was sent to the list.\" end else \"Test email: result not known. Nothing was sent to the list.\" end",
+        "testAddress": "def matches: .decisionUsedWhole != true and (.tested | type) == \"array\" and (.recipients | type) == \"array\" and (.items | type) == \"array\" and (.items | length) == 1 and (.items[0] | type) == \"object\" and (.items[0].used | type) == \"boolean\" and (.items[0].artifactId | type) == \"string\" and (.items[0].representationRevisionId | type) == \"string\" and (.tested | length) == 1 and (.items[0] | [.artifactId, .representationRevisionId]) == (.tested[0] | [.artifactId, .representationRevisionId]) and (.recipients | length) == 1 and .recipients[0].artifactId == .tested[0].artifactId and (.recipients[0].email | type) == \"string\" and .recipients[0].email != \"\"; def sent: matches and .items[0].used and .items[0].outcome == \"ok\"; if sent then .recipients[0].email else \"\" end"
       },
       "llm_config": null,
       "retry": false,
@@ -5149,7 +5511,7 @@
         {
           "title": "sentence",
           "type": "string",
-          "default": "The test email was not handed to the mail connector, so nothing is sent to the list."
+          "default": "Test email: result not known. Nothing was sent to the list."
         },
         {
           "title": "agent_run_id",
@@ -5181,7 +5543,7 @@
         {
           "title": "sentence",
           "type": "string",
-          "default": "The test email was not handed to the mail connector, so nothing is sent to the list."
+          "default": "Test email: result not known. Nothing was sent to the list."
         }
       ],
       "message": "{{ sentence }}",

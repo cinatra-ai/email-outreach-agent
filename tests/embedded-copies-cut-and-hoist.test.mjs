@@ -18,14 +18,14 @@
 //
 // The end-to-end arm feeds the committed delivery snapshot
 // (scripts/children/email-delivery-agent.oas.json: cinatra-ai/email-delivery-agent
-// e8cf44214dfe3ec6b5ab0876ee005e3023f2914a, cinatra/oas.json blob
-// 3428991216dbfa1a07d0bc96ea25033f7b6e7aab) through the committed delivery
+// a37e01968e1f0051643bbac443a478c2be8da68d, cinatra/oas.json blob
+// 0faaf42f815f36d78d1016db094d616dd224b156) through the committed delivery
 // group of scripts/embedded-copies.json and compares the result, without its
 // source record, with the fixture of the copy (the delivery pack's fixture of
 // that commit but for the step prefix and the place of the start's edge; blob
 // 0f03a01821f4581a2dd6ceb78bd829361686ccc8) and with the send step's fixture
 // (tests/fixtures/email-outreach-delivery-send.json, blob
-// dfe2155087e77d51458280a9f46fb43e409ee42c), byte for byte, and with what the
+// b7d48b133e2c386e89c5069d254dbb7f699d64eb), byte for byte, and with what the
 // committed outreach flow carries. The delivery flow at 0505839 (blob
 // 3a91369cba0a30973847213854dea6aa5e92ba54) stays as
 // tests/fixtures/email-delivery-agent-0505839-oas.json for the grammar test.
@@ -543,6 +543,8 @@ const TEST_STEPS = [
   "test_sent_refused",
 ];
 
+const RESULT_STEPS = ["delivery_wrap", "delivery_results", "delivery_branch", "save_results"];
+
 /** The delivery group's entries, reasons aside, and its hoist. */
 const DELIVERY_SHAPE = [
   shape("omit-flow-key", { key: "description" }),
@@ -551,6 +553,7 @@ const DELIVERY_SHAPE = [
   ...TEST_STEPS.map((step) => shape("omit-step", { step })),
   shape("omit-step", { step: "send" }),
   shape("omit-step", { step: "read_items_used" }),
+  ...RESULT_STEPS.map((step) => shape("omit-step", { step })),
   ...["sendItems", "decisionUsedWhole"].map((output) => shape("omit-output", { step: "end", output })),
   shape("omit-input", { step: "start", input: "senderEmail" }),
   ...["recipients", "emailBodies", "callToAction"].map((output) => shape("add-output", { step: "end", from: "resolve_send", output })),
@@ -568,16 +571,16 @@ const deliveryGroup = loadList().find((group) => group.copyId === "email-deliver
 
 test("(3089) the committed delivery snapshot and group give exactly the delivery pack's steps and the committed flow", () => {
   assert.equal(deliveryGroup.repository, DELIVERY);
-  assert.equal(deliveryGroup.commit, "e8cf44214dfe3ec6b5ab0876ee005e3023f2914a");
-  assert.equal(deliveryGroup.blob, "3428991216dbfa1a07d0bc96ea25033f7b6e7aab");
+  assert.equal(deliveryGroup.commit, "a37e01968e1f0051643bbac443a478c2be8da68d");
+  assert.equal(deliveryGroup.blob, "0faaf42f815f36d78d1016db094d616dd224b156");
   const source = readFileSync(path.join(ROOT, deliveryGroup.snapshot));
-  assert.equal(gitBlobSha(source), deliveryGroup.blob, "the snapshot is not the delivery flow at 0d4e313");
+  assert.equal(gitBlobSha(source), deliveryGroup.blob, "the snapshot is not the delivery flow at a37e019");
   const deliveryChild = loadChild(deliveryGroup);
   const subflowText = fixture("email-outreach-delivery-subflow.json");
   const sendText = fixture("email-outreach-delivery-send.json");
   assert.equal(gitBlobSha(Buffer.from(subflowText)), "0f03a01821f4581a2dd6ceb78bd829361686ccc8");
-  assert.equal(gitBlobSha(Buffer.from(sendText)), "dfe2155087e77d51458280a9f46fb43e409ee42c");
-  assert.equal(deliveryGroup.declared.length, 42);
+  assert.equal(gitBlobSha(Buffer.from(sendText)), "b7d48b133e2c386e89c5069d254dbb7f699d64eb");
+  assert.equal(deliveryGroup.declared.length, 46);
   assert.deepEqual(deliveryGroup.declared.map(({ reason, ...rest }) => rest), DELIVERY_SHAPE);
   assert.ok(deliveryGroup.declared.every((entry) => typeof entry.reason === "string" && entry.reason.trim() !== ""));
   assert.deepEqual(deliveryGroup.hoist, [
@@ -587,31 +590,35 @@ test("(3089) the committed delivery snapshot and group give exactly the delivery
     { step: "test_address_branch", as: "test_address_branch", declared: [], blob: "0d899cdefd3eaa7220956b377de962ee817756af" },
     { step: "test_address_refuse", as: "test_address_refuse", declared: [], blob: "d76b140cc56fa0ce073e5aef9be4fad280c1f6e9" },
     { step: "test_address_refused", as: "test_address_refused", declared: [], blob: "a5fa2723b08fd474256ca549f45b9223ca6ec2a1" },
-    { step: "test_send", as: "test_send", declared: [], blob: "0bd8c457e2d797edd506d1562d942b555d615620" },
-    { step: "test_items_used", as: "test_items_used", declared: [], blob: "cb8d866a133b314af4b87aaf0d3f0c80038c7d0f" },
-    { step: "test_sent_wrap", as: "test_sent_wrap", declared: [], blob: "6fb9d7994b47420b1d094baad8db5be27572b92e" },
-    { step: "test_sent_check", as: "test_sent_check", declared: [], blob: "c044675946a1ed262e844236e28c5d2d4f52b29f" },
+    { step: "test_send", as: "test_send", declared: [], blob: "7e83a67726de5f3da4a45975a948c84d66a488b8" },
+    { step: "test_items_used", as: "test_items_used", declared: [], blob: "f7e04d482e5ccfde1ce0dd73a3e85905de90aea8" },
+    { step: "test_sent_wrap", as: "test_sent_wrap", declared: [], blob: "59433f5ca069c456179553004ec758aa8aad32ff" },
+    { step: "test_sent_check", as: "test_sent_check", declared: [], blob: "599844022bb56ae74442c9501101de75011369a3" },
     { step: "test_sent_branch", as: "test_sent_branch", declared: [], blob: "b4f45a8ac4c5ea6d2346bd167cebbd3ef68bffab" },
-    { step: "test_sent_refuse", as: "test_sent_refuse", declared: [], blob: "fb9ecb4405feb7b509a9ce2aad35ab208b2f2566" },
-    { step: "test_sent_refused", as: "test_sent_refused", declared: [], blob: "759b05091bd35b3e1210c41ddfeed3fc7b4bb2fd" },
-    { step: "send", as: "send", declared: [], blob: "dfe2155087e77d51458280a9f46fb43e409ee42c" },
-    { step: "read_items_used", as: "read_items_used", declared: [], blob: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32" },
+    { step: "test_sent_refuse", as: "test_sent_refuse", declared: [], blob: "e715e01205c790ca7a7fa86dca686702a445b436" },
+    { step: "test_sent_refused", as: "test_sent_refused", declared: [], blob: "e8a9984041cccd39fecc19e6c3d0dc7559930d80" },
+    { step: "send", as: "send", declared: [], blob: "b7d48b133e2c386e89c5069d254dbb7f699d64eb" },
+    { step: "read_items_used", as: "read_items_used", declared: [], blob: "954863c556fdbb0348744a14547f7794cb018ab7" },
+    { step: "delivery_wrap", as: "delivery_wrap", declared: [], blob: "aa027b4bd957cefedff555890be28c451cd2f076" },
+    { step: "delivery_results", as: "delivery_results", declared: [], blob: "0fbc5507220d5c1c71f89b2c7d57978e215b1df7" },
+    { step: "delivery_branch", as: "delivery_branch", declared: [], blob: "236ffa7a0fed9a57e3d78f8686b956cd5c859c8d" },
+    { step: "save_results", as: "save_results", declared: [], blob: "2df4128aad221ce6f78f695074ff8f8cc2adf937" },
   ]);
 
   assert.equal(serialize(withoutRecord(generateCopy(deliveryChild, deliveryGroup))), subflowText);
   const hoists = generateHoists(deliveryChild, deliveryGroup);
-  assert.deepEqual(hoists.map((h) => h.as), [...TEST_STEPS, "send", "read_items_used"]);
+  assert.deepEqual(hoists.map((h) => h.as), [...TEST_STEPS, "send", "read_items_used", ...RESULT_STEPS]);
   const hoisted = Object.fromEntries(hoists.map((h) => [h.as, h.node]));
   assert.equal(serialize(hoisted.send), sendText);
-  // The read step and every step of the test email are the delivery flow's own, byte for byte.
-  for (const id of [...TEST_STEPS, "read_items_used"]) assert.equal(serialize(hoisted[id]), serialize(deliveryChild.$referenced_components[id]), id);
+  // The read, result and test email steps are the delivery flow's own, byte for byte.
+  for (const id of [...TEST_STEPS, "read_items_used", ...RESULT_STEPS]) assert.equal(serialize(hoisted[id]), serialize(deliveryChild.$referenced_components[id]), id);
 
   // Through the parent: the committed outreach flow carries the copy in place and the send at its top level.
   const outreach = JSON.parse(readFileSync(path.join(ROOT, "cinatra", "oas.json"), "utf8"));
   assert.equal(Object.hasOwn(outreach.$referenced_components, "send"), true);
   assert.equal(serialize(withoutRecord(outreach.$referenced_components["email-delivery-subflow"])), subflowText);
   assert.equal(serialize(outreach.$referenced_components.send), sendText);
-  for (const id of [...TEST_STEPS, "send", "read_items_used"]) {
+  for (const id of [...TEST_STEPS, "send", "read_items_used", ...RESULT_STEPS]) {
     assert.equal(serialize(outreach.$referenced_components[id]), serialize(hoisted[id]), id);
     assert.ok(outreach.nodes.some((node) => refOf(node) === id), `the parent does not list ${id} among its nodes`);
   }

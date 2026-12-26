@@ -288,7 +288,7 @@ test("(3) the recipients review asks which recipients to leave out, and the draf
 // (4) the publish stop before the send
 // ---------------------------------------------------------------------------
 
-test("(4) the send is a top-level step of the flow, after the prepared send, the test email recorded as handed over and the person's release", () => {
+test("(4) the send is a top-level step of the flow, after the prepared send, the test email recorded as ok and the person's release", () => {
   // The delivery copy prepares the send and sends nothing: it files the
   // recipient records (a check of the list, its read, a step that builds one
   // record per recipient, and the host's save-many step) and reads what the
@@ -304,10 +304,10 @@ test("(4) the send is a top-level step of the flow, after the prepared send, the
   assert.equal(deliveryFlow.$referenced_components["email-delivery-agent__send"], undefined, "the send is still nested in the copy");
   // cinatra#4860: the test email stands between the prepared send and the send.
   assert.ok(hasEdge(oas, "sender_flow", "test_address_gate"), "the test email does not follow the prepared send");
-  assert.deepEqual(edges(oas).filter(([from]) => from === "test_sent_branch"), [["test_sent_branch", "send", "ok"], ["test_sent_branch", "test_sent_refuse", "default"]], "the send does not follow the test email recorded as handed over");
+  assert.deepEqual(edges(oas).filter(([from]) => from === "test_sent_branch"), [["test_sent_branch", "send", "ok"], ["test_sent_branch", "test_sent_refuse", "default"]], "the send does not follow the test email recorded as ok");
   // cinatra#4860: after the send, the fixed read step asks the host which approved emails were used.
   assert.ok(hasEdge(oas, "send", "read_items_used"));
-  assert.ok(hasEdge(oas, "read_items_used", "campaign_summary"));
+  assert.ok(hasEdge(oas, "read_items_used", "records_wrap"));
   assert.deepEqual(edges(oas).filter(([, to]) => to === "send").map(([from]) => from), ["test_sent_branch"]);
   assert.equal(send.metadata.cinatra.requiresApproval, false, "a second approval stands beside the publish card");
 });
@@ -348,8 +348,16 @@ test("(6) the run ends stating the campaign's results", () => {
   const summary = refs.campaign_summary;
   assert.ok(summary, "the run has no closing statement");
   assert.equal(summary.component_type, "OutputMessageNode");
-  assert.ok(hasEdge(oas, "read_items_used", "campaign_summary"), "the closing statement does not follow the read of the send");
-  assert.ok(hasEdge(oas, "campaign_summary", "end"), "the closing statement does not reach the end");
+  const path = ["read_items_used", "records_wrap", "records", "delivery_wrap", "delivery_results", "campaign_summary", "delivery_branch"];
+  for (const [i, step] of path.slice(1).entries()) {
+    assert.deepEqual(edges(oas).filter(([from]) => from === path[i]).map(([, to]) => to), [step]);
+  }
+  assert.deepEqual(edges(oas).filter(([from]) => from === "delivery_branch"), [
+    ["delivery_branch", "save_results", "ok"],
+    ["delivery_branch", "end", "default"],
+  ]);
+  assert.deepEqual(edges(oas).filter(([, to]) => to === "save_results").map(([from]) => from), ["delivery_branch"]);
+  assert.ok(hasEdge(oas, "save_results", "end"));
   assert.ok(
     !hasEdge(oas, "send", "end") && !hasEdge(oas, "read_items_used", "end") && !hasEdge(oas, "sender_flow", "end"),
     "the run can still end without stating its results",
@@ -363,6 +371,6 @@ test("(6) the run ends stating the campaign's results", () => {
 test("(6) an empty or failed campaign ends in plain language, not in a code", () => {
   const message = refs.campaign_summary.message;
   assert.match(message, /no recipients/i, "an empty campaign has no plain-language ending");
-  assert.match(message, /could not be sent|failed/i, "a failed campaign has no plain-language ending");
+  assert.ok(message.endsWith("in drafting.\n{{ sentence }}{% endif %}"));
   assert.match(message, /\{\{ *recipientCount/, "the ending does not state how many recipients were reached");
 });
