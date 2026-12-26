@@ -8,7 +8,7 @@ Run an outbound email campaign from scratch in one guided flow. The agent walks 
 
 **Configuration:** when you launch a run, you supply a target company website URL, an optional sender name and a call-to-action string. The drafting agent uses these to personalize each email. Before the campaign is set up, you pick the sending address from the addresses of your connected mailboxes; a run with no such address ends before anything is saved.
 
-**Artifact context (optional):** attach marketing ICP, strategy, or product portfolio artifacts to the offering context slot before drafting. The drafting agent reads them to ground emails in your positioning.
+**Artifact context (optional):** set marketing context for drafts on the Email Drafting Agent, including for outreach runs. Context set on the Email Outreach Agent does not reach the drafts.
 
 **Troubleshooting:** if the recipient step returns zero contacts, check that the list is non-empty and the CRM connector is authorized. If delivery fails, check that the confirmed sender address matches a connected Gmail account.
 
@@ -22,7 +22,7 @@ Run an outbound email campaign from scratch in one guided flow. The agent walks 
 
 - Set up a new outreach campaign with offering, sender, and call-to-action in one step
 - Materialize the recipient list from a saved contact list and confirm it before drafting
-- Recommend drafting skills and supporting context to ground every email
+- Choose up to five customer profiles, strategies and product portfolios in total, or none, when the run asks at the start of drafting
 - Generate one personalized first-touch draft per recipient for review
 - Review every email body before it can be sent; only reviewed bodies are sent
 - Send a test of the first approved email to one address you type; only a test email that was handed to the mail connector opens the send card, which names the address it went to (the other emails are not test-sent). Look at the test email first: if it did not arrive or is not right, choose "Do not allow" on the send card. A run without a test address or with a test that was not handed over ends before the send card. A decline on the test card ends the run before the send card; a decline on the send card ends it before the send. Nothing is sent to the list before the send card

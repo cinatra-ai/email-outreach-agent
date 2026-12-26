@@ -506,11 +506,11 @@
     "copyId": "email-drafting-subflow",
     "prefix": "email-drafting-agent__",
     "package": "@cinatra-ai/email-drafting-agent",
-    "version": "0.1.11",
+    "version": "0.1.12",
     "repository": "cinatra-ai/email-drafting-agent",
-    "commit": "e129b4c78340ae55c3451aee139956feff8682f6",
+    "commit": "6f388dd106b72d3c2021e73854590d9b0fc66892",
     "snapshot": "scripts/children/email-drafting-agent.oas.json",
-    "blob": "5999094fcde083cfd21d6adbfbbd805319912ffb",
+    "blob": "1866522de6881a97454109dd5682f4b9a9cb4647",
     "differences": [
       {
         "step": "approval_gate",
@@ -564,7 +564,7 @@
         "child": "cinatra-ai/email-drafting-agent",
         "kind": "omit-flow-key",
         "key": "metadata",
-        "reason": "It carries the child's own package name and produces declaration; the parent's manifest declares the run's production, and the parent's FlowNode names the child package."
+        "reason": "The parent declares the run's screens and outputs and names the child package on its FlowNode. The generator keeps the child's context slots in the copy's source record."
       },
       {
         "child": "cinatra-ai/email-drafting-agent",

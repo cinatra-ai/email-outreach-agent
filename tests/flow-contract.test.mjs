@@ -300,6 +300,12 @@ test("every advertised HITL screen is served by this package or a declared depen
 test("no recipients review screen is advertised, and no screen the flow no longer draws is", () => {
   assert.ok(!flowMeta.hitlScreens.some((id) => id.endsWith(":campaign-recipients-review")));
   for (const id of flowMeta.hitlScreens) {
+    if (id === "@cinatra-ai/context-selection-agent:context-selector") {
+      const drafting = refs[refs.drafts_flow.subflow.$component_ref];
+      assert.ok(drafting.metadata.cinatra.contextSlots.some((slot) => slot.selectionMode === "interactive"));
+      assert.ok(!rendererIds.has(id), "the flow also draws the selector that the application adds");
+      continue;
+    }
     assert.ok(rendererIds.has(id), `hitlScreens advertises "${id}", which no step of the flow draws`);
   }
 });
@@ -597,19 +603,18 @@ test("the closing sentence names the number of recipients and the same limit", (
 
 test("50 confirmed recipients go on to the drafting, 51 stop before it with the sentence", () => {
   assert.equal(LIMIT, 50);
-  for (const count of [0, 1, 49, 50]) assert.equal(nextAfterLimit(count), "context_offeringContext", `${count} recipients`);
+  for (const count of [0, 1, 49, 50]) assert.equal(nextAfterLimit(count), "drafts_flow", `${count} recipients`);
   for (const count of [51, 52, 200, 5000]) assert.equal(nextAfterLimit(count), "too_many_recipients", `${count} recipients`);
   // The stop ends the run: nothing of the drafting, the delivery or the send is reachable from it.
   const after = reachableFrom("too_many_recipients");
   assert.deepEqual([...after].sort(), ["end", "too_many_recipients"]);
-  for (const step of ["context_offeringContext", "drafts_flow", "sender_flow", "send", "campaign_summary"]) assert.ok(!after.has(step), step);
+  for (const step of ["drafts_flow", "sender_flow", "send", "campaign_summary"]) assert.ok(!after.has(step), step);
 });
 
 test("no road leads from the recipients step to the drafting without the check, and the count is the one the review kept", () => {
   const control = oas.control_flow_connections.map((e) => [e.from_node.$component_ref, e.to_node.$component_ref]);
   assert.deepEqual(control.filter(([, to]) => to === "recipient_limit_check").map(([from]) => from), ["selection_summary"]);
-  assert.deepEqual(control.filter(([, to]) => to === "context_offeringContext").map(([from]) => from), ["recipient_limit_branch"]);
-  assert.deepEqual(control.filter(([, to]) => to === "drafts_flow").map(([from]) => from), ["context_offeringContext"]);
+  assert.deepEqual(control.filter(([, to]) => to === "drafts_flow").map(([from]) => from), ["recipient_limit_branch"]);
   // Every road from the recipients step to the drafting passes the check.
   const seen = new Set();
   const queue = ["recipients_flow"];

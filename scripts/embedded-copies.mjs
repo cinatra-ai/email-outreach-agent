@@ -21,6 +21,8 @@
 // step). The application's extension check reads the record; it names the copy's
 // steps by the child's package name without its scope, followed by two
 // underscores, which is why each group's `prefix` is written that way.
+// If the child declares metadata.cinatra.contextSlots, the generator copies
+// them into the source record so the application asks for context in that flow.
 //
 // A declared entry that no longer applies to its child (a step, key, input,
 // output, text or edge endpoint the child does not have) THROWS, naming the
@@ -930,6 +932,7 @@ function prefixFlow(flow, prefix, fail) {
 /** One child flow plus its list entry -> the embedded copy the outreach carries. */
 export function generateCopy(child, group) {
   checkedHoists(child, group);
+  const contextSlots = child.metadata?.cinatra?.contextSlots;
   const flow = clone(child);
   (group.declared ?? []).forEach((entry, index) => {
     const fail = (why) => {
@@ -949,7 +952,12 @@ export function generateCopy(child, group) {
   if (group.version !== undefined) {
     if (Object.hasOwn(flow, "metadata")) throw new Error(`${group.repository}: the copy still carries the child's metadata, where its source record goes`);
     setOwn(flow, "metadata", {
-      cinatra: { packageName: group.package, packageVersion: group.version, embeddedDifferences: clone(group.differences ?? []) },
+      cinatra: {
+        packageName: group.package,
+        packageVersion: group.version,
+        ...(contextSlots === undefined ? {} : { contextSlots: clone(contextSlots) }),
+        embeddedDifferences: clone(group.differences ?? []),
+      },
     });
   }
   const found = danglingNames(flow);

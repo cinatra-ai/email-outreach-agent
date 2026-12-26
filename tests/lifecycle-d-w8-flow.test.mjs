@@ -161,9 +161,6 @@ test("(1) the drafting data gate is retired and its failure ends the run with it
 //     the application itself
 // ---------------------------------------------------------------------------
 
-const DRAWN = [
-  ["ctx-offeringContext-context_select_gate", "@cinatra-ai/context-selection-agent:context-selector"],
-];
 // The drafts review is a top-level step: the generator hoists the drafting
 // pack's review out of the copy, because the application opens a review with
 // its artifacts only at a review step of the root flow (core's check that a review step with artifacts is a node of the top-level flow).
@@ -185,21 +182,17 @@ const TYPED = "cta_text_gate";
 const TEST_ADDRESS = "test_address_gate";
 
 test("(2) the run pauses exactly eight times, and up to two more for the call to action", () => {
-  // Six pauses are steps of the flow (the choice of the sender and the test
-  // address among them); the other two are
-  // the stops the application inserts in front of the two top-level publishing
-  // steps, the test send and the send (cinatra#4860). A run started without a call to action pauses
-  // once or twice more before the setup.
-  assert.deepEqual([...pauses.keys()].sort(), [...DRAWN.map(([id]) => id), REVIEWED, ...CHOSEN.map(([id]) => id), TYPED, TEST_ADDRESS].sort());
+  // The flow declares five pauses and up to two more for the call to action.
+  // The application adds the context selector in drafting and the two publishing pauses.
+  assert.deepEqual([...pauses.keys()].sort(), [REVIEWED, ...CHOSEN.map(([id]) => id), TYPED, TEST_ADDRESS].sort());
+  assert.equal(draftsFlow.metadata.cinatra.contextSlots.length, 1);
+  assert.equal(draftsFlow.metadata.cinatra.contextSlots[0].selectionMode, "interactive");
   const publishing = oas.nodes.map((n) => n.$component_ref).filter((id) => refs[id]?.metadata?.cinatra?.publishes === true);
   assert.deepEqual(publishing, ["test_send", "send"]);
 });
 
 test("(2) each pause draws the one screen the manifest declares for it, or the application's card", () => {
-  assert.deepEqual(DRAWN.map(([, screen]) => screen), flowMeta.hitlScreens);
-  for (const [id, screen] of DRAWN) {
-    assert.equal(screenOf(pauses.get(id)), screen, `the "${id}" pause does not draw ${screen}`);
-  }
+  assert.deepEqual(flowMeta.hitlScreens, ["@cinatra-ai/context-selection-agent:context-selector"]);
   // The drafts review draws no screen of its own: its marker names the filed
   // bodies, and the application opens one review per body on its review card.
   const review = pauses.get(REVIEWED).metadata.cinatra;
@@ -326,13 +319,27 @@ test("(4) the sender mailbox is carried to the send step, whose card shows it; t
 // (5) the drafting step reads the pinned context through the artifact read road
 // ---------------------------------------------------------------------------
 
-test("(5) the drafting step reads the pinned context through the artifact read road", () => {
+test("(5) the application adds context selection inside the drafting copy", () => {
+  assert.doesNotMatch(JSON.stringify(oas), /context_offeringContext|context-offeringContext-subflow|ctx-offeringContext-/);
+  assert.equal(Object.hasOwn(flowMeta, "contextSlots"), false);
+  for (const flow of [oas, draftsFlow]) {
+    const start = flow.$referenced_components[flow.start_node.$component_ref];
+    assert.doesNotMatch(
+      JSON.stringify([flow.inputs, start]),
+      /contextParentPackageName|offeringContextSlotId|contextProjectId|contextSlotBindings/,
+    );
+  }
+  assert.ok(!(refs.drafts_flow.inputs ?? []).some((i) => i.title === "contextSlotBindings"));
+  assert.deepEqual(dataEdges(oas).filter(([, to]) => to === "drafts_flow.contextSlotBindings"), []);
+});
+
+test("(5) the drafting step reads the pinned context supplied by the application", () => {
   const draft = draftsFlow.$referenced_components["email-drafting-agent__draft"];
   assert.ok(
     (draft.inputs ?? []).some((i) => i.title === "contextSlotBindings"),
     "the drafting step declares no context bindings input",
   );
-  assert.ok(hasDataEdge(draftsFlow, "email-drafting-agent__start.contextSlotBindings", "email-drafting-agent__draft.contextSlotBindings"));
+  assert.deepEqual(dataEdges(draftsFlow).filter(([, to]) => to === "email-drafting-agent__draft.contextSlotBindings"), []);
   assert.match(draft.data.system, /artifact_representation_get/, "the drafting step does not use the artifact read road");
   assert.ok(
     !/offeringContextSlotId|contextProjectId/.test(JSON.stringify(draft)),

@@ -11,42 +11,12 @@
       "docsRef": "docs/developer/wayflow-input-message-node-contract.md",
       "hitlScreens": [
         "@cinatra-ai/context-selection-agent:context-selector"
-      ],
-      "contextSlots": [
-        {
-          "slotId": "offeringContext",
-          "acceptedArtifactExtensions": [
-            "@cinatra-ai/marketing-icp-artifact",
-            "@cinatra-ai/marketing-strategy-artifact",
-            "@cinatra-ai/product-portfolio-artifact"
-          ],
-          "selectionMode": "interactive",
-          "resolutionMode": "accumulate",
-          "minItems": 0,
-          "maxItems": 5,
-          "readableOnly": true
-        }
       ]
     }
   },
   "inputs": [
     {
       "title": "cinatra_run_id",
-      "type": "string",
-      "default": ""
-    },
-    {
-      "title": "contextParentPackageName",
-      "type": "string",
-      "default": "@cinatra-ai/email-outreach-agent"
-    },
-    {
-      "title": "offeringContextSlotId",
-      "type": "string",
-      "default": "offeringContext"
-    },
-    {
-      "title": "contextProjectId",
       "type": "string",
       "default": ""
     },
@@ -247,9 +217,6 @@
     },
     {
       "$component_ref": "too_many_recipients"
-    },
-    {
-      "$component_ref": "context_offeringContext"
     },
     {
       "$component_ref": "drafts_flow"
@@ -1063,12 +1030,12 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "recipient_limit_branch_default_to_context_offeringContext",
+      "name": "recipient_limit_branch_default_to_drafts_flow",
       "from_node": {
         "$component_ref": "recipient_limit_branch"
       },
       "to_node": {
-        "$component_ref": "context_offeringContext"
+        "$component_ref": "drafts_flow"
       },
       "from_branch": "default"
     },
@@ -1091,16 +1058,6 @@
       },
       "to_node": {
         "$component_ref": "end"
-      }
-    },
-    {
-      "component_type": "ControlFlowEdge",
-      "name": "context_offeringContext_to_drafts_flow",
-      "from_node": {
-        "$component_ref": "context_offeringContext"
-      },
-      "to_node": {
-        "$component_ref": "drafts_flow"
       }
     },
     {
@@ -1418,66 +1375,6 @@
         "$component_ref": "sender_flow"
       },
       "destination_input": "approvedDraftBundleRef"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "start_cinatra_run_id_to_context_offeringContext_parentRunId",
-      "source_node": {
-        "$component_ref": "start"
-      },
-      "source_output": "cinatra_run_id",
-      "destination_node": {
-        "$component_ref": "context_offeringContext"
-      },
-      "destination_input": "parentRunId"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "start_contextParentPackageName_to_context_offeringContext_parentPackageName",
-      "source_node": {
-        "$component_ref": "start"
-      },
-      "source_output": "contextParentPackageName",
-      "destination_node": {
-        "$component_ref": "context_offeringContext"
-      },
-      "destination_input": "parentPackageName"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "start_offeringContextSlotId_to_context_offeringContext_slotId",
-      "source_node": {
-        "$component_ref": "start"
-      },
-      "source_output": "offeringContextSlotId",
-      "destination_node": {
-        "$component_ref": "context_offeringContext"
-      },
-      "destination_input": "slotId"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "start_contextProjectId_to_context_offeringContext_projectId",
-      "source_node": {
-        "$component_ref": "start"
-      },
-      "source_output": "contextProjectId",
-      "destination_node": {
-        "$component_ref": "context_offeringContext"
-      },
-      "destination_input": "projectId"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "name": "context_offeringContext_contextSlotBindings_to_drafts_flow",
-      "source_node": {
-        "$component_ref": "context_offeringContext"
-      },
-      "source_output": "contextSlotBindings",
-      "destination_node": {
-        "$component_ref": "drafts_flow"
-      },
-      "destination_input": "contextSlotBindings"
     },
     {
       "component_type": "DataFlowEdge",
@@ -2881,9 +2778,6 @@
         "cinatra": {
           "hidden": [
             "cinatra_run_id",
-            "contextParentPackageName",
-            "offeringContextSlotId",
-            "contextProjectId",
             "callToAction"
           ],
           "required": [
@@ -2896,21 +2790,6 @@
       "inputs": [
         {
           "title": "cinatra_run_id",
-          "type": "string",
-          "default": ""
-        },
-        {
-          "title": "contextParentPackageName",
-          "type": "string",
-          "default": "@cinatra-ai/email-outreach-agent"
-        },
-        {
-          "title": "offeringContextSlotId",
-          "type": "string",
-          "default": "offeringContext"
-        },
-        {
-          "title": "contextProjectId",
           "type": "string",
           "default": ""
         },
@@ -4612,36 +4491,6 @@
           "default": ""
         },
         {
-          "title": "contextSlotBindings",
-          "type": "array",
-          "default": [],
-          "json_schema": {
-            "items": {
-              "type": "object",
-              "properties": {
-                "artifactId": {
-                  "type": "string"
-                },
-                "representationRevisionId": {
-                  "type": "string"
-                },
-                "semanticAssertionId": {
-                  "type": "string"
-                },
-                "extension": {
-                  "type": "string"
-                },
-                "sourceScope": {
-                  "type": "string"
-                },
-                "ownerId": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        },
-        {
           "title": "draftBundleRef",
           "type": "string",
           "default": ""
@@ -5256,18 +5105,6 @@
         },
         {
           "component_type": "DataFlowEdge",
-          "name": "email-drafting-agent__start_to_draft_contextSlotBindings",
-          "source_node": {
-            "$component_ref": "email-drafting-agent__start"
-          },
-          "source_output": "contextSlotBindings",
-          "destination_node": {
-            "$component_ref": "email-drafting-agent__draft"
-          },
-          "destination_input": "contextSlotBindings"
-        },
-        {
-          "component_type": "DataFlowEdge",
           "name": "email-drafting-agent__start_to_read_bundle_agent_run_id",
           "source_node": {
             "$component_ref": "email-drafting-agent__start"
@@ -5677,7 +5514,6 @@
                 "callToAction",
                 "senderName",
                 "confirmedRecipientsRef",
-                "contextSlotBindings",
                 "draftBundleRef",
                 "campaignId"
               ]
@@ -5708,36 +5544,6 @@
               "title": "confirmedRecipientsRef",
               "type": "string",
               "default": ""
-            },
-            {
-              "title": "contextSlotBindings",
-              "type": "array",
-              "default": [],
-              "json_schema": {
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "artifactId": {
-                      "type": "string"
-                    },
-                    "representationRevisionId": {
-                      "type": "string"
-                    },
-                    "semanticAssertionId": {
-                      "type": "string"
-                    },
-                    "extension": {
-                      "type": "string"
-                    },
-                    "sourceScope": {
-                      "type": "string"
-                    },
-                    "ownerId": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
             },
             {
               "title": "draftBundleRef",
@@ -6756,7 +6562,22 @@
       "metadata": {
         "cinatra": {
           "packageName": "@cinatra-ai/email-drafting-agent",
-          "packageVersion": "0.1.11",
+          "packageVersion": "0.1.12",
+          "contextSlots": [
+            {
+              "slotId": "offeringContext",
+              "acceptedArtifactExtensions": [
+                "@cinatra-ai/marketing-icp-artifact",
+                "@cinatra-ai/marketing-strategy-artifact",
+                "@cinatra-ai/product-portfolio-artifact"
+              ],
+              "selectionMode": "interactive",
+              "resolutionMode": "accumulate",
+              "minItems": 0,
+              "maxItems": 5,
+              "readableOnly": true
+            }
+          ],
           "embeddedDifferences": [
             {
               "step": "approval_gate",
@@ -10008,766 +9829,6 @@
               "reason": "It hands the host's record of the test email to its check. The application stops a run in front of a publishing step only when it is a top-level step of the root flow, so the test email, whose send is one, is not nested in the copy; the group's hoist carries its steps unchanged to the outreach flow's top level, in front of the hoisted send."
             }
           ]
-        }
-      }
-    },
-    "context-offeringContext-subflow": {
-      "agentspec_version": "26.1.0",
-      "component_type": "Flow",
-      "id": "context-offeringContext-subflow",
-      "name": "Context Agent (offeringContext)",
-      "inputs": [
-        {
-          "title": "parentRunId",
-          "type": "string"
-        },
-        {
-          "title": "parentPackageName",
-          "type": "string"
-        },
-        {
-          "title": "slotId",
-          "type": "string"
-        },
-        {
-          "title": "projectId",
-          "type": "string",
-          "default": ""
-        }
-      ],
-      "outputs": [
-        {
-          "title": "contextSlotBindings",
-          "type": "array",
-          "json_schema": {
-            "items": {
-              "type": "object"
-            }
-          }
-        }
-      ],
-      "start_node": {
-        "$component_ref": "ctx-offeringContext-start"
-      },
-      "nodes": [
-        {
-          "$component_ref": "ctx-offeringContext-start"
-        },
-        {
-          "$component_ref": "ctx-offeringContext-resolve_context"
-        },
-        {
-          "$component_ref": "ctx-offeringContext-select_mode"
-        },
-        {
-          "$component_ref": "ctx-offeringContext-emit_context_payload"
-        },
-        {
-          "$component_ref": "ctx-offeringContext-context_select_gate"
-        },
-        {
-          "$component_ref": "ctx-offeringContext-finalize_interactive"
-        },
-        {
-          "$component_ref": "ctx-offeringContext-finalize_autonomous"
-        },
-        {
-          "$component_ref": "ctx-offeringContext-end"
-        }
-      ],
-      "control_flow_connections": [
-        {
-          "component_type": "ControlFlowEdge",
-          "name": "ctx-offeringContext-start_to_resolve",
-          "from_node": {
-            "$component_ref": "ctx-offeringContext-start"
-          },
-          "to_node": {
-            "$component_ref": "ctx-offeringContext-resolve_context"
-          }
-        },
-        {
-          "component_type": "ControlFlowEdge",
-          "name": "ctx-offeringContext-resolve_to_select",
-          "from_node": {
-            "$component_ref": "ctx-offeringContext-resolve_context"
-          },
-          "to_node": {
-            "$component_ref": "ctx-offeringContext-select_mode"
-          }
-        },
-        {
-          "component_type": "ControlFlowEdge",
-          "name": "ctx-offeringContext-select_default_to_emit",
-          "from_node": {
-            "$component_ref": "ctx-offeringContext-select_mode"
-          },
-          "to_node": {
-            "$component_ref": "ctx-offeringContext-emit_context_payload"
-          },
-          "from_branch": "default"
-        },
-        {
-          "component_type": "ControlFlowEdge",
-          "name": "ctx-offeringContext-emit_to_gate",
-          "from_node": {
-            "$component_ref": "ctx-offeringContext-emit_context_payload"
-          },
-          "to_node": {
-            "$component_ref": "ctx-offeringContext-context_select_gate"
-          }
-        },
-        {
-          "component_type": "ControlFlowEdge",
-          "name": "ctx-offeringContext-gate_to_finalize_interactive",
-          "from_node": {
-            "$component_ref": "ctx-offeringContext-context_select_gate"
-          },
-          "to_node": {
-            "$component_ref": "ctx-offeringContext-finalize_interactive"
-          }
-        },
-        {
-          "component_type": "ControlFlowEdge",
-          "name": "ctx-offeringContext-finalize_interactive_to_end",
-          "from_node": {
-            "$component_ref": "ctx-offeringContext-finalize_interactive"
-          },
-          "to_node": {
-            "$component_ref": "ctx-offeringContext-end"
-          }
-        },
-        {
-          "component_type": "ControlFlowEdge",
-          "name": "ctx-offeringContext-select_autonomous_to_finalize",
-          "from_node": {
-            "$component_ref": "ctx-offeringContext-select_mode"
-          },
-          "to_node": {
-            "$component_ref": "ctx-offeringContext-finalize_autonomous"
-          },
-          "from_branch": "autonomous"
-        },
-        {
-          "component_type": "ControlFlowEdge",
-          "name": "ctx-offeringContext-finalize_autonomous_to_end",
-          "from_node": {
-            "$component_ref": "ctx-offeringContext-finalize_autonomous"
-          },
-          "to_node": {
-            "$component_ref": "ctx-offeringContext-end"
-          }
-        }
-      ],
-      "data_flow_connections": [
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-start_parentRunId_to_resolve",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-start"
-          },
-          "source_output": "parentRunId",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-resolve_context"
-          },
-          "destination_input": "parentRunId"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-start_parentPackageName_to_resolve",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-start"
-          },
-          "source_output": "parentPackageName",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-resolve_context"
-          },
-          "destination_input": "parentPackageName"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-start_slotId_to_resolve",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-start"
-          },
-          "source_output": "slotId",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-resolve_context"
-          },
-          "destination_input": "slotId"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-start_projectId_to_resolve",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-start"
-          },
-          "source_output": "projectId",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-resolve_context"
-          },
-          "destination_input": "projectId"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-resolve_selectionMode_to_select",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-resolve_context"
-          },
-          "source_output": "selectionMode",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-select_mode"
-          },
-          "destination_input": "selectionMode"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-resolve_candidates_to_emit",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-resolve_context"
-          },
-          "source_output": "candidates",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-emit_context_payload"
-          },
-          "destination_input": "candidates"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-resolve_slotMeta_to_emit",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-resolve_context"
-          },
-          "source_output": "slotMeta",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-emit_context_payload"
-          },
-          "destination_input": "slotMeta"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-resolve_selectedRefs_to_emit",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-resolve_context"
-          },
-          "source_output": "selectedRefs",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-emit_context_payload"
-          },
-          "destination_input": "selectedRefs"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-gate_userResponse_to_finalize_interactive",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-context_select_gate"
-          },
-          "source_output": "userResponse",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-finalize_interactive"
-          },
-          "destination_input": "userResponse"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-start_parentRunId_to_finalize_interactive",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-start"
-          },
-          "source_output": "parentRunId",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-finalize_interactive"
-          },
-          "destination_input": "parentRunId"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-start_parentPackageName_to_finalize_interactive",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-start"
-          },
-          "source_output": "parentPackageName",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-finalize_interactive"
-          },
-          "destination_input": "parentPackageName"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-start_slotId_to_finalize_interactive",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-start"
-          },
-          "source_output": "slotId",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-finalize_interactive"
-          },
-          "destination_input": "slotId"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-start_projectId_to_finalize_interactive",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-start"
-          },
-          "source_output": "projectId",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-finalize_interactive"
-          },
-          "destination_input": "projectId"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-resolve_selectionMode_to_finalize_interactive",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-resolve_context"
-          },
-          "source_output": "selectionMode",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-finalize_interactive"
-          },
-          "destination_input": "selectionMode"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-start_parentRunId_to_finalize_autonomous",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-start"
-          },
-          "source_output": "parentRunId",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-finalize_autonomous"
-          },
-          "destination_input": "parentRunId"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-start_parentPackageName_to_finalize_autonomous",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-start"
-          },
-          "source_output": "parentPackageName",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-finalize_autonomous"
-          },
-          "destination_input": "parentPackageName"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-start_slotId_to_finalize_autonomous",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-start"
-          },
-          "source_output": "slotId",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-finalize_autonomous"
-          },
-          "destination_input": "slotId"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-start_projectId_to_finalize_autonomous",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-start"
-          },
-          "source_output": "projectId",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-finalize_autonomous"
-          },
-          "destination_input": "projectId"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-resolve_selectionMode_to_finalize_autonomous",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-resolve_context"
-          },
-          "source_output": "selectionMode",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-finalize_autonomous"
-          },
-          "destination_input": "selectionMode"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-resolve_resolutionMode_to_finalize_autonomous",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-resolve_context"
-          },
-          "source_output": "resolutionMode",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-finalize_autonomous"
-          },
-          "destination_input": "resolutionMode"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-resolve_selectedRefs_to_finalize_autonomous",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-resolve_context"
-          },
-          "source_output": "selectedRefs",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-finalize_autonomous"
-          },
-          "destination_input": "selectedRefs"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-finalize_interactive_to_end",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-finalize_interactive"
-          },
-          "source_output": "contextSlotBindings",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-end"
-          },
-          "destination_input": "contextSlotBindings"
-        },
-        {
-          "component_type": "DataFlowEdge",
-          "name": "ctx-offeringContext-finalize_autonomous_to_end",
-          "source_node": {
-            "$component_ref": "ctx-offeringContext-finalize_autonomous"
-          },
-          "source_output": "contextSlotBindings",
-          "destination_node": {
-            "$component_ref": "ctx-offeringContext-end"
-          },
-          "destination_input": "contextSlotBindings"
-        }
-      ],
-      "$referenced_components": {
-        "ctx-offeringContext-start": {
-          "component_type": "StartNode",
-          "id": "ctx-offeringContext-start",
-          "name": "Inputs",
-          "metadata": {
-            "cinatra": {
-              "required": [
-                "parentRunId",
-                "parentPackageName",
-                "slotId"
-              ],
-              "hidden": [
-                "parentRunId",
-                "parentPackageName",
-                "slotId",
-                "projectId"
-              ]
-            }
-          },
-          "inputs": [
-            {
-              "title": "parentRunId",
-              "type": "string"
-            },
-            {
-              "title": "parentPackageName",
-              "type": "string"
-            },
-            {
-              "title": "slotId",
-              "type": "string"
-            },
-            {
-              "title": "projectId",
-              "type": "string",
-              "default": ""
-            }
-          ]
-        },
-        "ctx-offeringContext-resolve_context": {
-          "component_type": "ApiNode",
-          "id": "ctx-offeringContext-resolve_context",
-          "name": "Resolve context candidates",
-          "url": "{{CINATRA_BASE_URL}}/api/context-resolve",
-          "http_method": "POST",
-          "data": {
-            "parentRunId": "{{ parentRunId }}",
-            "parentPackageName": "{{ parentPackageName }}",
-            "slotId": "{{ slotId }}",
-            "projectId": "{{ projectId }}"
-          },
-          "inputs": [
-            {
-              "title": "parentRunId",
-              "type": "string"
-            },
-            {
-              "title": "parentPackageName",
-              "type": "string"
-            },
-            {
-              "title": "slotId",
-              "type": "string"
-            },
-            {
-              "title": "projectId",
-              "type": "string",
-              "default": ""
-            }
-          ],
-          "outputs": [
-            {
-              "title": "candidates",
-              "type": "array",
-              "json_schema": {
-                "items": {
-                  "type": "object"
-                }
-              }
-            },
-            {
-              "title": "slotMeta",
-              "type": "object"
-            },
-            {
-              "title": "selectedRefs",
-              "type": "array",
-              "json_schema": {
-                "items": {
-                  "type": "object"
-                }
-              }
-            },
-            {
-              "title": "selectionMode",
-              "type": "string"
-            },
-            {
-              "title": "resolutionMode",
-              "type": "string"
-            }
-          ]
-        },
-        "ctx-offeringContext-select_mode": {
-          "component_type": "BranchingNode",
-          "id": "ctx-offeringContext-select_mode",
-          "name": "Branch on selection mode",
-          "metadata": {
-            "cinatra": {
-              "purpose": "route-autonomous-slots-around-the-HITL-gate"
-            }
-          },
-          "inputs": [
-            {
-              "title": "selectionMode",
-              "type": "string"
-            }
-          ],
-          "outputs": [],
-          "branches": [
-            "default",
-            "autonomous"
-          ],
-          "mapping": {
-            "autonomous": "autonomous"
-          }
-        },
-        "ctx-offeringContext-emit_context_payload": {
-          "component_type": "OutputMessageNode",
-          "id": "ctx-offeringContext-emit_context_payload",
-          "name": "Emit resolved context as agent message",
-          "inputs": [
-            {
-              "title": "candidates",
-              "type": "array",
-              "json_schema": {
-                "items": {
-                  "type": "object"
-                }
-              }
-            },
-            {
-              "title": "slotMeta",
-              "type": "object"
-            },
-            {
-              "title": "selectedRefs",
-              "type": "array",
-              "json_schema": {
-                "items": {
-                  "type": "object"
-                }
-              }
-            }
-          ],
-          "message": "{# pyagentspec-input-hint (do not remove): {{ candidates }} {{ slotMeta }} {{ selectedRefs }} #}{\"candidates\":{{ candidates | tojson }},\"slotMeta\":{{ slotMeta | tojson }},\"selectedRefs\":{{ selectedRefs | tojson }}}"
-        },
-        "ctx-offeringContext-context_select_gate": {
-          "component_type": "InputMessageNode",
-          "id": "ctx-offeringContext-context_select_gate",
-          "name": "Select context",
-          "metadata": {
-            "cinatra": {
-              "riskClass": "read_only",
-              "requiresApproval": true,
-              "renderer": "@cinatra-ai/context-selection-agent:context-selector",
-              "a2uiSurfaceId": "context-selection:select"
-            }
-          },
-          "outputs": [
-            {
-              "title": "userResponse",
-              "type": "string"
-            }
-          ]
-        },
-        "ctx-offeringContext-finalize_interactive": {
-          "component_type": "ApiNode",
-          "id": "ctx-offeringContext-finalize_interactive",
-          "name": "Finalize selected context (interactive)",
-          "url": "{{CINATRA_BASE_URL}}/api/context-finalize",
-          "http_method": "POST",
-          "data": {
-            "parentRunId": "{{ parentRunId }}",
-            "parentPackageName": "{{ parentPackageName }}",
-            "slotId": "{{ slotId }}",
-            "projectId": "{{ projectId }}",
-            "selectionMode": "{{ selectionMode }}",
-            "userResponse": "{{ userResponse }}"
-          },
-          "inputs": [
-            {
-              "title": "parentRunId",
-              "type": "string"
-            },
-            {
-              "title": "parentPackageName",
-              "type": "string"
-            },
-            {
-              "title": "slotId",
-              "type": "string"
-            },
-            {
-              "title": "projectId",
-              "type": "string",
-              "default": ""
-            },
-            {
-              "title": "selectionMode",
-              "type": "string"
-            },
-            {
-              "title": "userResponse",
-              "type": "string"
-            }
-          ],
-          "outputs": [
-            {
-              "title": "contextSlotBindings",
-              "type": "array",
-              "json_schema": {
-                "items": {
-                  "type": "object"
-                }
-              }
-            }
-          ]
-        },
-        "ctx-offeringContext-finalize_autonomous": {
-          "component_type": "ApiNode",
-          "id": "ctx-offeringContext-finalize_autonomous",
-          "name": "Finalize selected context (autonomous)",
-          "url": "{{CINATRA_BASE_URL}}/api/context-finalize",
-          "http_method": "POST",
-          "data": {
-            "parentRunId": "{{ parentRunId }}",
-            "parentPackageName": "{{ parentPackageName }}",
-            "slotId": "{{ slotId }}",
-            "projectId": "{{ projectId }}",
-            "selectionMode": "{{ selectionMode }}",
-            "userResponse": "{# pyagentspec-input-hint (do not remove): {{ slotId }} {{ resolutionMode }} {{ selectedRefs }} #}{\"slotId\":{{ slotId | tojson }},\"resolutionMode\":{{ resolutionMode | tojson }},\"selectedRefs\":{{ selectedRefs | tojson }}}"
-          },
-          "inputs": [
-            {
-              "title": "parentRunId",
-              "type": "string"
-            },
-            {
-              "title": "parentPackageName",
-              "type": "string"
-            },
-            {
-              "title": "slotId",
-              "type": "string"
-            },
-            {
-              "title": "projectId",
-              "type": "string",
-              "default": ""
-            },
-            {
-              "title": "selectionMode",
-              "type": "string"
-            },
-            {
-              "title": "resolutionMode",
-              "type": "string"
-            },
-            {
-              "title": "selectedRefs",
-              "type": "array",
-              "json_schema": {
-                "items": {
-                  "type": "object"
-                }
-              }
-            }
-          ],
-          "outputs": [
-            {
-              "title": "contextSlotBindings",
-              "type": "array",
-              "json_schema": {
-                "items": {
-                  "type": "object"
-                }
-              }
-            }
-          ]
-        },
-        "ctx-offeringContext-end": {
-          "component_type": "EndNode",
-          "id": "ctx-offeringContext-end",
-          "name": "Outputs",
-          "outputs": [
-            {
-              "title": "contextSlotBindings",
-              "type": "array",
-              "json_schema": {
-                "items": {
-                  "type": "object"
-                }
-              }
-            }
-          ],
-          "inputs": [
-            {
-              "title": "contextSlotBindings",
-              "type": "array",
-              "json_schema": {
-                "items": {
-                  "type": "object"
-                }
-              }
-            }
-          ]
-        }
-      }
-    },
-    "context_offeringContext": {
-      "component_type": "FlowNode",
-      "id": "context_offeringContext",
-      "name": "Resolve offeringContext",
-      "subflow": {
-        "$component_ref": "context-offeringContext-subflow"
-      },
-      "metadata": {
-        "cinatra": {
-          "purpose": "author-placed-context-resolution-for-offeringContext"
         }
       }
     },
