@@ -702,14 +702,29 @@
     "package": "@cinatra-ai/email-delivery-agent",
     "version": "0.1.10",
     "repository": "cinatra-ai/email-delivery-agent",
-    "commit": "e8cf44214dfe3ec6b5ab0876ee005e3023f2914a",
+    "commit": "a37e01968e1f0051643bbac443a478c2be8da68d",
     "snapshot": "scripts/children/email-delivery-agent.oas.json",
-    "blob": "3428991216dbfa1a07d0bc96ea25033f7b6e7aab",
+    "blob": "0faaf42f815f36d78d1016db094d616dd224b156",
     "differences": [
+      {
+        "step": "delivery_branch",
+        "path": "",
+        "reason": "The outreach hoists this check so it saves results only when there are recipient records to update."
+      },
+      {
+        "step": "delivery_results",
+        "path": "",
+        "reason": "The outreach hoists this step to count outcomes and prepare recipient updates for the campaign summary and save step."
+      },
       {
         "step": "delivery_summary",
         "path": "",
         "reason": "The child's closing sentence; the outreach ends once, in its campaign summary."
+      },
+      {
+        "step": "delivery_wrap",
+        "path": "",
+        "reason": "The outreach hoists this step to combine the send outcomes with the recipient records it rebuilds at the top level."
       },
       {
         "step": "end",
@@ -720,6 +735,11 @@
         "step": "read_items_used",
         "path": "",
         "reason": "The read step asks the host which emails of the send step's released decision were used; it follows the send, so the group's hoist carries it unchanged to the outreach flow's top level after the hoisted send."
+      },
+      {
+        "step": "save_results",
+        "path": "",
+        "reason": "The outreach hoists this step to save the recipient updates before the campaign summary."
       },
       {
         "step": "send",
@@ -978,6 +998,30 @@
       },
       {
         "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "delivery_wrap",
+        "reason": "The outreach hoists this step to combine the send outcomes with the recipient records it rebuilds at the top level."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "delivery_results",
+        "reason": "The outreach hoists this step to count outcomes and prepare recipient updates for the campaign summary and save step."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "delivery_branch",
+        "reason": "The outreach hoists this check so it saves results only when there are recipient records to update."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
+        "kind": "omit-step",
+        "step": "save_results",
+        "reason": "The outreach hoists this step to save the recipient updates before the campaign summary."
+      },
+      {
+        "child": "cinatra-ai/email-delivery-agent",
         "kind": "omit-output",
         "step": "end",
         "output": "sendItems",
@@ -1183,25 +1227,25 @@
         "step": "test_send",
         "as": "test_send",
         "declared": [],
-        "blob": "0bd8c457e2d797edd506d1562d942b555d615620"
+        "blob": "7e83a67726de5f3da4a45975a948c84d66a488b8"
       },
       {
         "step": "test_items_used",
         "as": "test_items_used",
         "declared": [],
-        "blob": "cb8d866a133b314af4b87aaf0d3f0c80038c7d0f"
+        "blob": "f7e04d482e5ccfde1ce0dd73a3e85905de90aea8"
       },
       {
         "step": "test_sent_wrap",
         "as": "test_sent_wrap",
         "declared": [],
-        "blob": "6fb9d7994b47420b1d094baad8db5be27572b92e"
+        "blob": "59433f5ca069c456179553004ec758aa8aad32ff"
       },
       {
         "step": "test_sent_check",
         "as": "test_sent_check",
         "declared": [],
-        "blob": "c044675946a1ed262e844236e28c5d2d4f52b29f"
+        "blob": "599844022bb56ae74442c9501101de75011369a3"
       },
       {
         "step": "test_sent_branch",
@@ -1213,25 +1257,49 @@
         "step": "test_sent_refuse",
         "as": "test_sent_refuse",
         "declared": [],
-        "blob": "fb9ecb4405feb7b509a9ce2aad35ab208b2f2566"
+        "blob": "e715e01205c790ca7a7fa86dca686702a445b436"
       },
       {
         "step": "test_sent_refused",
         "as": "test_sent_refused",
         "declared": [],
-        "blob": "759b05091bd35b3e1210c41ddfeed3fc7b4bb2fd"
+        "blob": "e8a9984041cccd39fecc19e6c3d0dc7559930d80"
       },
       {
         "step": "send",
         "as": "send",
         "declared": [],
-        "blob": "dfe2155087e77d51458280a9f46fb43e409ee42c"
+        "blob": "b7d48b133e2c386e89c5069d254dbb7f699d64eb"
       },
       {
         "step": "read_items_used",
         "as": "read_items_used",
         "declared": [],
-        "blob": "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32"
+        "blob": "954863c556fdbb0348744a14547f7794cb018ab7"
+      },
+      {
+        "step": "delivery_wrap",
+        "as": "delivery_wrap",
+        "declared": [],
+        "blob": "aa027b4bd957cefedff555890be28c451cd2f076"
+      },
+      {
+        "step": "delivery_results",
+        "as": "delivery_results",
+        "declared": [],
+        "blob": "0fbc5507220d5c1c71f89b2c7d57978e215b1df7"
+      },
+      {
+        "step": "delivery_branch",
+        "as": "delivery_branch",
+        "declared": [],
+        "blob": "236ffa7a0fed9a57e3d78f8686b956cd5c859c8d"
+      },
+      {
+        "step": "save_results",
+        "as": "save_results",
+        "declared": [],
+        "blob": "2df4128aad221ce6f78f695074ff8f8cc2adf937"
       }
     ]
   }

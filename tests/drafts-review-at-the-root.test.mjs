@@ -158,13 +158,14 @@ test("the generator's --check passes on the committed flow", () => {
 // The delivery copy then names version 0.1.10 of its source; before, its blob was
 // ff145d44822c229476ac30deb68fb335ce5affb3. The recipients copy is then taken at version 0.1.10 (43917d2), whose
 // generate step names the package slug itself; before, its blob was 741d9509aaa6cca9ed738ccd3538016be228df43.
+// Delivery a37e019 changed the source record, send and read step for per-email outcomes.
 test("moving the review changed no other copy and no other hoisted step", () => {
   const before = {
     "email-recipient-selection-subflow": "f02a84bb5f7993499a5e53b87b07acc4d7ec6a82",
     "context-offeringContext-subflow": "4ccb7f2b6b5d4e9111208023fd683fa29f774414",
-    "email-delivery-subflow": "b5007f99fe64714aa9a0b4960f19bbbebf5adc4a",
-    send: "dfe2155087e77d51458280a9f46fb43e409ee42c",
-    read_items_used: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32",
+    "email-delivery-subflow": "4b31d83249fe8f1706ae3d6d88b02973302c003b",
+    send: "b7d48b133e2c386e89c5069d254dbb7f699d64eb",
+    read_items_used: "954863c556fdbb0348744a14547f7794cb018ab7",
   };
   for (const [id, blob] of Object.entries(before)) assert.equal(gitBlobSha(serialize(refs[id])), blob, id);
 });
