@@ -506,21 +506,16 @@
     "copyId": "email-drafting-subflow",
     "prefix": "email-drafting-agent__",
     "package": "@cinatra-ai/email-drafting-agent",
-    "version": "0.1.9",
+    "version": "0.1.11",
     "repository": "cinatra-ai/email-drafting-agent",
-    "commit": "29e4210c75342dad039370e732df34777c5b09e9",
+    "commit": "e129b4c78340ae55c3451aee139956feff8682f6",
     "snapshot": "scripts/children/email-drafting-agent.oas.json",
-    "blob": "14372a0061f03b8248998cf64122ba3a1640ae06",
+    "blob": "5999094fcde083cfd21d6adbfbbd805319912ffb",
     "differences": [
       {
         "step": "approval_gate",
         "path": "",
         "reason": "The application opens a review with its artifacts only at a review step of the root flow, core's check that a review step with artifacts is a node of the top-level flow, so the review is not nested in the copy; the group hoist carries it unchanged to the outreach flow top level, right after the copy."
-      },
-      {
-        "step": "draft",
-        "path": "/data/agent_id",
-        "reason": "The step names the agent whose step it is by the bare package slug, so that a skill a person assigned to that agent reaches the step wherever the agent runs. The pinned commit of the child still sends an older short name."
       },
       {
         "step": "draft",
@@ -681,14 +676,6 @@
         "step": "end",
         "output": "draftBundleTitle",
         "reason": "Nothing in the outreach reads a bundle title: its delivery and its send take the saved bundle by its reference, so the drafting step neither writes a title nor hands one on."
-      },
-      {
-        "child": "cinatra-ai/email-drafting-agent",
-        "kind": "copy-value",
-        "step": "draft",
-        "path": "data.agent_id",
-        "value": "email-drafting-agent",
-        "reason": "The step names the agent whose step it is by the bare package slug, so that a skill a person assigned to that agent reaches the step wherever the agent runs. The pinned commit of the child still sends an older short name."
       }
     ],
     "hoist": [
