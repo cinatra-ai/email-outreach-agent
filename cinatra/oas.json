@@ -5779,7 +5779,12 @@
             "cinatra": {
               "riskClass": "draft_create",
               "requiresApproval": true,
-              "publishes": false
+              "publishes": false,
+              "tools": [
+                "artifact_representation_get",
+                "objects_get",
+                "objects_save"
+              ]
             }
           },
           "inputs": [
@@ -6751,17 +6756,12 @@
       "metadata": {
         "cinatra": {
           "packageName": "@cinatra-ai/email-drafting-agent",
-          "packageVersion": "0.1.9",
+          "packageVersion": "0.1.11",
           "embeddedDifferences": [
             {
               "step": "approval_gate",
               "path": "",
               "reason": "The application opens a review with its artifacts only at a review step of the root flow, core's check that a review step with artifacts is a node of the top-level flow, so the review is not nested in the copy; the group hoist carries it unchanged to the outreach flow top level, right after the copy."
-            },
-            {
-              "step": "draft",
-              "path": "/data/agent_id",
-              "reason": "The step names the agent whose step it is by the bare package slug, so that a skill a person assigned to that agent reaches the step wherever the agent runs. The pinned commit of the child still sends an older short name."
             },
             {
               "step": "draft",
