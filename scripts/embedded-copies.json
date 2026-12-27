@@ -702,9 +702,9 @@
     "package": "@cinatra-ai/email-delivery-agent",
     "version": "0.1.10",
     "repository": "cinatra-ai/email-delivery-agent",
-    "commit": "e8cf44214dfe3ec6b5ab0876ee005e3023f2914a",
+    "commit": "7650ec6c22b4df7bb4cbc908c340d9f74a22221f",
     "snapshot": "scripts/children/email-delivery-agent.oas.json",
-    "blob": "3428991216dbfa1a07d0bc96ea25033f7b6e7aab",
+    "blob": "22c36234a688098a4ad9a3665b35c3b0fdf7eb98",
     "differences": [
       {
         "step": "delivery_summary",
@@ -1189,7 +1189,7 @@
         "step": "test_items_used",
         "as": "test_items_used",
         "declared": [],
-        "blob": "cb8d866a133b314af4b87aaf0d3f0c80038c7d0f"
+        "blob": "bce584609f7f6efd71547bd6af097b5f4e6960e1"
       },
       {
         "step": "test_sent_wrap",
@@ -1201,7 +1201,7 @@
         "step": "test_sent_check",
         "as": "test_sent_check",
         "declared": [],
-        "blob": "c044675946a1ed262e844236e28c5d2d4f52b29f"
+        "blob": "83224df8990d81001ce2cb64109a2ddc9789b7ac"
       },
       {
         "step": "test_sent_branch",
@@ -1225,7 +1225,7 @@
         "step": "send",
         "as": "send",
         "declared": [],
-        "blob": "dfe2155087e77d51458280a9f46fb43e409ee42c"
+        "blob": "c1ae6184d7693e1d43cac86b7765b0e723eba03c"
       },
       {
         "step": "read_items_used",
