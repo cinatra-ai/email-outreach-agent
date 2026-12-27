@@ -219,6 +219,9 @@
       "$component_ref": "review_gate"
     },
     {
+      "$component_ref": "read_recipients_again"
+    },
+    {
       "$component_ref": "apply_wrap"
     },
     {
@@ -950,9 +953,19 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "review_gate_to_apply_wrap",
+      "name": "review_gate_to_read_recipients_again",
       "from_node": {
         "$component_ref": "review_gate"
+      },
+      "to_node": {
+        "$component_ref": "read_recipients_again"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "read_recipients_again_to_apply_wrap",
+      "from_node": {
+        "$component_ref": "read_recipients_again"
       },
       "to_node": {
         "$component_ref": "apply_wrap"
@@ -2681,6 +2694,30 @@
     },
     {
       "component_type": "DataFlowEdge",
+      "name": "review_ref_to_read_recipients_again_listRef",
+      "source_node": {
+        "$component_ref": "review_ref"
+      },
+      "source_output": "listRef",
+      "destination_node": {
+        "$component_ref": "read_recipients_again"
+      },
+      "destination_input": "listRef"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_to_read_recipients_again_agent_run_id",
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "read_recipients_again"
+      },
+      "destination_input": "agent_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
       "name": "read_recipients_to_apply_wrap_data",
       "source_node": {
         "$component_ref": "read_recipients"
@@ -2690,6 +2727,30 @@
         "$component_ref": "apply_wrap"
       },
       "destination_input": "data"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "read_recipients_to_apply_wrap_version",
+      "source_node": {
+        "$component_ref": "read_recipients"
+      },
+      "source_output": "version",
+      "destination_node": {
+        "$component_ref": "apply_wrap"
+      },
+      "destination_input": "version"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "read_recipients_again_to_apply_wrap_versionNow",
+      "source_node": {
+        "$component_ref": "read_recipients_again"
+      },
+      "source_output": "version",
+      "destination_node": {
+        "$component_ref": "apply_wrap"
+      },
+      "destination_input": "versionNow"
     },
     {
       "component_type": "DataFlowEdge",
@@ -2786,6 +2847,18 @@
         "$component_ref": "apply"
       },
       "destination_input": "listRef"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "read_recipients_to_apply_version",
+      "source_node": {
+        "$component_ref": "read_recipients"
+      },
+      "source_output": "version",
+      "destination_node": {
+        "$component_ref": "apply"
+      },
+      "destination_input": "version"
     },
     {
       "component_type": "DataFlowEdge",
@@ -4437,7 +4510,7 @@
       "metadata": {
         "cinatra": {
           "packageName": "@cinatra-ai/email-recipient-selection-agent",
-          "packageVersion": "0.1.10",
+          "packageVersion": "0.1.11",
           "embeddedDifferences": [
             {
               "step": "apply",
@@ -4513,6 +4586,11 @@
               "step": "read_recipients",
               "path": "",
               "reason": "The read of the saved list that feeds the review its rows; the group's hoist carries it unchanged to the outreach flow's top level, in front of the hoisted review."
+            },
+            {
+              "step": "read_recipients_again",
+              "path": "",
+              "reason": "The second read of the saved list after the review, which tells whether the list changed meanwhile; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted review."
             },
             {
               "step": "review_ref",
@@ -11464,13 +11542,18 @@
         {
           "title": "data",
           "default": null
+        },
+        {
+          "title": "version",
+          "type": "integer",
+          "default": 0
         }
       ],
       "metadata": {
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "Reads the recipient list that generate saved through the host's objects_read: the objects port's own read, so only an object of this run or of a run it descends from is answered, under the port's size cap. A missing object or one outside the lineage fails the run with the port's sentence. Its type and rows are checked by review_rows. It writes nothing."
+          "description": "Reads the saved recipient list and its version. The review uses the rows from this version."
         }
       }
     },
@@ -11702,6 +11785,46 @@
         }
       ]
     },
+    "read_recipients_again": {
+      "component_type": "ApiNode",
+      "id": "read_recipients_again",
+      "name": "Read the recipient list again",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "objects_read",
+        "input": {
+          "objectId": "{{ listRef }}"
+        },
+        "agent_run_id": "{{ agent_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "listRef",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "agent_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "version",
+          "type": "integer",
+          "default": 0
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Reads the same list after the review to get its current version."
+        }
+      }
+    },
     "apply_wrap": {
       "component_type": "PluginTemplateNode",
       "id": "apply_wrap",
@@ -11710,7 +11833,7 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "Hands the data of the recipient list that read_recipients read, the verdict of review_rows (ok when the review was shown) and the answer of the review to apply_pick as ONE JSON object, every backtick written as \\u0060. It reads nothing and calls nothing."
+          "description": "Passes the original list, the review verdict and answer, and both list versions to apply_pick as one JSON object."
         }
       },
       "inputs": [
@@ -11727,6 +11850,16 @@
           "title": "userResponse",
           "type": "string",
           "default": ""
+        },
+        {
+          "title": "version",
+          "type": "integer",
+          "default": 0
+        },
+        {
+          "title": "versionNow",
+          "type": "integer",
+          "default": 0
         }
       ],
       "outputs": [
@@ -11740,7 +11873,7 @@
       ],
       "input_mapping": {},
       "output_mapping": {},
-      "template": "{\"data\": {{ data | tojson | replace('`', '\\\\u0060') }}, \"review\": {{ review | tojson | replace('`', '\\\\u0060') }}, \"answer\": {{ userResponse | tojson | replace('`', '\\\\u0060') }}}",
+      "template": "{\"data\": {{ data | tojson | replace('`', '\\\\u0060') }}, \"review\": {{ review | tojson | replace('`', '\\\\u0060') }}, \"answer\": {{ userResponse | tojson | replace('`', '\\\\u0060') }}, \"version\": {{ version | tojson | replace('`', '\\\\u0060') }}, \"versionNow\": {{ versionNow | tojson | replace('`', '\\\\u0060') }}}",
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
     },
@@ -11752,7 +11885,7 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "When the review was shown (review is ok), reads its answer ({\"selected\":[{\"id\",\"title\"}]}, the ticked rows) and keeps every recipient of the list whose contactId was not ticked, in list order and with all its fields: a row without a contact is kept, and ticking a contact leaves out every row of that contact. Answers ok with the kept recipients, their count and the patch apply writes. When nothing was ticked, or the review was not shown (none, over), it answers unchanged with every recipient: nothing is written. An answer that cannot be read, or that ticks a recipient the list does not hold, answers the sentence the run fails with, before anything is written."
+          "description": "Without a review, keeps everyone and skips the write. After a review, refuses a changed or invalid list version before checking the answer. Rejects unreadable answers and unknown contacts. Leaves out all rows for ticked contacts and keeps the rest in order. An empty selection skips the write."
         }
       },
       "inputs": [
@@ -11794,11 +11927,11 @@
       "input_mapping": {},
       "output_mapping": {},
       "output_values": {
-        "verdict": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def rowid: if type == \"object\" and (.contactId | type) == \"string\" and (.contactId | jstrim) != \"\" then .contactId else null end; def picks: if .review != \"ok\" then [] else (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" and all($a.selected[]; type == \"object\" and (.id | type) == \"string\") then [$a.selected[] | .id] | unique else null end end;def result: (if (.data | type) == \"object\" then .data.confirmedRecipients else null end) as $R | if ($R | type) != \"array\" then {sentence: \"The recipient list of this run could not be read again, so no recipient was left out and no recipients were confirmed.\"} else picks as $P | if $P == null then {sentence: \"The answer at the recipient review could not be read, so no recipient was left out and no recipients were confirmed.\"} elif any($P[]; . as $p | all($R[]; rowid != $p)) then {sentence: \"The answer at the recipient review names a recipient that was not offered, so no recipient was left out and no recipients were confirmed.\"} else [$R[] | select(rowid as $c | $c == null or (any($P[]; . == $c) | not))] as $K | {verdict: (if ($P | length) == 0 then \"unchanged\" else \"ok\" end), kept: $K, keptCount: ($K | length), patch: (if ($P | length) == 0 then {} else {confirmedRecipients: $K, recipientCount: ($K | length)} end)} end end; result | .verdict // \"refused\"",
-        "sentence": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def rowid: if type == \"object\" and (.contactId | type) == \"string\" and (.contactId | jstrim) != \"\" then .contactId else null end; def picks: if .review != \"ok\" then [] else (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" and all($a.selected[]; type == \"object\" and (.id | type) == \"string\") then [$a.selected[] | .id] | unique else null end end;def result: (if (.data | type) == \"object\" then .data.confirmedRecipients else null end) as $R | if ($R | type) != \"array\" then {sentence: \"The recipient list of this run could not be read again, so no recipient was left out and no recipients were confirmed.\"} else picks as $P | if $P == null then {sentence: \"The answer at the recipient review could not be read, so no recipient was left out and no recipients were confirmed.\"} elif any($P[]; . as $p | all($R[]; rowid != $p)) then {sentence: \"The answer at the recipient review names a recipient that was not offered, so no recipient was left out and no recipients were confirmed.\"} else [$R[] | select(rowid as $c | $c == null or (any($P[]; . == $c) | not))] as $K | {verdict: (if ($P | length) == 0 then \"unchanged\" else \"ok\" end), kept: $K, keptCount: ($K | length), patch: (if ($P | length) == 0 then {} else {confirmedRecipients: $K, recipientCount: ($K | length)} end)} end end; result | .sentence // \"\"",
-        "kept": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def rowid: if type == \"object\" and (.contactId | type) == \"string\" and (.contactId | jstrim) != \"\" then .contactId else null end; def picks: if .review != \"ok\" then [] else (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" and all($a.selected[]; type == \"object\" and (.id | type) == \"string\") then [$a.selected[] | .id] | unique else null end end;def result: (if (.data | type) == \"object\" then .data.confirmedRecipients else null end) as $R | if ($R | type) != \"array\" then {sentence: \"The recipient list of this run could not be read again, so no recipient was left out and no recipients were confirmed.\"} else picks as $P | if $P == null then {sentence: \"The answer at the recipient review could not be read, so no recipient was left out and no recipients were confirmed.\"} elif any($P[]; . as $p | all($R[]; rowid != $p)) then {sentence: \"The answer at the recipient review names a recipient that was not offered, so no recipient was left out and no recipients were confirmed.\"} else [$R[] | select(rowid as $c | $c == null or (any($P[]; . == $c) | not))] as $K | {verdict: (if ($P | length) == 0 then \"unchanged\" else \"ok\" end), kept: $K, keptCount: ($K | length), patch: (if ($P | length) == 0 then {} else {confirmedRecipients: $K, recipientCount: ($K | length)} end)} end end; result | .kept // []",
-        "keptCount": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def rowid: if type == \"object\" and (.contactId | type) == \"string\" and (.contactId | jstrim) != \"\" then .contactId else null end; def picks: if .review != \"ok\" then [] else (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" and all($a.selected[]; type == \"object\" and (.id | type) == \"string\") then [$a.selected[] | .id] | unique else null end end;def result: (if (.data | type) == \"object\" then .data.confirmedRecipients else null end) as $R | if ($R | type) != \"array\" then {sentence: \"The recipient list of this run could not be read again, so no recipient was left out and no recipients were confirmed.\"} else picks as $P | if $P == null then {sentence: \"The answer at the recipient review could not be read, so no recipient was left out and no recipients were confirmed.\"} elif any($P[]; . as $p | all($R[]; rowid != $p)) then {sentence: \"The answer at the recipient review names a recipient that was not offered, so no recipient was left out and no recipients were confirmed.\"} else [$R[] | select(rowid as $c | $c == null or (any($P[]; . == $c) | not))] as $K | {verdict: (if ($P | length) == 0 then \"unchanged\" else \"ok\" end), kept: $K, keptCount: ($K | length), patch: (if ($P | length) == 0 then {} else {confirmedRecipients: $K, recipientCount: ($K | length)} end)} end end; result | .keptCount // 0",
-        "patch": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def rowid: if type == \"object\" and (.contactId | type) == \"string\" and (.contactId | jstrim) != \"\" then .contactId else null end; def picks: if .review != \"ok\" then [] else (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" and all($a.selected[]; type == \"object\" and (.id | type) == \"string\") then [$a.selected[] | .id] | unique else null end end;def result: (if (.data | type) == \"object\" then .data.confirmedRecipients else null end) as $R | if ($R | type) != \"array\" then {sentence: \"The recipient list of this run could not be read again, so no recipient was left out and no recipients were confirmed.\"} else picks as $P | if $P == null then {sentence: \"The answer at the recipient review could not be read, so no recipient was left out and no recipients were confirmed.\"} elif any($P[]; . as $p | all($R[]; rowid != $p)) then {sentence: \"The answer at the recipient review names a recipient that was not offered, so no recipient was left out and no recipients were confirmed.\"} else [$R[] | select(rowid as $c | $c == null or (any($P[]; . == $c) | not))] as $K | {verdict: (if ($P | length) == 0 then \"unchanged\" else \"ok\" end), kept: $K, keptCount: ($K | length), patch: (if ($P | length) == 0 then {} else {confirmedRecipients: $K, recipientCount: ($K | length)} end)} end end; result | .patch // {} | tojson"
+        "verdict": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def rowid: if type == \"object\" and (.contactId | type) == \"string\" and (.contactId | jstrim) != \"\" then .contactId else null end; def picks: if .review != \"ok\" then [] else (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" and all($a.selected[]; type == \"object\" and (.id | type) == \"string\") then [$a.selected[] | .id] | unique else null end end;def result: (if (.data | type) == \"object\" then .data.confirmedRecipients else null end) as $R | if .review == \"ok\" and (.version != .versionNow or (.version | type) != \"number\" or .version < 1 or .version != (.version | floor)) then {sentence: \"The list has changed. Start again.\"} elif ($R | type) != \"array\" then {sentence: \"The recipient list of this run could not be read again, so no recipient was left out and no recipients were confirmed.\"} else picks as $P | if $P == null then {sentence: \"The answer at the recipient review could not be read, so no recipient was left out and no recipients were confirmed.\"} elif any($P[]; . as $p | all($R[]; rowid != $p)) then {sentence: \"The answer at the recipient review names a recipient that was not offered, so no recipient was left out and no recipients were confirmed.\"} else [$R[] | select(rowid as $c | $c == null or (any($P[]; . == $c) | not))] as $K | {verdict: (if ($P | length) == 0 then \"unchanged\" else \"ok\" end), kept: $K, keptCount: ($K | length), patch: (if ($P | length) == 0 then {} else {confirmedRecipients: $K, recipientCount: ($K | length)} end)} end end; result | .verdict // \"refused\"",
+        "sentence": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def rowid: if type == \"object\" and (.contactId | type) == \"string\" and (.contactId | jstrim) != \"\" then .contactId else null end; def picks: if .review != \"ok\" then [] else (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" and all($a.selected[]; type == \"object\" and (.id | type) == \"string\") then [$a.selected[] | .id] | unique else null end end;def result: (if (.data | type) == \"object\" then .data.confirmedRecipients else null end) as $R | if .review == \"ok\" and (.version != .versionNow or (.version | type) != \"number\" or .version < 1 or .version != (.version | floor)) then {sentence: \"The list has changed. Start again.\"} elif ($R | type) != \"array\" then {sentence: \"The recipient list of this run could not be read again, so no recipient was left out and no recipients were confirmed.\"} else picks as $P | if $P == null then {sentence: \"The answer at the recipient review could not be read, so no recipient was left out and no recipients were confirmed.\"} elif any($P[]; . as $p | all($R[]; rowid != $p)) then {sentence: \"The answer at the recipient review names a recipient that was not offered, so no recipient was left out and no recipients were confirmed.\"} else [$R[] | select(rowid as $c | $c == null or (any($P[]; . == $c) | not))] as $K | {verdict: (if ($P | length) == 0 then \"unchanged\" else \"ok\" end), kept: $K, keptCount: ($K | length), patch: (if ($P | length) == 0 then {} else {confirmedRecipients: $K, recipientCount: ($K | length)} end)} end end; result | .sentence // \"\"",
+        "kept": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def rowid: if type == \"object\" and (.contactId | type) == \"string\" and (.contactId | jstrim) != \"\" then .contactId else null end; def picks: if .review != \"ok\" then [] else (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" and all($a.selected[]; type == \"object\" and (.id | type) == \"string\") then [$a.selected[] | .id] | unique else null end end;def result: (if (.data | type) == \"object\" then .data.confirmedRecipients else null end) as $R | if .review == \"ok\" and (.version != .versionNow or (.version | type) != \"number\" or .version < 1 or .version != (.version | floor)) then {sentence: \"The list has changed. Start again.\"} elif ($R | type) != \"array\" then {sentence: \"The recipient list of this run could not be read again, so no recipient was left out and no recipients were confirmed.\"} else picks as $P | if $P == null then {sentence: \"The answer at the recipient review could not be read, so no recipient was left out and no recipients were confirmed.\"} elif any($P[]; . as $p | all($R[]; rowid != $p)) then {sentence: \"The answer at the recipient review names a recipient that was not offered, so no recipient was left out and no recipients were confirmed.\"} else [$R[] | select(rowid as $c | $c == null or (any($P[]; . == $c) | not))] as $K | {verdict: (if ($P | length) == 0 then \"unchanged\" else \"ok\" end), kept: $K, keptCount: ($K | length), patch: (if ($P | length) == 0 then {} else {confirmedRecipients: $K, recipientCount: ($K | length)} end)} end end; result | .kept // []",
+        "keptCount": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def rowid: if type == \"object\" and (.contactId | type) == \"string\" and (.contactId | jstrim) != \"\" then .contactId else null end; def picks: if .review != \"ok\" then [] else (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" and all($a.selected[]; type == \"object\" and (.id | type) == \"string\") then [$a.selected[] | .id] | unique else null end end;def result: (if (.data | type) == \"object\" then .data.confirmedRecipients else null end) as $R | if .review == \"ok\" and (.version != .versionNow or (.version | type) != \"number\" or .version < 1 or .version != (.version | floor)) then {sentence: \"The list has changed. Start again.\"} elif ($R | type) != \"array\" then {sentence: \"The recipient list of this run could not be read again, so no recipient was left out and no recipients were confirmed.\"} else picks as $P | if $P == null then {sentence: \"The answer at the recipient review could not be read, so no recipient was left out and no recipients were confirmed.\"} elif any($P[]; . as $p | all($R[]; rowid != $p)) then {sentence: \"The answer at the recipient review names a recipient that was not offered, so no recipient was left out and no recipients were confirmed.\"} else [$R[] | select(rowid as $c | $c == null or (any($P[]; . == $c) | not))] as $K | {verdict: (if ($P | length) == 0 then \"unchanged\" else \"ok\" end), kept: $K, keptCount: ($K | length), patch: (if ($P | length) == 0 then {} else {confirmedRecipients: $K, recipientCount: ($K | length)} end)} end end; result | .keptCount // 0",
+        "patch": "def isws: (. >= 9 and . <= 13) or . == 32 or . == 160 or . == 5760 or (. >= 8192 and . <= 8202) or . == 8232 or . == 8233 or . == 8239 or . == 8287 or . == 12288 or . == 65279; def jstrim: explode as $e | ($e | length) as $n | (first(range(0; $n) | select($e[.] | isws | not)) // $n) as $a | (first(range($n - 1; -1; -1) | select($e[.] | isws | not)) // -1) as $b | if $a > $b then \"\" else ($e[$a:$b + 1] | implode) end; def rowid: if type == \"object\" and (.contactId | type) == \"string\" and (.contactId | jstrim) != \"\" then .contactId else null end; def picks: if .review != \"ok\" then [] else (if (.answer | type) == \"string\" then (.answer | try fromjson catch null) else null end) as $a | if ($a | type) == \"object\" and ($a.selected | type) == \"array\" and all($a.selected[]; type == \"object\" and (.id | type) == \"string\") then [$a.selected[] | .id] | unique else null end end;def result: (if (.data | type) == \"object\" then .data.confirmedRecipients else null end) as $R | if .review == \"ok\" and (.version != .versionNow or (.version | type) != \"number\" or .version < 1 or .version != (.version | floor)) then {sentence: \"The list has changed. Start again.\"} elif ($R | type) != \"array\" then {sentence: \"The recipient list of this run could not be read again, so no recipient was left out and no recipients were confirmed.\"} else picks as $P | if $P == null then {sentence: \"The answer at the recipient review could not be read, so no recipient was left out and no recipients were confirmed.\"} elif any($P[]; . as $p | all($R[]; rowid != $p)) then {sentence: \"The answer at the recipient review names a recipient that was not offered, so no recipient was left out and no recipients were confirmed.\"} else [$R[] | select(rowid as $c | $c == null or (any($P[]; . == $c) | not))] as $K | {verdict: (if ($P | length) == 0 then \"unchanged\" else \"ok\" end), kept: $K, keptCount: ($K | length), patch: (if ($P | length) == 0 then {} else {confirmedRecipients: $K, recipientCount: ($K | length)} end)} end end; result | .patch // {} | tojson"
       },
       "llm_config": null,
       "retry": false,
@@ -11902,7 +12035,8 @@
         "tool": "objects_update",
         "input": {
           "objectId": "{{ listRef }}",
-          "data": "{{ patch }}"
+          "data": "{{ patch }}",
+          "expectedVersion": "{{ version }}"
         },
         "agent_run_id": "{{ agent_run_id }}"
       },
@@ -11911,6 +12045,11 @@
           "title": "listRef",
           "type": "string",
           "default": ""
+        },
+        {
+          "title": "version",
+          "type": "integer",
+          "default": 0
         },
         {
           "title": "patch",
@@ -11939,7 +12078,7 @@
         "cinatra": {
           "riskClass": "write",
           "requiresApproval": false,
-          "description": "Writes the reviewed recipients onto the SAME recipient list object that generate saved, through the host's objects_update: the patch replaces the list's confirmedRecipients and recipientCount (a shallow merge at the top level, every other field kept), so the reference generate handed on names the reviewed list for every later reader. When no recipient was ticked the patch is empty and nothing is written. The patch travels as JSON text and the host's objects_update seam parses it. The list is kept inside Cinatra, so this step makes no external write."
+          "description": "Updates the saved list with the kept recipients and their count. The write fails if the list no longer matches the version shown for review."
         }
       }
     },

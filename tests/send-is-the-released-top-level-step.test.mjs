@@ -220,6 +220,7 @@ test("the send follows the prepared send, the test email recorded as handed over
     "review_refuse",
     "review_refused",
     "review_gate",
+    "read_recipients_again",
     "apply_wrap",
     "apply_pick",
     "apply_branch",
