@@ -1,33 +1,20 @@
 # Email Outreach Agent
 
-Run an outbound email campaign from scratch in one guided flow. The agent walks you through setting up the campaign, confirming recipients, picking drafting context, generating and reviewing personalized emails, choosing the sender, and configuring the trigger — pausing at every consequential step for your sign-off.
-
-**Install:** find Email Outreach Agent in the Cinatra marketplace and add it to your workspace. It adds the required sub-agents.
-
-**Prerequisites:** connect a Gmail account via the Connections settings page before starting a campaign. You also need at least one saved contact list (use List Curator Agent or import from a CRM connector) for the recipient step.
-
-**Configuration:** when you launch a run, you supply a target company website URL, an optional sender name and a call-to-action string. The drafting agent uses these to personalize each email. Before the campaign is set up, you pick the sending address from the addresses of your connected mailboxes; a run with no such address ends before anything is saved.
-
-**Artifact context (optional):** attach marketing ICP, strategy, or product portfolio artifacts to the offering context slot before drafting. The drafting agent reads them to ground emails in your positioning.
-
-**Troubleshooting:** if the recipient step returns zero contacts, check that the list is non-empty and the CRM connector is authorized. If delivery fails, check that the confirmed sender address matches a connected Gmail account.
-
-**Development:** the agent flow is defined in `cinatra/oas.json`. Run `node extension-kind-gate.mjs` at the repo root to validate it before publishing.
+Set up a campaign, review personalized emails and approve a test before sending to the list. Add Email Outreach Agent from the Cinatra marketplace to install the required agents.
 
 ## Works with
 
-- Gmail
+- Connect a mailbox in Cinatra Connections. The email connector lists the addresses you can send from.
+- Authorize the CRM connector and prepare a contact list or view.
+- The CRM and email connectors must offer `crm_list_search`, `email_sender_addresses_list` and `email_send`, and Cinatra must provide `run_decision_items_used`.
 
 ## Capabilities
 
-- Set up a new outreach campaign with offering, sender, and call-to-action in one step
-- Materialize the recipient list from a saved contact list and confirm it before drafting
-- Recommend drafting skills and supporting context to ground every email
-- Generate one personalized first-touch draft per recipient for review
-- Review every email body before it can be sent; only reviewed bodies are sent
-- Send a test of the first approved email to one address you type; only a test email that was handed to the mail connector opens the send card, which names the address it went to (the other emails are not test-sent). Look at the test email first: if it did not arrive or is not right, choose "Do not allow" on the send card. A run without a test address or with a test that was not handed over ends before the send card. A decline on the test card ends the run before the send card; a decline on the send card ends it before the send. Nothing is sent to the list before the send card
-- Refuse a test address that equals a recipient's address as listed. Another spelling, a forwarding or a group address that reaches a recipient is not recognised, so that person would get the test. When the workspace's development-mode recipient override is on, the test goes to the override address, not to the typed one
-- Release the send on a card showing the sender, recipients, emails and call to action
-- Send each email as approved, and report which went to the mail connector
-- Configure the trigger that controls when the approved campaign should run
-- Fail-safe: no email leaves without explicit human approval at every consequential gate
+- Enter the offering company's website and an optional sender name. Supply a call to action at launch or choose a booking page or type your own text when asked.
+- Choose one sender address. Without a usable address the run ends before saving the campaign.
+- Choose CRM views or lists. A failed list lookup stops the run. Review the recipients and tick the people to **leave out**. Confirm up to 50 recipients before drafting.
+- Choose marketing context such as ideal customer profiles, strategies or product portfolios. Review one personalized first email per recipient. Only reviewed bodies can be sent.
+- Type one ASCII test address. A missing or invalid address stops the run. The agent rejects listed recipient addresses after trimming spaces and ignoring case. Different spellings, forwarding and group addresses can still route the test to a recipient.
+- Approve the test on a separate card. Only the first approved email goes to the test address. The development recipient override sends it to the override address instead.
+- The send card opens only if the connector takes the test. Check that it arrived and looks right. Otherwise choose **Do not allow**. Check the test address, sender, recipients, call to action and every email on the card. The other emails have no test.
+- Declining either card ends the run without sending to the list. After final approval, the agent sends the approved emails and reports which it handed to the connector. This does not confirm delivery.
