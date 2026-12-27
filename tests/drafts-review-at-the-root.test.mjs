@@ -157,10 +157,12 @@ test("the generator's --check passes on the committed flow", () => {
 // were f19cd4b98f0f0cd74a2c2390a3743645b2d0736f and f92cf77bd8490fbb1e1d2ffcec6227e3f4e09882.
 // The delivery copy then names version 0.1.10 of its source; before, its blob was
 // ff145d44822c229476ac30deb68fb335ce5affb3. The recipients copy is then taken at version 0.1.10 (43917d2), whose
-// generate step names the package slug itself; before, its blob was 741d9509aaa6cca9ed738ccd3538016be228df43.
+// generate step names the package slug itself; before, its blob was 741d9509aaa6cca9ed738ccd3538016be228df43. It is
+// then taken at version 0.1.11 (88b62f5), which reads the list again after the review; before, its blob was
+// f02a84bb5f7993499a5e53b87b07acc4d7ec6a82.
 test("moving the review changed no other copy and no other hoisted step", () => {
   const before = {
-    "email-recipient-selection-subflow": "f02a84bb5f7993499a5e53b87b07acc4d7ec6a82",
+    "email-recipient-selection-subflow": "bd239419b015730ac7071c05610020b3fcc7eb58",
     "context-offeringContext-subflow": "4ccb7f2b6b5d4e9111208023fd683fa29f774414",
     "email-delivery-subflow": "b5007f99fe64714aa9a0b4960f19bbbebf5adc4a",
     send: "dfe2155087e77d51458280a9f46fb43e409ee42c",

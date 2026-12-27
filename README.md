@@ -21,7 +21,7 @@ Run an outbound email campaign from scratch in one guided flow. The agent walks 
 ## Capabilities
 
 - Set up a new outreach campaign with offering, sender, and call-to-action in one step
-- Materialize the recipient list from a saved contact list and confirm it before drafting
+- Materialize the recipient list from a saved contact list and confirm it before drafting. If the list changes while the review is open, the run tells you and stops without writing anything.
 - Recommend drafting skills and supporting context to ground every email
 - Generate one personalized first-touch draft per recipient for review
 - Review every email body before it can be sent; only reviewed bodies are sent
