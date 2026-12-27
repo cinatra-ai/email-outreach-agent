@@ -64,6 +64,12 @@ function modelAnswer(items) {
 }
 
 /** The answer the application sends for the choice: the picked rows. */
+/** The stored answer the host resumes a step with when files were attached to it (cinatra-ai/cinatra#7570). */
+const withFile = (text) =>
+  JSON.stringify({
+    text,
+    attachments: [{ artifactId: "file-1", representationRevisionId: "file-rev-1", digest: "sha256:0", mime: "text/plain", originKind: "upload" }],
+  });
 const picked = (...rows) => JSON.stringify({ selected: rows.map(([id, title]) => ({ id, title })) });
 /** The answer the application sends for the plain field: the JSON text of the field's values. */
 const typed = (text) => JSON.stringify({ userResponse: text });
@@ -219,6 +225,14 @@ test("the choice offers the booking pages the read found, and a picked page give
     { id: "schedule-1", title: "Intro call", detail: URL_ONE },
     { id: "schedule-2", title: "Demo", detail: URL_TWO },
   ]);
+  assert.equal(inputs.callToAction, `Book a meeting: ${URL_TWO}`);
+  assert.equal(world.shown.cta_text_gate, undefined, "the text field is shown although a page was picked");
+});
+
+// red-first-pin: a page picked with an attached file was lost, and the text field asked for the call to action again (cinatra-ai/cinatra#7570)
+test("a booking page picked with an attached file is the same pick, and the text field does not ask", () => {
+  const { at, inputs, world } = run({ model: modelAnswer(ITEMS), choice: withFile(picked(["schedule-2", "Demo"])) });
+  assert.equal(at, SETUP);
   assert.equal(inputs.callToAction, `Book a meeting: ${URL_TWO}`);
   assert.equal(world.shown.cta_text_gate, undefined, "the text field is shown although a page was picked");
 });
