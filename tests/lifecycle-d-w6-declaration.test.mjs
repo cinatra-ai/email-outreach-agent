@@ -71,6 +71,7 @@ test("6a — the body kind stays a required artifact dependency", () => {
   );
   assert.ok(edge, "no artifact dependency on @cinatra-ai/email-artifacts");
   assert.equal(edge.requirement, "required");
+  assert.equal(edge.edgeType, "runtime");
 });
 
 test("6a — the manifest produces exactly the email body the embedded filing step writes", () => {
