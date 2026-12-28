@@ -5,9 +5,9 @@
     "package": "@cinatra-ai/email-recipient-selection-agent",
     "version": "0.1.11",
     "repository": "cinatra-ai/email-recipient-selection-agent",
-    "commit": "88b62f5f67ca0ecd4c4fe7fe19fbc828bf53165d",
+    "commit": "da5d722704323f1a9de44e6fd871774dda05d2f2",
     "snapshot": "scripts/children/email-recipient-selection-agent.oas.json",
-    "blob": "ff6cb811b5cad6c25e18fc5838887c27fec78624",
+    "blob": "0671d9da956c53861ac155f05662f60893b5fa9b",
     "differences": [
       {
         "step": "apply",
@@ -476,7 +476,7 @@
         "step": "apply_pick",
         "as": "apply_pick",
         "declared": [],
-        "blob": "12220b7fc3b4737907f4b44a933adc2808ce1adb"
+        "blob": "85674ae385a7b024c4f5406308877f20f237be10"
       },
       {
         "step": "apply_branch",
@@ -719,9 +719,9 @@
     "package": "@cinatra-ai/email-delivery-agent",
     "version": "0.1.10",
     "repository": "cinatra-ai/email-delivery-agent",
-    "commit": "7650ec6c22b4df7bb4cbc908c340d9f74a22221f",
+    "commit": "aa4c0f6121d83aa644e5d728da3c2140d60e906a",
     "snapshot": "scripts/children/email-delivery-agent.oas.json",
-    "blob": "22c36234a688098a4ad9a3665b35c3b0fdf7eb98",
+    "blob": "8bdb6efaa307b9b3f4ebd0a97d91881e778ea929",
     "differences": [
       {
         "step": "delivery_summary",
@@ -1176,7 +1176,7 @@
         "step": "test_address_check",
         "as": "test_address_check",
         "declared": [],
-        "blob": "9700170b9b8c7f2585fbd030394e1c51c243050f"
+        "blob": "829a9d5f804717e7aaae579cd7981f62d977583e"
       },
       {
         "step": "test_address_branch",

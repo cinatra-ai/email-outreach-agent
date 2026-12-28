@@ -456,6 +456,33 @@ test("an answer that ticks a recipient the list does not hold ends the run befor
   assert.deepEqual(unreadable.world.writes, []);
 });
 
+/** The text the application sends for an answer the person attached a file to (cinatra-ai/cinatra#7570). */
+const withFile = (text) => JSON.stringify({
+  text,
+  attachments: [{ artifactId: "file-1", representationRevisionId: "file-rev-1", digest: "sha256:0", mime: "text/plain", originKind: "upload" }],
+});
+
+test("an answer sent with an attached file is the same answer: a tick, no tick and one that was not offered", () => {
+  const some = runReview({ answer: withFile(ticked("c-2")) });
+  assert.equal(some.at, "recipient_limit_check");
+  assert.deepEqual(some.world.writes, [LIST_ID]);
+  assert.deepEqual(readList(some.world.store, LIST_ID), ["c-1", "c-3"]);
+  assert.equal(some.inputs.recipientCount, 2);
+  const none = runReview({ answer: withFile(ticked()) });
+  assert.equal(none.at, "recipient_limit_check");
+  assert.deepEqual(none.world.writes, []);
+  assert.equal(none.inputs.recipientCount, 3);
+  const wrong = runReview({ answer: withFile(ticked("c-9")) });
+  assert.equal(wrong.at, "apply_refuse");
+  assert.match(wrong.refused, /names a recipient that was not offered/);
+  assert.deepEqual(wrong.world.writes, []);
+  // A list that changed meanwhile still stops the run, with a file as without one.
+  const changed = runReview({ answer: withFile(ticked("c-2")), duringReview: (object) => { object.version += 1; } });
+  assert.equal(changed.at, "apply_refuse");
+  assert.equal(changed.refused, "The list has changed. Start again.");
+  assert.deepEqual(changed.world.writes, []);
+});
+
 /** The step after the limit check for a count: the check's template under its own grammar, then the branch's own edges. */
 function afterLimit(count) {
   const m = refs.recipient_limit_check.template.match(/^\{% if recipientCount > (\d+) %\}(\w+)\{% else %\}(\w+)\{% endif %\}$/);

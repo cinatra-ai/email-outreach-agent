@@ -158,7 +158,7 @@ test("the generator's --check passes on the committed flow", () => {
 // The delivery copy then names version 0.1.10 of its source; before, its blob was
 // ff145d44822c229476ac30deb68fb335ce5affb3. The recipients copy is then taken at version 0.1.10 (43917d2), whose
 // generate step names the package slug itself; before, its blob was 741d9509aaa6cca9ed738ccd3538016be228df43. It is
-// then taken at version 0.1.11 (88b62f5), which reads the list again after the review; before, its blob was
+// then taken at version 0.1.11 (da5d722), which reads the list again after the review; before, its blob was
 // f02a84bb5f7993499a5e53b87b07acc4d7ec6a82.
 // The send card then lost its row for the test email (cinatra-ai/cinatra#6808), which changed the send; before,
 // its blob was dfe2155087e77d51458280a9f46fb43e409ee42c.

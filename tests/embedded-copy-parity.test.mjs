@@ -723,7 +723,7 @@ test("(3562) the three outcomes of the embedded drafting decision run to their o
 // generates both from the snapshot; here the committed flow is read).
 test("(7) the delivery copy, the hoisted test email, the hoisted send and the hoisted read step are exactly what the delivery pack expects at the pinned commit", () => {
   const index = groupFor("email-delivery-subflow");
-  assert.equal(list[index].commit, "7650ec6c22b4df7bb4cbc908c340d9f74a22221f");
+  assert.equal(list[index].commit, "aa4c0f6121d83aa644e5d728da3c2140d60e906a");
   const copy = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-delivery-subflow.json"), "utf8");
   const send = readFileSync(path.join(ROOT, "tests", "fixtures", "email-outreach-delivery-send.json"), "utf8");
   assert.equal(serialize(withoutRecord(flow.$referenced_components["email-delivery-subflow"])), copy);
@@ -733,7 +733,7 @@ test("(7) the delivery copy, the hoisted test email, the hoisted send and the ho
   assert.deepEqual(list[index].hoist, [
     { step: "test_address_gate", as: "test_address_gate", declared: [], blob: "86eddd26ae8d25e3393d425146ef3583f1ee7e4f" },
     { step: "test_address_wrap", as: "test_address_wrap", declared: [], blob: "343e0d01503299c505a808f52baeb942e7cb9977" },
-    { step: "test_address_check", as: "test_address_check", declared: [], blob: "9700170b9b8c7f2585fbd030394e1c51c243050f" },
+    { step: "test_address_check", as: "test_address_check", declared: [], blob: "829a9d5f804717e7aaae579cd7981f62d977583e" },
     { step: "test_address_branch", as: "test_address_branch", declared: [], blob: "0d899cdefd3eaa7220956b377de962ee817756af" },
     { step: "test_address_refuse", as: "test_address_refuse", declared: [], blob: "d76b140cc56fa0ce073e5aef9be4fad280c1f6e9" },
     { step: "test_address_refused", as: "test_address_refused", declared: [], blob: "a5fa2723b08fd474256ca549f45b9223ca6ec2a1" },
