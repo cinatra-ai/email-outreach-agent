@@ -30,36 +30,6 @@
       "default": ""
     },
     {
-      "title": "contextSlotBindings",
-      "type": "array",
-      "default": [],
-      "json_schema": {
-        "items": {
-          "type": "object",
-          "properties": {
-            "artifactId": {
-              "type": "string"
-            },
-            "representationRevisionId": {
-              "type": "string"
-            },
-            "semanticAssertionId": {
-              "type": "string"
-            },
-            "extension": {
-              "type": "string"
-            },
-            "sourceScope": {
-              "type": "string"
-            },
-            "ownerId": {
-              "type": "string"
-            }
-          }
-        }
-      }
-    },
-    {
       "title": "draftBundleRef",
       "type": "string",
       "default": ""
@@ -682,18 +652,6 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "email-drafting-agent__start_to_draft_contextSlotBindings",
-      "source_node": {
-        "$component_ref": "email-drafting-agent__start"
-      },
-      "source_output": "contextSlotBindings",
-      "destination_node": {
-        "$component_ref": "email-drafting-agent__draft"
-      },
-      "destination_input": "contextSlotBindings"
-    },
-    {
-      "component_type": "DataFlowEdge",
       "name": "email-drafting-agent__start_to_read_bundle_agent_run_id",
       "source_node": {
         "$component_ref": "email-drafting-agent__start"
@@ -1103,7 +1061,6 @@
             "callToAction",
             "senderName",
             "confirmedRecipientsRef",
-            "contextSlotBindings",
             "draftBundleRef",
             "campaignId"
           ]
@@ -1134,36 +1091,6 @@
           "title": "confirmedRecipientsRef",
           "type": "string",
           "default": ""
-        },
-        {
-          "title": "contextSlotBindings",
-          "type": "array",
-          "default": [],
-          "json_schema": {
-            "items": {
-              "type": "object",
-              "properties": {
-                "artifactId": {
-                  "type": "string"
-                },
-                "representationRevisionId": {
-                  "type": "string"
-                },
-                "semanticAssertionId": {
-                  "type": "string"
-                },
-                "extension": {
-                  "type": "string"
-                },
-                "sourceScope": {
-                  "type": "string"
-                },
-                "ownerId": {
-                  "type": "string"
-                }
-              }
-            }
-          }
         },
         {
           "title": "draftBundleRef",
