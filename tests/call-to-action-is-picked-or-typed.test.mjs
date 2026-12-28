@@ -229,7 +229,7 @@ test("the choice offers the booking pages the read found, and a picked page give
   assert.equal(world.shown.cta_text_gate, undefined, "the text field is shown although a page was picked");
 });
 
-// red-first-pin: a page picked with an attached file was lost, and the text field asked for the call to action again (cinatra-ai/cinatra#7570)
+// Without the change, a page picked with an attached file was lost, and the text field asked again (cinatra-ai/cinatra#7570).
 test("a booking page picked with an attached file is the same pick, and the text field does not ask", () => {
   const { at, inputs, world } = run({ model: modelAnswer(ITEMS), choice: withFile(picked(["schedule-2", "Demo"])) });
   assert.equal(at, SETUP);
