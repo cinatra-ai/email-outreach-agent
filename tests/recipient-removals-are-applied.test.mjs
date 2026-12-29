@@ -23,11 +23,11 @@
 //     through tojson, every backtick written as `), and the extract steps'
 //     jq programs run with the jq command line tool (a program error or null
 //     leaves the output at its default, as the runtime does),
-//   - the host's objects_read: one object of this run, answered with its type
-//     and data, any other refused (the objects port's lineage rule),
+//   - the host's objects_read: one object of this run, answered with its type,
+//     data and version, any other refused (the objects port's lineage rule),
 //   - the host's objects_update: the patch arrives as JSON text, which the
 //     passthrough's objects_update seam parses into a plain object (anything
-//     else is refused), and the handler merges it at the top level onto the
+//     else is refused), and only a matching version allows a merge onto the
 //     stored data; an empty patch writes nothing,
 //   - the host's run_refuse: the step fails and the run ends with the sentence,
 //   - the review's answer as the person's input, in the shape the application
@@ -129,14 +129,19 @@ function host(world, tool, input, agentRunId) {
   if (tool === "objects_read") {
     const row = world.store.get(input.objectId);
     if (!row || row.runId !== RUN_ID) throw new Error(`objects_read: ${input.objectId} is not an object of this run`);
-    return { objectId: input.objectId, type: row.type, data: row.data };
+    const answer = { objectId: input.objectId, type: row.type, data: row.data };
+    if (row.version !== undefined) answer.version = row.version;
+    return answer;
   }
   if (tool === "objects_update") {
     const shaped = shapeObjectsUpdateInput(input);
     const row = world.store.get(shaped.objectId);
     assert.ok(row && row.runId === RUN_ID, `objects_update: ${shaped.objectId} is not an object of this run`);
+    world.beforeWrite?.(row);
+    if (Number(shaped.expectedVersion) !== row.version) throw new Error("objects_update: stale version");
     if (Object.keys(shaped.data ?? {}).length > 0) {
       row.data = { ...row.data, ...shaped.data };
+      row.version++;
       world.writes.push(shaped.objectId);
     }
     return { ok: true, changeSetId: "cs-1" };
@@ -187,7 +192,7 @@ function run(world, flow, fromId, values, stopAt) {
       world.copyEnd = inner.inputs;
     } else if (step.component_type === "ApiNode" && id === "email-recipient-selection-agent__generate") {
       if (world.saved !== false) {
-        world.store.set(LIST_ID, { runId: RUN_ID, type: world.listType ?? RECIPIENTS_TYPE, data: world.listData ?? { confirmedRecipients: world.rows.map((r) => ({ ...r })) } });
+        world.store.set(LIST_ID, { runId: RUN_ID, version: 1, type: world.listType ?? RECIPIENTS_TYPE, data: world.listData ?? { confirmedRecipients: world.rows.map((r) => ({ ...r })) } });
       }
       outputs = { confirmedRecipientsRef: world.saved === false ? "" : LIST_ID, recipientCount: world.rows.length, confirmedRecipients: world.rows };
     } else if (step.component_type === "ApiNode") {
@@ -211,6 +216,7 @@ function run(world, flow, fromId, values, stopAt) {
     } else if (step.component_type === "InputMessageNode") {
       assert.equal(id, GATE, `the run pauses at ${id}`);
       world.shown = inputs;
+      world.duringReview?.(world.store.get(LIST_ID));
       assert.ok(typeof world.answer === "string", "the review is shown, but this case gives no answer");
       outputs = { userResponse: world.answer };
     } else if (step.component_type === "OutputMessageNode") {
@@ -245,8 +251,8 @@ const before = () =>
     ["scope_gate.accountScope", JSON.stringify({ selected: [{ id: "list-1", title: "List one" }] })],
   ]);
 
-function runReview({ rows = ROWS, answer, saved, listType, listData } = {}) {
-  const world = { store: new Map(), writes: [], visited: [], messages: [], rows, answer, saved, listType, listData, copyInputs: {} };
+function runReview({ rows = ROWS, answer, saved, listType, listData, duringReview, beforeWrite } = {}) {
+  const world = { store: new Map(), writes: [], visited: [], messages: [], rows, answer, saved, listType, listData, duringReview, beforeWrite, copyInputs: {} };
   return { ...run(world, oas, "recipients_flow", before(), STOPS), world };
 }
 
@@ -344,6 +350,56 @@ test("the campaign counts the recipients the review kept", () => {
   }
 });
 
+function changeList(row) {
+  row.data = { confirmedRecipients: [ROWS[1]], recipientCount: 1 };
+  row.version++;
+}
+
+test("a list changed during review stops the run before the answer is read", () => {
+  for (const answer of [ticked("c-2"), ticked(), "not json"]) {
+    const { at, refused, world } = runReview({ answer, duringReview: changeList });
+    assert.equal(at, "apply_refuse");
+    assert.equal(refused, "The list has changed. Start again.");
+    assert.ok(!world.visited.includes("apply"));
+    assert.deepEqual(world.writes, []);
+    assert.deepEqual(readList(world.store, LIST_ID), ["c-2"]);
+  }
+});
+
+test("a missing version on the second read stops the run", () => {
+  const { at, refused, world } = runReview({ answer: ticked("c-2"), duringReview: (row) => { delete row.version; } });
+  assert.equal(at, "apply_refuse");
+  assert.equal(refused, "The list has changed. Start again.");
+  assert.deepEqual(world.writes, []);
+});
+
+test("a change after the second read still prevents the write", () => {
+  const { at, failed, world } = runReview({ answer: ticked("c-2"), beforeWrite: changeList });
+  assert.equal(at, "apply");
+  assert.equal(failed, "objects_update: stale version");
+  assert.deepEqual(world.writes, []);
+  assert.deepEqual(readList(world.store, LIST_ID), ["c-2"]);
+});
+
+test("only a shown review requires matching positive integer versions", () => {
+  const pick = (review, version, versionNow) => extract(refs.apply_pick, renderTemplate(refs.apply_wrap, {
+    data: { confirmedRecipients: ROWS }, userResponse: ticked("c-2"), review, version, versionNow,
+  }));
+  for (const [version, now] of [[3, 4], [0, 0], [null, 3], [1.5, 1.5], ["3", "3"]]) {
+    const out = pick("ok", version, now);
+    assert.equal(out.verdict, "refused");
+    assert.equal(out.sentence, "The list has changed. Start again.");
+    assert.equal(out.patch, "{}");
+  }
+  assert.equal(pick("ok", 3, 3).verdict, "ok");
+  for (const review of ["none", "over", "", "refused"]) {
+    const out = pick(review, 3, 4);
+    assert.deepEqual(out, pick(review, 3, 3));
+    assert.equal(out.verdict, "unchanged");
+    assert.equal(out.patch, "{}");
+  }
+});
+
 test("nothing ticked keeps every recipient and writes nothing", () => {
   const { at, inputs, world } = runReview({ answer: ticked() });
   assert.equal(at, "recipient_limit_check");
@@ -398,6 +454,33 @@ test("an answer that ticks a recipient the list does not hold ends the run befor
   const unreadable = runReview({ answer: "not json" });
   assert.equal(unreadable.at, "apply_refuse");
   assert.deepEqual(unreadable.world.writes, []);
+});
+
+/** The text the application sends for an answer the person attached a file to (cinatra-ai/cinatra#7570). */
+const withFile = (text) => JSON.stringify({
+  text,
+  attachments: [{ artifactId: "file-1", representationRevisionId: "file-rev-1", digest: "sha256:0", mime: "text/plain", originKind: "upload" }],
+});
+
+test("an answer sent with an attached file is the same answer: a tick, no tick and one that was not offered", () => {
+  const some = runReview({ answer: withFile(ticked("c-2")) });
+  assert.equal(some.at, "recipient_limit_check");
+  assert.deepEqual(some.world.writes, [LIST_ID]);
+  assert.deepEqual(readList(some.world.store, LIST_ID), ["c-1", "c-3"]);
+  assert.equal(some.inputs.recipientCount, 2);
+  const none = runReview({ answer: withFile(ticked()) });
+  assert.equal(none.at, "recipient_limit_check");
+  assert.deepEqual(none.world.writes, []);
+  assert.equal(none.inputs.recipientCount, 3);
+  const wrong = runReview({ answer: withFile(ticked("c-9")) });
+  assert.equal(wrong.at, "apply_refuse");
+  assert.match(wrong.refused, /names a recipient that was not offered/);
+  assert.deepEqual(wrong.world.writes, []);
+  // A list that changed meanwhile still stops the run, with a file as without one.
+  const changed = runReview({ answer: withFile(ticked("c-2")), duringReview: (object) => { object.version += 1; } });
+  assert.equal(changed.at, "apply_refuse");
+  assert.equal(changed.refused, "The list has changed. Start again.");
+  assert.deepEqual(changed.world.writes, []);
 });
 
 /** The step after the limit check for a count: the check's template under its own grammar, then the branch's own edges. */
@@ -472,13 +555,50 @@ test("the review and the write come before drafting: no road reaches drafting wi
   assert.ok(oas.nodes.some((n) => refOf(n) === GATE), "the review is not a step of the root flow");
 });
 
+test("only a shown review reads the same list again before checking the answer", () => {
+  const next = (id, branch) => oas.control_flow_connections
+    .filter((e) => refOf(e.from_node) === id && (branch === undefined || e.from_branch === branch))
+    .map((e) => refOf(e.to_node));
+  assert.deepEqual(next(GATE), ["read_recipients_again"]);
+  assert.deepEqual(next("read_recipients_again"), ["apply_wrap"]);
+  assert.deepEqual(next("review_rows_branch", "none"), ["apply_wrap"]);
+  assert.deepEqual(next("review_rows_branch", "over"), ["apply_wrap"]);
+  assert.deepEqual(next("apply_branch", "default"), ["apply_refuse"]);
+  assert.deepEqual(next("apply_refuse"), ["apply_refused"]);
+  const again = refs.read_recipients_again;
+  assert.equal(again.id, "read_recipients_again");
+  assert.ok(oas.nodes.some((n) => refOf(n) === again.id));
+  assert.equal(again.component_type, "ApiNode");
+  assert.equal(again.url, refs.read_recipients.url);
+  assert.equal(again.http_method, refs.read_recipients.http_method);
+  assert.deepEqual(again.data, refs.read_recipients.data);
+  assert.deepEqual(again.inputs, refs.read_recipients.inputs);
+  assert.deepEqual(again.data.input, { objectId: "{{ listRef }}" });
+});
+
 test("the write is the host's object update of the list the fetch saved, for this run", () => {
   const apply = refs.apply;
   assert.equal(apply.data.tool, "objects_update");
   assert.equal(apply.data.input.objectId, "{{ listRef }}");
   assert.equal(apply.data.input.data, "{{ patch }}");
+  assert.equal(apply.data.input.expectedVersion, "{{ version }}");
   const feeds = (to, input) =>
     oas.data_flow_connections.filter((e) => refOf(e.destination_node) === to && e.destination_input === input).map((e) => `${refOf(e.source_node)}.${e.source_output}`);
+  const version = { title: "version", type: "integer", default: 0 };
+  assert.deepEqual(refs.read_recipients.outputs.find((o) => o.title === "version"), version);
+  assert.deepEqual(refs.read_recipients_again.outputs, [version]);
+  for (const id of ["read_recipients", "read_recipients_again"]) {
+    assert.deepEqual(feeds(id, "listRef"), ["review_ref.listRef"]);
+    assert.deepEqual(feeds(id, "agent_run_id"), ["start.cinatra_run_id"]);
+  }
+  for (const [from, to, input] of [
+    ["read_recipients", "apply_wrap", "version"],
+    ["read_recipients_again", "apply_wrap", "versionNow"],
+    ["read_recipients", "apply", "version"],
+  ]) {
+    assert.deepEqual(refs[to].inputs.find((i) => i.title === input), { ...version, title: input });
+    assert.deepEqual(feeds(to, input), [from + ".version"]);
+  }
   assert.deepEqual(feeds("apply", "listRef"), ["review_ref.listRef"]);
   assert.deepEqual(feeds("apply", "patch"), ["apply_pick.patch"]);
   assert.deepEqual(feeds("apply", "agent_run_id"), ["start.cinatra_run_id"]);

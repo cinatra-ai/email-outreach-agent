@@ -3,11 +3,11 @@
     "copyId": "email-recipient-selection-subflow",
     "prefix": "email-recipient-selection-agent__",
     "package": "@cinatra-ai/email-recipient-selection-agent",
-    "version": "0.1.10",
+    "version": "0.1.11",
     "repository": "cinatra-ai/email-recipient-selection-agent",
-    "commit": "43917d2eeb59a091e06ace7a277ec309b06a4cf1",
+    "commit": "da5d722704323f1a9de44e6fd871774dda05d2f2",
     "snapshot": "scripts/children/email-recipient-selection-agent.oas.json",
-    "blob": "0b5c75540854f1a947f3e7652e2b3eea6f67e86a",
+    "blob": "0671d9da956c53861ac155f05662f60893b5fa9b",
     "differences": [
       {
         "step": "apply",
@@ -83,6 +83,11 @@
         "step": "read_recipients",
         "path": "",
         "reason": "The read of the saved list that feeds the review its rows; the group's hoist carries it unchanged to the outreach flow's top level, in front of the hoisted review."
+      },
+      {
+        "step": "read_recipients_again",
+        "path": "",
+        "reason": "The second read of the saved list after the review, which tells whether the list changed meanwhile; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted review."
       },
       {
         "step": "review_ref",
@@ -237,6 +242,12 @@
         "kind": "omit-step",
         "step": "approval_gate",
         "reason": "The recipients review declares a choice, and the application draws a choice only on a gate of the root flow, so the review is not nested in the copy; the group's hoist carries it to the outreach flow's top level, after the copy."
+      },
+      {
+        "child": "cinatra-ai/email-recipient-selection-agent",
+        "kind": "omit-step",
+        "step": "read_recipients_again",
+        "reason": "The second read of the saved list after the review, which tells whether the list changed meanwhile; the group's hoist carries it unchanged to the outreach flow's top level, after the hoisted review."
       },
       {
         "child": "cinatra-ai/email-recipient-selection-agent",
@@ -411,7 +422,7 @@
         "step": "read_recipients",
         "as": "read_recipients",
         "declared": [],
-        "blob": "01f1150aff05eb302bb861b99fc67fcbcb94aa9f"
+        "blob": "09b188e05aa2d4b188461f877c1bae09378bd0ba"
       },
       {
         "step": "review_rows_wrap",
@@ -450,16 +461,22 @@
         "blob": "f53b3bfe3bdce16971a309d573bbceb6103d4222"
       },
       {
+        "step": "read_recipients_again",
+        "as": "read_recipients_again",
+        "declared": [],
+        "blob": "4706cea1dc132cd1e7e304d48d498d0e5362c180"
+      },
+      {
         "step": "apply_wrap",
         "as": "apply_wrap",
         "declared": [],
-        "blob": "b2294457ad653ab3859a7e6bec0ac7e665ad2f07"
+        "blob": "5ca7653f7b6d34a5cd126d1fb8cd2450a8e56216"
       },
       {
         "step": "apply_pick",
         "as": "apply_pick",
         "declared": [],
-        "blob": "91dab66ea9b246397ebeba81a8438e0c5a38dfd0"
+        "blob": "85674ae385a7b024c4f5406308877f20f237be10"
       },
       {
         "step": "apply_branch",
@@ -483,7 +500,7 @@
         "step": "apply",
         "as": "apply",
         "declared": [],
-        "blob": "64f5e49585a05ab2e7ddbbb7638937597f80a5f8"
+        "blob": "3a5a6c53afc7fb1cb4a88cd860a0bf3d4d957d7d"
       },
       {
         "step": "selection_summary",
@@ -702,9 +719,9 @@
     "package": "@cinatra-ai/email-delivery-agent",
     "version": "0.1.10",
     "repository": "cinatra-ai/email-delivery-agent",
-    "commit": "e8cf44214dfe3ec6b5ab0876ee005e3023f2914a",
+    "commit": "aa4c0f6121d83aa644e5d728da3c2140d60e906a",
     "snapshot": "scripts/children/email-delivery-agent.oas.json",
-    "blob": "3428991216dbfa1a07d0bc96ea25033f7b6e7aab",
+    "blob": "8bdb6efaa307b9b3f4ebd0a97d91881e778ea929",
     "differences": [
       {
         "step": "delivery_summary",
@@ -1159,7 +1176,7 @@
         "step": "test_address_check",
         "as": "test_address_check",
         "declared": [],
-        "blob": "9700170b9b8c7f2585fbd030394e1c51c243050f"
+        "blob": "829a9d5f804717e7aaae579cd7981f62d977583e"
       },
       {
         "step": "test_address_branch",
@@ -1189,7 +1206,7 @@
         "step": "test_items_used",
         "as": "test_items_used",
         "declared": [],
-        "blob": "cb8d866a133b314af4b87aaf0d3f0c80038c7d0f"
+        "blob": "bce584609f7f6efd71547bd6af097b5f4e6960e1"
       },
       {
         "step": "test_sent_wrap",
@@ -1201,7 +1218,7 @@
         "step": "test_sent_check",
         "as": "test_sent_check",
         "declared": [],
-        "blob": "c044675946a1ed262e844236e28c5d2d4f52b29f"
+        "blob": "83224df8990d81001ce2cb64109a2ddc9789b7ac"
       },
       {
         "step": "test_sent_branch",
@@ -1225,7 +1242,7 @@
         "step": "send",
         "as": "send",
         "declared": [],
-        "blob": "dfe2155087e77d51458280a9f46fb43e409ee42c"
+        "blob": "c1ae6184d7693e1d43cac86b7765b0e723eba03c"
       },
       {
         "step": "read_items_used",

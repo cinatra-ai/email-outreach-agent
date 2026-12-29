@@ -129,7 +129,7 @@ test("the send is a model step on the model bridge that names only email_send an
   assert.match(user, /\{\{ b\['artifactId'\] \| tojson \}\}/);
   assert.match(user, /\{\{ b\['representationRevisionId'\] \| tojson \}\}/);
   const printed = user.replace(/\{#[\s\S]*?#\}/g, "");
-  for (const name of ["recipients", "callToAction", "senderEmail", "testAddress"]) {
+  for (const name of ["recipients", "callToAction", "senderEmail"]) {
     assert.ok(!new RegExp(`\\{\\{\\s*${name}`).test(printed), `the prompt prints ${name}`);
   }
   // No other step of the composite but the test send names email_send, and none names the retired send start.
@@ -220,6 +220,7 @@ test("the send follows the prepared send, the test email recorded as handed over
     "review_refuse",
     "review_refused",
     "review_gate",
+    "read_recipients_again",
     "apply_wrap",
     "apply_pick",
     "apply_branch",
@@ -254,7 +255,7 @@ test("the send follows the prepared send, the test email recorded as handed over
   ]);
 });
 
-test("the publish card shows the sending mailbox, the recipients, the emails and the address of the test email to look at", () => {
+test("the publish card shows the sending mailbox, the recipients and the emails, and no row of the test email", () => {
   const rows = send.metadata.cinatra.publishRows;
   assert.deepEqual(
     rows.map((row) => [row.label, row.input]),
@@ -262,7 +263,6 @@ test("the publish card shows the sending mailbox, the recipients, the emails and
       ["From", "senderEmail"],
       ["Recipients", "recipients"],
       ["Emails", "emailBodies"],
-      ["Test email sent to (look at it before you allow the send)", "testAddress"],
     ],
   );
 });
@@ -289,7 +289,6 @@ const INTO = {
     ["sender_flow.emailBodies", "emailBodies"],
     ["sender_flow.callToAction", "callToAction"],
     ["from_picked.senderEmail", "senderEmail"],
-    ["test_sent_check.testAddress", "testAddress"],
   ],
   read_items_used: [["start.cinatra_run_id", "agent_run_id"]],
 };
@@ -352,7 +351,7 @@ test("the publishing step, its card rows and its one email_send call per item ar
   const group = JSON.parse(readFileSync(path.join(root, "scripts/embedded-copies.json"), "utf8")).find(
     (g) => g.copyId === "email-delivery-subflow",
   );
-  assert.equal(group.commit, "e8cf44214dfe3ec6b5ab0876ee005e3023f2914a", "the delivery copy is not taken from the delivery agent's main");
+  assert.equal(group.commit, "aa4c0f6121d83aa644e5d728da3c2140d60e906a", "the delivery copy is not taken from the delivery agent's main");
   const theirs = deliveryRefs.send;
   assert.equal(serialize(send), serialize(theirs), "the publishing step differs from the delivery agent's send step");
   assert.deepEqual(send.metadata.cinatra.publishRows, theirs.metadata.cinatra.publishRows);

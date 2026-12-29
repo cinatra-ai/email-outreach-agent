@@ -157,12 +157,16 @@ test("the generator's --check passes on the committed flow", () => {
 // were f19cd4b98f0f0cd74a2c2390a3743645b2d0736f and f92cf77bd8490fbb1e1d2ffcec6227e3f4e09882.
 // The delivery copy then names version 0.1.10 of its source; before, its blob was
 // ff145d44822c229476ac30deb68fb335ce5affb3. The recipients copy is then taken at version 0.1.10 (43917d2), whose
-// generate step names the package slug itself; before, its blob was 741d9509aaa6cca9ed738ccd3538016be228df43.
+// generate step names the package slug itself; before, its blob was 741d9509aaa6cca9ed738ccd3538016be228df43. It is
+// then taken at version 0.1.11 (da5d722), which reads the list again after the review; before, its blob was
+// f02a84bb5f7993499a5e53b87b07acc4d7ec6a82.
+// The send card then lost its row for the test email (cinatra-ai/cinatra#6808), which changed the send; before,
+// its blob was dfe2155087e77d51458280a9f46fb43e409ee42c.
 test("moving the review changed no other copy and no other hoisted step", () => {
   const before = {
-    "email-recipient-selection-subflow": "f02a84bb5f7993499a5e53b87b07acc4d7ec6a82",
+    "email-recipient-selection-subflow": "bd239419b015730ac7071c05610020b3fcc7eb58",
     "email-delivery-subflow": "b5007f99fe64714aa9a0b4960f19bbbebf5adc4a",
-    send: "dfe2155087e77d51458280a9f46fb43e409ee42c",
+    send: "c1ae6184d7693e1d43cac86b7765b0e723eba03c",
     read_items_used: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32",
   };
   for (const [id, blob] of Object.entries(before)) assert.equal(gitBlobSha(serialize(refs[id])), blob, id);

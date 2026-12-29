@@ -18,14 +18,14 @@
 //
 // The end-to-end arm feeds the committed delivery snapshot
 // (scripts/children/email-delivery-agent.oas.json: cinatra-ai/email-delivery-agent
-// e8cf44214dfe3ec6b5ab0876ee005e3023f2914a, cinatra/oas.json blob
-// 3428991216dbfa1a07d0bc96ea25033f7b6e7aab) through the committed delivery
+// aa4c0f6121d83aa644e5d728da3c2140d60e906a, cinatra/oas.json blob
+// 8bdb6efaa307b9b3f4ebd0a97d91881e778ea929) through the committed delivery
 // group of scripts/embedded-copies.json and compares the result, without its
 // source record, with the fixture of the copy (the delivery pack's fixture of
 // that commit but for the step prefix and the place of the start's edge; blob
 // 0f03a01821f4581a2dd6ceb78bd829361686ccc8) and with the send step's fixture
 // (tests/fixtures/email-outreach-delivery-send.json, blob
-// dfe2155087e77d51458280a9f46fb43e409ee42c), byte for byte, and with what the
+// c1ae6184d7693e1d43cac86b7765b0e723eba03c), byte for byte, and with what the
 // committed outreach flow carries. The delivery flow at 0505839 (blob
 // 3a91369cba0a30973847213854dea6aa5e92ba54) stays as
 // tests/fixtures/email-delivery-agent-0505839-oas.json for the grammar test.
@@ -568,33 +568,33 @@ const deliveryGroup = loadList().find((group) => group.copyId === "email-deliver
 
 test("(3089) the committed delivery snapshot and group give exactly the delivery pack's steps and the committed flow", () => {
   assert.equal(deliveryGroup.repository, DELIVERY);
-  assert.equal(deliveryGroup.commit, "e8cf44214dfe3ec6b5ab0876ee005e3023f2914a");
-  assert.equal(deliveryGroup.blob, "3428991216dbfa1a07d0bc96ea25033f7b6e7aab");
+  assert.equal(deliveryGroup.commit, "aa4c0f6121d83aa644e5d728da3c2140d60e906a");
+  assert.equal(deliveryGroup.blob, "8bdb6efaa307b9b3f4ebd0a97d91881e778ea929");
   const source = readFileSync(path.join(ROOT, deliveryGroup.snapshot));
-  assert.equal(gitBlobSha(source), deliveryGroup.blob, "the snapshot is not the delivery flow at 0d4e313");
+  assert.equal(gitBlobSha(source), deliveryGroup.blob, "the snapshot is not the delivery flow at aa4c0f6");
   const deliveryChild = loadChild(deliveryGroup);
   const subflowText = fixture("email-outreach-delivery-subflow.json");
   const sendText = fixture("email-outreach-delivery-send.json");
   assert.equal(gitBlobSha(Buffer.from(subflowText)), "0f03a01821f4581a2dd6ceb78bd829361686ccc8");
-  assert.equal(gitBlobSha(Buffer.from(sendText)), "dfe2155087e77d51458280a9f46fb43e409ee42c");
+  assert.equal(gitBlobSha(Buffer.from(sendText)), "c1ae6184d7693e1d43cac86b7765b0e723eba03c");
   assert.equal(deliveryGroup.declared.length, 42);
   assert.deepEqual(deliveryGroup.declared.map(({ reason, ...rest }) => rest), DELIVERY_SHAPE);
   assert.ok(deliveryGroup.declared.every((entry) => typeof entry.reason === "string" && entry.reason.trim() !== ""));
   assert.deepEqual(deliveryGroup.hoist, [
     { step: "test_address_gate", as: "test_address_gate", declared: [], blob: "86eddd26ae8d25e3393d425146ef3583f1ee7e4f" },
     { step: "test_address_wrap", as: "test_address_wrap", declared: [], blob: "343e0d01503299c505a808f52baeb942e7cb9977" },
-    { step: "test_address_check", as: "test_address_check", declared: [], blob: "9700170b9b8c7f2585fbd030394e1c51c243050f" },
+    { step: "test_address_check", as: "test_address_check", declared: [], blob: "829a9d5f804717e7aaae579cd7981f62d977583e" },
     { step: "test_address_branch", as: "test_address_branch", declared: [], blob: "0d899cdefd3eaa7220956b377de962ee817756af" },
     { step: "test_address_refuse", as: "test_address_refuse", declared: [], blob: "d76b140cc56fa0ce073e5aef9be4fad280c1f6e9" },
     { step: "test_address_refused", as: "test_address_refused", declared: [], blob: "a5fa2723b08fd474256ca549f45b9223ca6ec2a1" },
     { step: "test_send", as: "test_send", declared: [], blob: "0bd8c457e2d797edd506d1562d942b555d615620" },
-    { step: "test_items_used", as: "test_items_used", declared: [], blob: "cb8d866a133b314af4b87aaf0d3f0c80038c7d0f" },
+    { step: "test_items_used", as: "test_items_used", declared: [], blob: "bce584609f7f6efd71547bd6af097b5f4e6960e1" },
     { step: "test_sent_wrap", as: "test_sent_wrap", declared: [], blob: "6fb9d7994b47420b1d094baad8db5be27572b92e" },
-    { step: "test_sent_check", as: "test_sent_check", declared: [], blob: "c044675946a1ed262e844236e28c5d2d4f52b29f" },
+    { step: "test_sent_check", as: "test_sent_check", declared: [], blob: "83224df8990d81001ce2cb64109a2ddc9789b7ac" },
     { step: "test_sent_branch", as: "test_sent_branch", declared: [], blob: "b4f45a8ac4c5ea6d2346bd167cebbd3ef68bffab" },
     { step: "test_sent_refuse", as: "test_sent_refuse", declared: [], blob: "fb9ecb4405feb7b509a9ce2aad35ab208b2f2566" },
     { step: "test_sent_refused", as: "test_sent_refused", declared: [], blob: "759b05091bd35b3e1210c41ddfeed3fc7b4bb2fd" },
-    { step: "send", as: "send", declared: [], blob: "dfe2155087e77d51458280a9f46fb43e409ee42c" },
+    { step: "send", as: "send", declared: [], blob: "c1ae6184d7693e1d43cac86b7765b0e723eba03c" },
     { step: "read_items_used", as: "read_items_used", declared: [], blob: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32" },
   ]);
 

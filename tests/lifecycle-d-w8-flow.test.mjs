@@ -211,7 +211,7 @@ test("(2) each pause draws the one screen the manifest declares for it, or the a
   assert.deepEqual(Object.keys(pauses.get(TYPED).metadata.cinatra.inputMessageSchema.properties), ["userResponse"]);
   // The send draws no screen of its own: the application's publish card shows its rows.
   assert.equal(send.metadata.cinatra.publishes, true);
-  assert.deepEqual(send.metadata.cinatra.publishRows.map((row) => row.label), ["From", "Recipients", "Emails", "Test email sent to (look at it before you allow the send)"]);
+  assert.deepEqual(send.metadata.cinatra.publishRows.map((row) => row.label), ["From", "Recipients", "Emails"]);
 });
 
 test("(2) no pause draws an intermediate output screen", () => {
