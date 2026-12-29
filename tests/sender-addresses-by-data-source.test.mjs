@@ -64,6 +64,12 @@ const toolAnswer = (items) => ({ items, total: items.length });
 /** A call of the read that could not run (the passthrough road did not answer, or answered an error). */
 const REJECTED = Symbol("rejected");
 /** The answer the application sends for the choice: the picked rows. */
+/** The stored answer the host resumes a step with when files were attached to it (cinatra-ai/cinatra#7570). */
+const withFile = (text) =>
+  JSON.stringify({
+    text,
+    attachments: [{ artifactId: "file-1", representationRevisionId: "file-rev-1", digest: "sha256:0", mime: "text/plain", originKind: "upload" }],
+  });
 const picked = (...rows) => JSON.stringify({ selected: rows.map(([id, title]) => ({ id, title })) });
 
 const TEMPLATE_SLOT = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\|\s*tojson\s*\|\s*replace\('`',\s*'\\\\u0060'\)\s*\}\}/g;
@@ -205,6 +211,16 @@ test("the choice offers the sending addresses the read found, and the picked add
 test("the address comes from the offered rows, never from the title the answer carries", () => {
   const { sender } = run({ answer: toolAnswer(ITEMS), choice: picked([ITEMS[0].id, "evil@attacker.test"]) });
   assert.equal(sender, "ada@example.test");
+});
+
+// Without the change, a pick sent with an attached file ended the run as no pick (cinatra-ai/cinatra#7570).
+test("a sender picked with an attached file is the same sender, and only an offered one is taken", () => {
+  const { at, sender } = run({ answer: toolAnswer(ITEMS), choice: withFile(picked([ITEMS[1].id, ITEMS[1].title])) });
+  assert.equal(at, "context_setup_name_wrap");
+  assert.equal(sender, ITEMS[1].id);
+  const refused = run({ answer: toolAnswer(ITEMS), choice: withFile(picked(["evil@attacker.test", "evil@attacker.test"])) });
+  assert.equal(refused.at, "from_refuse");
+  assert.equal(refused.refused, SENTENCE.none);
 });
 
 test("a pick the choice did not offer, several picks, no pick or an answer that cannot be read ends the run before the setup", () => {
