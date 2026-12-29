@@ -320,12 +320,6 @@ test("a typed text is kept as written, in every shape the application sends it",
   }
 });
 
-/** The text the application sends for an answer the person attached a file to. */
-const withFile = (text) => JSON.stringify({
-  text,
-  attachments: [{ artifactId: "file-1", representationRevisionId: "file-rev-1", digest: "sha256:0", mime: "text/plain", originKind: "upload" }],
-});
-
 test("a text sent with an attached file is the typed text, and an empty one still ends the run", () => {
   for (const [field, expected] of [
     [withFile("Book a call"), "Book a call"],
