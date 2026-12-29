@@ -8,6 +8,24 @@
     "cinatra": {
       "type": "node",
       "packageName": "@cinatra-ai/email-drafting-agent",
+      "contextSlots": [
+        {
+          "slotId": "offeringContext",
+          "acceptedArtifactExtensions": [
+            "@cinatra-ai/marketing-icp-artifact",
+            "@cinatra-ai/marketing-strategy-artifact",
+            "@cinatra-ai/product-portfolio-artifact"
+          ],
+          "selectionMode": "interactive",
+          "resolutionMode": "accumulate",
+          "minItems": 0,
+          "maxItems": 5,
+          "readableOnly": true
+        }
+      ],
+      "hitlScreens": [
+        "@cinatra-ai/context-selection-agent:context-selector"
+      ],
       "produces": [
         {
           "extension": "@cinatra-ai/email-artifacts",
@@ -41,36 +59,6 @@
       "title": "confirmedRecipientsRef",
       "type": "string",
       "default": ""
-    },
-    {
-      "title": "contextSlotBindings",
-      "type": "array",
-      "default": [],
-      "json_schema": {
-        "items": {
-          "type": "object",
-          "properties": {
-            "artifactId": {
-              "type": "string"
-            },
-            "representationRevisionId": {
-              "type": "string"
-            },
-            "semanticAssertionId": {
-              "type": "string"
-            },
-            "extension": {
-              "type": "string"
-            },
-            "sourceScope": {
-              "type": "string"
-            },
-            "ownerId": {
-              "type": "string"
-            }
-          }
-        }
-      }
     },
     {
       "title": "draftBundleRef",
@@ -716,18 +704,6 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "name": "start_to_draft_contextSlotBindings",
-      "source_node": {
-        "$component_ref": "start"
-      },
-      "source_output": "contextSlotBindings",
-      "destination_node": {
-        "$component_ref": "draft"
-      },
-      "destination_input": "contextSlotBindings"
-    },
-    {
-      "component_type": "DataFlowEdge",
       "name": "start_to_read_bundle_agent_run_id",
       "source_node": {
         "$component_ref": "start"
@@ -1185,7 +1161,6 @@
             "callToAction",
             "senderName",
             "confirmedRecipientsRef",
-            "contextSlotBindings",
             "draftBundleRef",
             "campaignId"
           ]
@@ -1216,36 +1191,6 @@
           "title": "confirmedRecipientsRef",
           "type": "string",
           "default": ""
-        },
-        {
-          "title": "contextSlotBindings",
-          "type": "array",
-          "default": [],
-          "json_schema": {
-            "items": {
-              "type": "object",
-              "properties": {
-                "artifactId": {
-                  "type": "string"
-                },
-                "representationRevisionId": {
-                  "type": "string"
-                },
-                "semanticAssertionId": {
-                  "type": "string"
-                },
-                "extension": {
-                  "type": "string"
-                },
-                "sourceScope": {
-                  "type": "string"
-                },
-                "ownerId": {
-                  "type": "string"
-                }
-              }
-            }
-          }
         },
         {
           "title": "draftBundleRef",
