@@ -169,9 +169,6 @@ function runSetup(form) {
   const outputs = {
     start: {
       cinatra_run_id: RUN_ID,
-      contextParentPackageName: "@cinatra-ai/email-outreach-agent",
-      offeringContextSlotId: "offeringContext",
-      contextProjectId: "",
       ...form,
     },
   };

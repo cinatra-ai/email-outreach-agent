@@ -231,7 +231,6 @@ test("the send follows the prepared send, the test email recorded as handed over
     "recipient_limit_check",
     "recipient_limit_branch",
     "too_many_recipients",
-    "context_offeringContext",
     "drafts_flow",
     "drafts_outcome_branch",
     "drafts_review_gate",

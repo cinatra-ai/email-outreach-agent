@@ -165,7 +165,6 @@ test("the generator's --check passes on the committed flow", () => {
 test("moving the review changed no other copy and no other hoisted step", () => {
   const before = {
     "email-recipient-selection-subflow": "bd239419b015730ac7071c05610020b3fcc7eb58",
-    "context-offeringContext-subflow": "4ccb7f2b6b5d4e9111208023fd683fa29f774414",
     "email-delivery-subflow": "b5007f99fe64714aa9a0b4960f19bbbebf5adc4a",
     send: "c1ae6184d7693e1d43cac86b7765b0e723eba03c",
     read_items_used: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32",

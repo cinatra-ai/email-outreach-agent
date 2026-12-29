@@ -241,7 +241,7 @@ function run(world, flow, fromId, values, stopAt) {
 }
 
 /** The outreach from its recipients copy to the step after the review (or the end of a refused run). */
-const STOPS = ["recipient_limit_check", "end", "context_offeringContext", "drafts_flow"];
+const STOPS = ["recipient_limit_check", "end", "drafts_flow"];
 
 /** The values the steps before the copy wrote: the run, the campaign and the person's lists. */
 const before = () =>
@@ -437,7 +437,7 @@ test("a list that cannot be read ends the run before the review and before draft
   for (const { world } of [wrongType, noRows, foreign]) {
     assert.equal(world.shown, undefined, "the review is shown for a list that cannot be read");
     assert.deepEqual(world.writes, []);
-    for (const later of ["recipient_limit_check", "context_offeringContext", "drafts_flow"]) assert.ok(!world.visited.includes(later), later);
+    for (const later of ["recipient_limit_check", "drafts_flow"]) assert.ok(!world.visited.includes(later), later);
   }
   // After the refusal the run ends: nothing of the drafting, the delivery or the send is reachable from it.
   for (const refusal of ["review_refuse", "apply_refuse"]) {
@@ -499,7 +499,7 @@ test("an empty recipient list goes on without the review to drafting, with a cou
   assert.equal(world.shown, undefined, "the review is shown for an empty list");
   assert.deepEqual(world.writes, []);
   assert.equal(inputs.recipientCount, 0);
-  assert.equal(afterLimit(inputs.recipientCount), "context_offeringContext", "an empty list stops before drafting");
+  assert.equal(afterLimit(inputs.recipientCount), "drafts_flow", "an empty list stops before drafting");
   const summary = world.messages.find((m) => m.id === "selection_summary");
   assert.equal(summary.inputs.recipientCount, 0);
 });
@@ -511,7 +511,7 @@ test("the limit check runs to its verdict with the count the review kept", () =>
   const within = runReview({ rows, answer: leaveOut(15) });
   assert.equal(within.at, "recipient_limit_check");
   assert.equal(within.inputs.recipientCount, 45);
-  assert.equal(afterLimit(within.inputs.recipientCount), "context_offeringContext");
+  assert.equal(afterLimit(within.inputs.recipientCount), "drafts_flow");
   // 60 found, 5 left out: 55 are kept, over the limit, and the run stops with the sentence before drafting.
   const over = runReview({ rows, answer: leaveOut(5) });
   assert.equal(over.at, "recipient_limit_check");
