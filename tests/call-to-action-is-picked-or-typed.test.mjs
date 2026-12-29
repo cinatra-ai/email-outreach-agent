@@ -64,6 +64,12 @@ function modelAnswer(items) {
 }
 
 /** The answer the application sends for the choice: the picked rows. */
+/** The stored answer the host resumes a step with when files were attached to it (cinatra-ai/cinatra#7570). */
+const withFile = (text) =>
+  JSON.stringify({
+    text,
+    attachments: [{ artifactId: "file-1", representationRevisionId: "file-rev-1", digest: "sha256:0", mime: "text/plain", originKind: "upload" }],
+  });
 const picked = (...rows) => JSON.stringify({ selected: rows.map(([id, title]) => ({ id, title })) });
 /** The answer the application sends for the plain field: the JSON text of the field's values. */
 const typed = (text) => JSON.stringify({ userResponse: text });
@@ -223,6 +229,14 @@ test("the choice offers the booking pages the read found, and a picked page give
   assert.equal(world.shown.cta_text_gate, undefined, "the text field is shown although a page was picked");
 });
 
+// Without the change, a page picked with an attached file was lost, and the text field asked again (cinatra-ai/cinatra#7570).
+test("a booking page picked with an attached file is the same pick, and the text field does not ask", () => {
+  const { at, inputs, world } = run({ model: modelAnswer(ITEMS), choice: withFile(picked(["schedule-2", "Demo"])) });
+  assert.equal(at, SETUP);
+  assert.equal(inputs.callToAction, `Book a meeting: ${URL_TWO}`);
+  assert.equal(world.shown.cta_text_gate, undefined, "the text field is shown although a page was picked");
+});
+
 test("the web address comes from the offered rows, never from the title the answer carries", () => {
   const { inputs } = run({ model: modelAnswer(ITEMS), choice: picked(["schedule-1", "https://elsewhere.example.test/"]) });
   assert.equal(inputs.callToAction, `Book a meeting: ${URL_ONE}`);
@@ -304,12 +318,6 @@ test("a typed text is kept as written, in every shape the application sends it",
     assert.equal(at, SETUP, field);
     assert.equal(inputs.callToAction, expected, field);
   }
-});
-
-/** The text the application sends for an answer the person attached a file to. */
-const withFile = (text) => JSON.stringify({
-  text,
-  attachments: [{ artifactId: "file-1", representationRevisionId: "file-rev-1", digest: "sha256:0", mime: "text/plain", originKind: "upload" }],
 });
 
 test("a text sent with an attached file is the typed text, and an empty one still ends the run", () => {
