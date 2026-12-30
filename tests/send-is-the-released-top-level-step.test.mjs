@@ -277,6 +277,7 @@ const INTO = {
     ["from_picked.senderEmail", "senderEmail"],
     ["test_address_check.recipients", "recipients"],
     ["test_address_check.emailBodies", "emailBodies"],
+    ["context_setup.campaignId", "belongsTo"],
   ],
   test_items_used: [["start.cinatra_run_id", "agent_run_id"]],
   test_sent_wrap: [
@@ -289,6 +290,7 @@ const INTO = {
     ["sender_flow.emailBodies", "emailBodies"],
     ["sender_flow.callToAction", "callToAction"],
     ["from_picked.senderEmail", "senderEmail"],
+    ["context_setup.campaignId", "belongsTo"],
   ],
   read_items_used: [["start.cinatra_run_id", "agent_run_id"]],
 };
@@ -303,6 +305,19 @@ test("every input of the test email, of the send and of the read step is fed by 
       assert.equal(`${refOf(fed[0].source_node)}.${fed[0].source_output}`, from, `${step}.${input} is not fed from ${from}`);
       assert.equal(fed[0].name, `${from.split(".")[0]}_to_${step}_${input}`);
     }
+  }
+});
+
+// The host stores belongsTo with the released decision and hands it to each email_send call. The campaign is the record
+// this flow saved itself, the same one the copies and the run's own result name; a person is not asked for it.
+test("both sends name the campaign this run saved, and neither card shows it (cinatra-ai/cinatra#6809)", () => {
+  const taken = (step, input) => edgesInto(step, input).map((e) => `${refOf(e.source_node)}.${e.source_output}`);
+  const campaign = ["context_setup.campaignId"];
+  for (const [step, input] of [["sender_flow", "campaignId"], ["end", "campaignId"], ["test_send", "belongsTo"], ["send", "belongsTo"]]) {
+    assert.deepEqual(taken(step, input), campaign, step);
+  }
+  for (const step of ["test_send", "send"]) {
+    assert.ok(!refs[step].metadata.cinatra.publishRows.some((row) => row.input === "belongsTo"), step);
   }
 });
 
@@ -351,7 +366,7 @@ test("the publishing step, its card rows and its one email_send call per item ar
   const group = JSON.parse(readFileSync(path.join(root, "scripts/embedded-copies.json"), "utf8")).find(
     (g) => g.copyId === "email-delivery-subflow",
   );
-  assert.equal(group.commit, "aa4c0f6121d83aa644e5d728da3c2140d60e906a", "the delivery copy is not taken from the delivery agent's main");
+  assert.equal(group.commit, "4e713272cf0724b7f3968b894607f6c8c16fbc89", "the delivery copy is not taken from the delivery agent's main");
   const theirs = deliveryRefs.send;
   assert.equal(serialize(send), serialize(theirs), "the publishing step differs from the delivery agent's send step");
   assert.deepEqual(send.metadata.cinatra.publishRows, theirs.metadata.cinatra.publishRows);
@@ -427,6 +442,7 @@ test("the test email's steps are the delivery agent's own, wired as there: only 
     "resolve_send.emailBodies": "sender_flow.emailBodies",
     "sender_value.senderEmail": "from_picked.senderEmail",
     "start.agent_run_id": "start.cinatra_run_id",
+    "start.campaignId": "context_setup.campaignId",
   };
   const feeds = (flow, rename) =>
     flow.data_flow_connections

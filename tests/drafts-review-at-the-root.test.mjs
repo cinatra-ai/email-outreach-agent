@@ -161,12 +161,13 @@ test("the generator's --check passes on the committed flow", () => {
 // then taken at version 0.1.11 (da5d722), which reads the list again after the review; before, its blob was
 // f02a84bb5f7993499a5e53b87b07acc4d7ec6a82.
 // The send card then lost its row for the test email (cinatra-ai/cinatra#6808), which changed the send; before,
-// its blob was dfe2155087e77d51458280a9f46fb43e409ee42c.
+// its blob was dfe2155087e77d51458280a9f46fb43e409ee42c. It then took the campaign it is for (cinatra-ai/cinatra#6809);
+// before, its blob was c1ae6184d7693e1d43cac86b7765b0e723eba03c.
 test("moving the review changed no other copy and no other hoisted step", () => {
   const before = {
     "email-recipient-selection-subflow": "bd239419b015730ac7071c05610020b3fcc7eb58",
     "email-delivery-subflow": "b5007f99fe64714aa9a0b4960f19bbbebf5adc4a",
-    send: "c1ae6184d7693e1d43cac86b7765b0e723eba03c",
+    send: "1742858f1832f7da5f12395cd60107ddebf69f8f",
     read_items_used: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32",
   };
   for (const [id, blob] of Object.entries(before)) assert.equal(gitBlobSha(serialize(refs[id])), blob, id);
