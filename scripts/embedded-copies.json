@@ -3,11 +3,11 @@
     "copyId": "email-recipient-selection-subflow",
     "prefix": "email-recipient-selection-agent__",
     "package": "@cinatra-ai/email-recipient-selection-agent",
-    "version": "0.1.11",
+    "version": "0.1.12",
     "repository": "cinatra-ai/email-recipient-selection-agent",
-    "commit": "da5d722704323f1a9de44e6fd871774dda05d2f2",
+    "commit": "ee70da275cd3405388e327317a84df4680c85208",
     "snapshot": "scripts/children/email-recipient-selection-agent.oas.json",
-    "blob": "0671d9da956c53861ac155f05662f60893b5fa9b",
+    "blob": "d249071d0de5d88dcec0887ae4bd984bba0a47cb",
     "differences": [
       {
         "step": "apply",
@@ -434,13 +434,13 @@
         "step": "review_rows",
         "as": "review_rows",
         "declared": [],
-        "blob": "1fd3332f4ab3e8e2c1a5de0092eda68000ea65c1"
+        "blob": "25395b7cf10659b7b6e47e7928303f3fc99ec6b4"
       },
       {
         "step": "review_rows_branch",
         "as": "review_rows_branch",
         "declared": [],
-        "blob": "bb5c5cfa3b2a5c04b917471b7bd2349f184ac4e2"
+        "blob": "bcccfaa4e8f6f5dc5067fcd0f464eeebf3bd06cc"
       },
       {
         "step": "review_refuse",
@@ -476,7 +476,7 @@
         "step": "apply_pick",
         "as": "apply_pick",
         "declared": [],
-        "blob": "85674ae385a7b024c4f5406308877f20f237be10"
+        "blob": "460220a86bcc32c8ec99e5a8b3b196a756f3393d"
       },
       {
         "step": "apply_branch",
@@ -515,7 +515,7 @@
             "reason": "Names the child's own recipient limit, which the copy's recipient fetch leaves out (see the entries on generate above); the sentence keeps the other two reasons."
           }
         ],
-        "blob": "f121972edae8b1285657f39bbdfbba8f99a797c4"
+        "blob": "83c414f7ffac5da0bf58e89bba0d74c977ce47f6"
       }
     ]
   },
@@ -523,11 +523,11 @@
     "copyId": "email-drafting-subflow",
     "prefix": "email-drafting-agent__",
     "package": "@cinatra-ai/email-drafting-agent",
-    "version": "0.1.12",
+    "version": "0.1.13",
     "repository": "cinatra-ai/email-drafting-agent",
-    "commit": "6f388dd106b72d3c2021e73854590d9b0fc66892",
+    "commit": "b1ee1841d63b8396d55900cce8def84149964149",
     "snapshot": "scripts/children/email-drafting-agent.oas.json",
-    "blob": "1866522de6881a97454109dd5682f4b9a9cb4647",
+    "blob": "413388f506433686a471334c51e23e4bd9e3bce3",
     "differences": [
       {
         "step": "approval_gate",

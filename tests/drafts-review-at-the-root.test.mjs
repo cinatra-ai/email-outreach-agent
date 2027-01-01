@@ -159,13 +159,14 @@ test("the generator's --check passes on the committed flow", () => {
 // ff145d44822c229476ac30deb68fb335ce5affb3. The recipients copy is then taken at version 0.1.10 (43917d2), whose
 // generate step names the package slug itself; before, its blob was 741d9509aaa6cca9ed738ccd3538016be228df43. It is
 // then taken at version 0.1.11 (da5d722), which reads the list again after the review; before, its blob was
-// f02a84bb5f7993499a5e53b87b07acc4d7ec6a82.
+// f02a84bb5f7993499a5e53b87b07acc4d7ec6a82. It is then taken at version 0.1.12 (ee70da2), which leaves out a contact
+// without an email address; before, its blob was bd239419b015730ac7071c05610020b3fcc7eb58.
 // The send card then lost its row for the test email (cinatra-ai/cinatra#6808), which changed the send; before,
 // its blob was dfe2155087e77d51458280a9f46fb43e409ee42c. It then took the campaign it is for (cinatra-ai/cinatra#6809);
 // before, its blob was c1ae6184d7693e1d43cac86b7765b0e723eba03c.
 test("moving the review changed no other copy and no other hoisted step", () => {
   const before = {
-    "email-recipient-selection-subflow": "bd239419b015730ac7071c05610020b3fcc7eb58",
+    "email-recipient-selection-subflow": "7aefb9445504bab10f2a07780cbbf5a788597705",
     "email-delivery-subflow": "b5007f99fe64714aa9a0b4960f19bbbebf5adc4a",
     send: "1742858f1832f7da5f12395cd60107ddebf69f8f",
     read_items_used: "7ffc8c39211a40a0ca5443a6fd00a3c64badfb32",
