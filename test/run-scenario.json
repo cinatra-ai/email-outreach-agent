@@ -297,7 +297,8 @@
           {
             "artifactId": "example-email-1",
             "representationRevisionId": "example-revision-1",
-            "used": true
+            "used": true,
+            "outcome": "ok"
           }
         ]
       }
@@ -331,14 +332,23 @@
           {
             "artifactId": "example-email-1",
             "representationRevisionId": "example-revision-1",
-            "used": true
+            "used": true,
+            "outcome": "ok"
           },
           {
             "artifactId": "example-email-2",
             "representationRevisionId": "example-revision-2",
-            "used": true
+            "used": true,
+            "outcome": "ok"
           }
         ]
+      }
+    },
+    "save_results": {
+      "tool": "objects_save_many",
+      "answer": {
+        "type": "@cinatra-ai/email:recipient",
+        "saved": []
       }
     },
     "ctx-offeringContext-resolve_context": {
